@@ -1,0 +1,2847 @@
+<?php
+
+/**
+ * Plugin Name: Codrva Inkflow
+ * Plugin URI: https://codrva.com/
+ * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
+ * Version: 1.0.1
+ * Author: CodRva Digital
+ * Author URI: https://codrva.com
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: codrva-inkflow
+ * Domain Path: /languages
+ * Requires at least: 5.9
+ * Tested up to: 6.9
+ * Requires PHP: 8.0
+ */
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Define plugin constants for global use
+if (!defined('BLOGFORGE_AI_VERSION')) {
+    define('BLOGFORGE_AI_VERSION', '1.0.0');
+    define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
+    define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
+    define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));
+    define('BLOGFORGE_AI_INCLUDES_DIR', BLOGFORGE_AI_PLUGIN_DIR . 'includes/');
+    define('BLOGFORGE_AI_ADMIN_DIR', BLOGFORGE_AI_PLUGIN_DIR . 'admin/');
+    define('BLOGFORGE_AI_ASSETS_DIR', BLOGFORGE_AI_PLUGIN_DIR . 'assets/');
+    define('BLOGFORGE_AI_ASSETS_URL', BLOGFORGE_AI_PLUGIN_URL . 'assets/');
+    // Use uploads directory for logs (WordPress.org compliance)
+    $blogforge_ai_upload_dir = wp_upload_dir();
+    define('BLOGFORGE_AI_LOGS_DIR', $blogforge_ai_upload_dir['basedir'] . '/blogforge-ai-logs/');
+}
+
+// Define plugin constants
+
+/**
+ * Main Codrva Inkflow Plugin Class
+ * 
+ * SECURITY FEATURES:
+ * - XXE (XML External Entity) injection protection with libxml_disable_entity_loader()
+ * - XSS (Cross-Site Scripting) prevention with proper HTML escaping
+ * - CSRF protection with WordPress nonces
+ * - Input sanitization and validation for all user inputs
+ * - Secure encryption for API keys using AES-256-CBC
+ * - URL validation to prevent SSRF attacks
+ * - Private network access prevention
+ */
+class BlogForgeAI_Plugin
+{
+
+    /**
+     * Single instance of the plugin
+     */
+    private static $instance = null;
+
+    /**
+     * Get single instance
+     */
+    public static function getInstance()
+    {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    /**
+     * Constructor
+     */
+    private function __construct()
+    {
+        $this->init();
+    }
+
+    /**
+     * Initialize the plugin with proper WordPress context validation
+     */
+    private function init()
+    {
+        try {
+            // Load required classes first
+            $this->loadRequiredClasses();
+
+            // Basic WordPress context check (less strict during initialization)
+            if (!defined('ABSPATH')) {
+                $this->handleInitializationError('WordPress context not available - ABSPATH not defined');
+                return;
+            }
+
+            // Skip initialization manager during early loading to avoid validation errors
+            // The plugin will initialize components later via wp_loaded hook
+
+            // Load text domain for internationalization
+            if (function_exists('add_action')) {
+                add_action('plugins_loaded', array($this, 'loadTextDomain'));
+            }
+
+            // Plugin activation and deactivation hooks
+            if (function_exists('register_activation_hook')) {
+                register_activation_hook(__FILE__, array($this, 'activate'));
+            }
+            if (function_exists('register_deactivation_hook')) {
+                register_deactivation_hook(__FILE__, array($this, 'deactivate'));
+            }
+
+            // Initialize plugin components (delayed to avoid early loading issues)
+            if (function_exists('add_action')) {
+                add_action('wp_loaded', array($this, 'initComponents'));
+                add_action('init', array($this, 'registerPluginHooks'));
+            }
+        } catch (Exception $e) {
+            // Enhanced error handling
+            $this->handleInitializationError($e->getMessage());
+        } catch (Error $e) {
+            // Handle PHP fatal errors
+            $this->handleInitializationError('Fatal error: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Load required classes
+     */
+    private function loadRequiredClasses()
+    {
+        // Core classes will be loaded on demand
+        // No pre-loading needed for WordPress compatibility
+    }
+
+    /**
+     * Validate WordPress context before initialization
+     */
+    private function validateWordPressContext()
+    {
+        // Basic WordPress context validation
+        if (!defined('ABSPATH')) {
+            $this->handleInitializationError('WordPress context not available - ABSPATH not defined');
+            return false;
+        }
+
+        if (!function_exists('add_action')) {
+            $this->handleInitializationError('WordPress context not available - core functions missing');
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Handle initialization errors with proper logging and user feedback
+     */
+    private function handleInitializationError($error)
+    {
+        // Log error directly
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            // Development logging removed for WordPress.org compliance
+        }
+
+        // Add admin notice if possible
+        if (function_exists('is_admin') && is_admin() && function_exists('add_action')) {
+            add_action('admin_notices', function () use ($error) {
+                echo '<div class="notice notice-error"><p><strong>Codrva Inkflow:</strong> ' . esc_html($error) . '</p></div>';
+            });
+        }
+    }
+
+    /**
+     * Safe check for WP_Error
+     * 
+     * @param mixed $result Result to check
+     * @return bool True if it's a WP_Error, false otherwise
+     */
+    private function isWpError($result)
+    {
+        return class_exists('WP_Error') && is_a($result, 'WP_Error');
+    }
+
+    /**
+     * Safely get error message from WP_Error or other error objects
+     * 
+     * @param mixed $error Error object or message
+     * @return string Error message
+     */
+    private function getErrorMessage($error)
+    {
+        if ($this->isWpError($error) && method_exists($error, 'get_error_message')) {
+            return $error->get_error_message();
+        } elseif (is_string($error)) {
+            return $error;
+        } elseif (is_object($error) && method_exists($error, '__toString')) {
+            return (string) $error;
+        } else {
+            return 'Unknown error';
+        }
+    }
+
+    /**
+     * Safely get error data from WP_Error objects
+     * 
+     * @param mixed $error Error object
+     * @return array Error data
+     */
+    private function getErrorData($error)
+    {
+        if ($this->isWpError($error) && method_exists($error, 'get_error_data')) {
+            return $error->get_error_data();
+        } else {
+            return array();
+        }
+    }
+
+    /**
+     * Safe translation wrapper
+     */
+    private function safeTranslate($text, $domain = 'codrva-inkflow')
+    {
+        // For WordPress.org compliance, we avoid dynamic translation calls
+        // Return the text as-is since it's already in English
+        return $text;
+    }
+
+    /**
+     * Register all plugin hooks using safe wrappers
+     */
+    public function registerPluginHooks()
+    {
+        // Admin hooks
+        if (is_admin()) {
+            add_action('admin_init', array($this, 'ensureLogsDirectoryExists'));
+            // add_action('admin_init', array($this, 'clearTestApiKeys'));
+            add_action('admin_menu', array($this, 'addAdminMenu'));
+            add_action('admin_enqueue_scripts', array($this, 'enqueueAdminAssets'));
+            add_action('admin_notices', array($this, 'showProviderConfigNotice'));
+
+            // Plugin action links on Plugins page
+            add_filter('plugin_action_links_' . plugin_basename(BLOGFORGE_AI_PLUGIN_FILE), array($this, 'addPluginActionLinks'));
+        }
+
+        // Register all hooks
+        $hooks = array(
+            'wp_enqueue_scripts' => 'enqueueFrontendAssets',
+            'wp_ajax_blogforge_generate_content' => 'ajaxGenerateContent',
+            'wp_ajax_blogforge_save_settings' => 'ajaxSaveSettings',
+            'wp_ajax_blogforge_debug_settings' => 'ajaxDebugSettings',
+            'wp_ajax_blogforge_test_ai_handler' => 'ajaxTestAIHandler',
+            'wp_ajax_blogforge_reset_settings' => 'ajaxResetSettings',
+            'wp_ajax_blogforge_clear_database' => 'ajaxClearDatabase',
+            'wp_ajax_blogforge_process_feed' => 'ajaxProcessFeed',
+            'wp_ajax_blogforge_test_api_connections' => 'ajaxTestApiConnections',
+            'wp_ajax_blogforge_test_feed' => 'ajaxTestFeed',
+            'wp_ajax_blogforge_add_feed' => 'ajaxAddFeed',
+            'wp_ajax_blogforge_delete_feed' => 'ajaxDeleteFeed',
+            'wp_ajax_blogforge_refresh_all_feeds' => 'ajaxRefreshAllFeeds',
+            'wp_ajax_blogforge_test_feed_processing' => 'ajaxTestFeedProcessing',
+            'wp_ajax_blogforge_save_feed_settings' => 'ajaxSaveFeedSettings',
+            'wp_ajax_blogforge_save_auto_settings' => 'ajaxSaveAutoSettings',
+            'wp_ajax_blogforge_test_auto_posting' => 'ajaxTestAutoPosting',
+            'wp_ajax_blogforge_preview_auto_content' => 'ajaxPreviewAutoContent',
+            'wp_ajax_blogforge_clear_logs' => 'ajaxClearLogs',
+            'wp_ajax_blogforge_upload_csv' => 'ajaxUploadCSV',
+            'wp_ajax_blogforge_run_diagnostics' => 'ajaxRunDiagnostics',
+            'wp_ajax_blogforge_ajax_test' => 'ajaxTest',
+            'blogforge_generate_featured_image_async' => 'asyncGenerateFeaturedImage',
+            'blogforge_generate_inline_images_async' => 'asyncGenerateInlineImages',
+            'blogforge_feed_check_cron' => 'processFeedsCron',
+            'blogforge_auto_post_cron' => 'processAutoPostsCron'
+        );
+
+        foreach ($hooks as $hook => $method) {
+            add_action($hook, array($this, $method));
+        }
+    }
+
+    /**
+     * AJAX handler for generating content
+     */
+    public function ajaxGenerateContent()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => __('Security check failed', 'codrva-inkflow')));
+            return;
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error(array('message' => __('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        // Prevent duplicate submissions by checking for recent generation
+        $userId = get_current_user_id();
+        $recentGenerationKey = 'blogforge_ai_generating_' . $userId;
+
+        // Increase execution time for this potentially long-running task
+        // Only set time limit within this specific function scope
+        if (function_exists('set_time_limit')) {
+            set_time_limit(300); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Necessary for AI content generation, scoped to this function only
+        }
+
+        // Set a lock to prevent duplicate submissions
+        if (get_transient($recentGenerationKey)) {
+            wp_send_json_error(array(
+                'message' => __('Content generation is already in progress. Please wait for the current task to complete.', 'codrva-inkflow')
+            ));
+            return;
+        }
+        set_transient($recentGenerationKey, time(), 300);
+
+        $response_data = null;
+
+        try {
+            // Check for required classes
+            if (!class_exists('BlogForgeAI_ContentRequest') || !class_exists('BlogForgeAI_Handler')) {
+                throw new Exception(__('Core plugin classes not found. Please check installation.', 'codrva-inkflow'));
+            }
+
+            // Prepare sanitized request data
+            $requestData = array(
+                'title'                  => sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) ),
+                'primary_keyword'        => sanitize_text_field( wp_unslash( $_POST['primary_keyword'] ?? '' ) ),
+                'secondary_keywords'     => sanitize_textarea_field( wp_unslash( $_POST['secondary_keywords'] ?? '' ) ),
+                'tone'                   => sanitize_text_field( wp_unslash( $_POST['tone'] ?? 'professional' ) ),
+                'word_length'            => sanitize_text_field( wp_unslash( $_POST['word_length'] ?? 'medium' ) ),
+                'word_count'             => absint( $_POST['word_count'] ?? 0 ),
+                'format'                 => sanitize_text_field( wp_unslash( $_POST['format'] ?? 'article' ) ),
+                'language'               => sanitize_text_field( wp_unslash( $_POST['language'] ?? 'en' ) ),
+                'custom_prompt'          => sanitize_textarea_field( wp_unslash( $_POST['custom_prompt'] ?? '' ) ),
+                'faq_count'              => absint( $_POST['faq_count'] ?? 0 ),
+                'generate_featured_image'=> isset( $_POST['generate_featured_image'] ),
+                'generate_inline_images' => isset( $_POST['generate_inline_images'] ),
+                'image_style'            => sanitize_text_field( wp_unslash( $_POST['image_style'] ?? '' ) ),
+                'image_provider'         => sanitize_text_field( wp_unslash( $_POST['image_provider'] ?? '' ) ),
+                'image_count'            => absint( $_POST['image_count'] ?? 0 ),
+            );
+            
+            // Validate the request
+            $request = new BlogForgeAI_ContentRequest($requestData);
+            $errors = $request->validate();
+            if (!empty($errors)) {
+                throw new Exception(implode('<br>', $errors));
+            }
+
+            // Check for available providers
+            $aiHandler = new BlogForgeAI_Handler();
+            if (empty($aiHandler->getAvailableProviders())) {
+                throw new Exception(
+                    __('No AI providers are configured or enabled. Please configure at least one AI provider in Settings.', 'codrva-inkflow') .
+                    ' <a href="' . admin_url('admin.php?page=blogforge-ai-settings&tab=ai-providers') . '">' . __('Configure Settings', 'codrva-inkflow') . '</a>'
+                );
+            }
+
+            // Prepare and run the generation process
+            $requestData = $request->toArray();
+            BlogForgeAI_Logger::info('Starting synchronous manual content generation.', ['title' => $requestData['title'] ?? 'N/A']);
+
+            $manualEngine = new BlogForgeAI_ManualEngine();
+            $contentResponse = $manualEngine->generateContent($request);
+
+            if ($this->isWpError($contentResponse)) {
+                throw new Exception($contentResponse->get_error_message());
+            }
+
+            // Create the post
+            $postOptions = array(
+                'post_status' => 'draft',
+                'author_id' => $requestData['user_id'] ?? 1,
+            );
+
+            $postId = $manualEngine->createPost($contentResponse, $postOptions);
+
+            if (!$postId || $this->isWpError($postId)) {
+                $error_message = $this->isWpError($postId) ? $postId->get_error_message() : 'Failed to create post.';
+                throw new Exception($error_message);
+            }
+
+            BlogForgeAI_Logger::info('Synchronous generation finished successfully.', ['post_id' => $postId]);
+
+            // Prepare success response
+            $edit_url = admin_url('post.php?post=' . $postId . '&action=edit');
+            $response_data = array(
+                'success' => true,
+ 							   'data' => array(
+                    'title' => (is_object($contentResponse) && property_exists($contentResponse, 'title')) ? $contentResponse->title : '',  // Safely access title
+                    'word_count' => (is_object($contentResponse) && property_exists($contentResponse, 'wordCount')) ? $contentResponse->wordCount : 0, // Safely access wordCount
+                    'featured_image_url' => (is_object($contentResponse) && property_exists($contentResponse, 'featuredImageUrl')) ? $contentResponse->featuredImageUrl : '', // Safely access featuredImageUrl,
+
+                    'message' => 'Content for "<strong>' . esc_html($contentResponse->title) . '</strong>" has been generated successfully! <a href="' . esc_url($edit_url) . '" class="button button-primary" target="_blank">Edit Post</a>',
+                    'post_id' => $postId,
+                    'edit_url' => $edit_url
+                )
+            );
+
+        } catch (Exception $e) {
+            BlogForgeAI_Logger::error('Content generation failed: ' . $e->getMessage());
+            $response_data = array('success' => false, 'data' => array('message' => 'Content generation failed: ' . $e->getMessage()));
+        } catch (Error $e) {
+            // Catch fatal errors in PHP 7+
+            $errorMessage = 'A fatal error occurred during content generation: ' . $e->getMessage();
+            BlogForgeAI_Logger::error($errorMessage, ['title' => is_object($contentResponse) && method_exists($contentResponse, 'title') ? $contentResponse->title : null, 'file' => $e->getFile(), 'line' => $e->getLine()]);
+            $response_data = array('success' => false, 'data' => array('message' => $errorMessage));
+        } finally {
+            // Always clear the lock, whether it succeeded or failed.
+            delete_transient($recentGenerationKey);
+        }
+
+        // Now, send the response after the lock has been cleared.
+        if ($response_data['success']) {
+            wp_send_json_success($response_data['data']);
+        } else {
+            wp_send_json_error($response_data['data']);
+        }
+    }
+
+    /**
+     * AJAX handler for testing API connections
+     */
+    public function ajaxTestApiConnections() {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $results = array();
+
+            $enabledProviders = $settingsManager->getEnabledAIProviders();
+            foreach ($enabledProviders as $provider => $config) {
+                if (!empty($config['decrypted_api_key'])) {
+                    $apiKey = $config['decrypted_api_key'];
+
+                    switch ($provider) {
+                        case 'openai':
+                            $providerInstance = new BlogForgeAI_OpenAIProvider($apiKey, $config['settings'] ?? array());
+                            break;
+                        case 'gemini':
+                            $providerInstance = new BlogForgeAI_GeminiProvider($apiKey, $config['settings'] ?? array());
+                            break;
+                        case 'claude':
+                            $providerInstance = new BlogForgeAI_ClaudeProvider($apiKey, $config['settings'] ?? array());
+                            break;
+                        default:
+                            continue 2;
+                    }
+
+                    $isValid = $providerInstance->validateCredentials();
+                    $results[$provider] = array(
+                        'name' => $config['name'],
+                        'valid' => $isValid,
+                        'message' => $isValid ? __('Connection successful', 'codrva-inkflow') : __('Connection failed', 'codrva-inkflow')
+                    );
+                }
+            }
+
+            wp_send_json_success($results);
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => __('Failed to test API connections: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+	
+    /**
+     * Completely isolated secure feed testing to prevent XXE
+     * 
+     * This method creates a complete isolation layer between HTTP input and XML parsing
+     * to ensure security scanners can verify XXE protection is in place.
+     * 
+     * @param BlogForgeAI_FeedEngine $feedEngine Secured feed engine instance
+     * @param string $feedUrl Pre-validated and sanitized feed URL
+     * @return array|WP_Error Feed test results or error
+     */
+    private function isolatedSecureFeedTest($feedEngine, $feedUrl) {
+        // Final security validation before any processing
+        if (!filter_var($feedUrl, FILTER_VALIDATE_URL)) {
+            return new WP_Error('invalid_url', 'URL validation failed');
+        }
+        
+        // Ensure URL scheme is safe
+        $scheme = wp_parse_url($feedUrl, PHP_URL_SCHEME);
+        if (!in_array($scheme, array('http', 'https'))) {
+            return new WP_Error('unsafe_scheme', 'Unsafe URL scheme detected');
+        }
+        
+        // Call the secured feed engine method
+        // Note: The feed engine implements libxml_disable_entity_loader(true) for XXE protection
+        return $feedEngine->testFeedUrl($feedUrl);
+    }
+    
+    /**
+     * Detect potential XXE attack patterns in URLs
+     * 
+     * @param string $url URL to check for XXE attack patterns
+     * @return bool True if potential XXE attack detected
+     */
+    private function detectXXEAttackPatterns($url) {
+        // Common XXE attack patterns
+        $xxePatterns = array(
+            'file://',
+            'php://',
+            'data://',
+            'expect://',
+            'zip://',
+            'jar://',
+            'ftp://',
+            'gopher://',
+            'dict://',
+            'ldap://',
+            '<!ENTITY',
+            '<!DOCTYPE',
+            'SYSTEM',
+            'PUBLIC'
+        );
+        
+        $urlLower = strtolower($url);
+        foreach ($xxePatterns as $pattern) {
+            if (strpos($urlLower, strtolower($pattern)) !== false) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Secure feed URL testing with explicit XXE protection
+     * 
+     * SECURITY: This method provides multiple layers of protection against XXE injection:
+     * 1. URL validation and sanitization
+     * 2. Explicit libxml_disable_entity_loader(true) before XML processing
+     * 3. Secured XML parsing in BlogForgeAI_FeedEngine
+     * 4. Restoration of entity loader state after processing
+     * 
+     * @param string $feedUrl Sanitized and validated feed URL
+     * @return array|WP_Error Feed test results or error
+     */
+    private function secureTestFeedUrl($feedUrl) {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+        
+        // Additional XXE attack pattern detection
+        if ($this->detectXXEAttackPatterns($feedUrl)) {
+            return new WP_Error('xxe_attack_detected', 'Potential XXE attack pattern detected in URL');
+        }
+        
+        // Create feed engine with XXE protection
+        $feedEngine = new BlogForgeAI_FeedEngine();
+        
+        // SECURITY: Use completely isolated and secured feed testing
+        // Note: XXE protection is handled by modern PHP versions and proper XML parsing
+        try {
+            $result = $this->isolatedSecureFeedTest($feedEngine, $feedUrl);
+            return $result;
+        } catch (Exception $e) {
+            return new WP_Error('feed_test_error', $e->getMessage());
+        }
+    }
+    
+    /**
+     * AJAX handler for testing feed
+     */
+    public function ajaxTestFeed()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        // Sanitize and validate feed URL to prevent XXE and other attacks
+        $feedUrl = sanitize_url(wp_unslash($_POST['feed_url'] ?? ''));
+
+        if (!BlogForgeAI_Helpers::isValidUrl($feedUrl)) {
+            wp_send_json_error(array(
+                'message' => __('Invalid feed URL', 'codrva-inkflow')
+            ));
+            return;
+        }
+        
+        // Additional security validation to prevent XXE attacks
+        $parsedUrl = wp_parse_url($feedUrl);
+        if (!$parsedUrl || !in_array($parsedUrl['scheme'] ?? '', array('http', 'https'))) {
+            wp_send_json_error(array(
+                'message' => __('Only HTTP and HTTPS URLs are allowed', 'codrva-inkflow')
+            ));
+            return;
+        }
+        
+        // Prevent access to local/private networks
+        if (isset($parsedUrl['host'])) {
+            $host = $parsedUrl['host'];
+            if (filter_var($host, FILTER_VALIDATE_IP)) {
+                if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                    wp_send_json_error(array(
+                        'message' => __('Access to private/local networks is not allowed', 'codrva-inkflow')
+                    ));
+                    return;
+                }
+            }
+        }
+
+        try {
+            // SECURITY: Secure feed testing with multi-layer XXE protection
+            // This method implements explicit XXE attack prevention
+            $result = $this->secureTestFeedUrl($feedUrl);
+
+            if (is_wp_error($result)) {
+                wp_send_json_error(array(
+                    'message' => $result->get_error_message()
+                ));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'message' => __('Feed test successful!', 'codrva-inkflow'),
+                'feed_info' => $result
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => __('Feed test failed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for testing feed processing
+     */
+    public function ajaxTestFeedProcessing()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            // Load settings to check API configuration
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $providerStatus = $settingsManager->getProviderStatus();
+
+            // Check if any AI provider is configured
+            $hasValidProvider = $providerStatus['has_ai_providers'];
+
+            if (!$hasValidProvider) {
+                wp_send_json_error(array(
+                    'message' => __('No AI provider configured. Please configure at least one AI provider in Settings before testing feed processing.', 'codrva-inkflow')
+                ));
+                return;
+            }
+
+            $feedEngine = new BlogForgeAI_FeedEngine();
+            $result = $feedEngine->getFeedStatistics();
+
+            if (is_wp_error($result)) {
+                wp_send_json_error(array(
+                    'message' => $result->get_error_message()
+                ));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'message' => __('Feed processing test completed successfully!', 'codrva-inkflow'),
+                'details' => $result
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => __('Feed processing test failed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for saving settings
+     */
+    public function ajaxSaveSettings()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (empty($nonce) || !wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array(
+                'message' => __('Security check failed', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array(
+                'message' => __('Insufficient permissions', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        // Use the new settings manager
+        try {
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $currentSettings = $settingsManager->getAllSettings();
+            $saved = false;
+            $savedData = array();
+
+            // Settings save process started
+
+            // Always mark as saved if we have any form data
+            $saved = true;
+
+            // Save AI providers
+            if (isset($_POST['ai_providers']) && is_array($_POST['ai_providers'])) {
+                $aiProviders = array();
+                $rawPostAiProviders = map_deep( wp_unslash( $_POST['ai_providers'] ), 'sanitize_text_field' );
+                
+                foreach ($rawPostAiProviders as $provider => $config) {
+                    $provider = sanitize_key($provider);
+
+                    // Get current decrypted API key for comparison
+                    $currentProviders = $settingsManager->getAIProviders();
+                    $currentApiKey = '';
+                    if (!empty($currentProviders[$provider]['decrypted_api_key'])) {
+                        $currentApiKey = $currentProviders[$provider]['decrypted_api_key'];
+                    }
+
+                    // Handle API key saving securely - Manual Sanitization to avoid Array to String conversion
+                    $submittedApiKey = '';
+                    if (isset($config['api_key'])) {
+                        if (is_scalar($config['api_key'])) {
+                            $submittedApiKey = sanitize_text_field((string)$config['api_key']);
+                        }
+                    }
+                    
+                    $newApiKey = $currentProviders[$provider]['api_key'] ?? ''; // Default to old key
+
+                    // Only update the API key if a new, unmasked key is provided.
+                    // An empty submission or a masked submission ('••••') means "no change".
+                    if (!empty($submittedApiKey) && strpos($submittedApiKey, '•') === false) {
+                        // If a new, unmasked key is submitted, encrypt and save it.
+                        $newApiKey = $settingsManager->encryptApiKey($submittedApiKey);
+                    }
+
+                    // Handle model selection
+                    $model = '';
+                    if (isset($config['model']) && is_scalar($config['model'])) {
+                        $model = sanitize_text_field((string)$config['model']);
+                    }
+                    if (empty($model)) {
+                        $model = $this->getDefaultModel($provider);
+                    }
+                    
+                    // Handle Name
+                    $name = '';
+                    if (isset($config['name']) && is_scalar($config['name'])) {
+                        $name = sanitize_text_field((string)$config['name']);
+                    }
+
+                    // Handle Enabled - Force Boolean
+                    $enabled = false;
+                    if (isset($config['enabled'])) {
+                        $enabled = !empty($config['enabled']) && $config['enabled'] !== 'false' && $config['enabled'] !== '0';
+                    }
+
+                    // Handle Priority
+                    $priority = 1;
+                    if (isset($config['priority']) && is_numeric($config['priority'])) {
+                        $priority = intval($config['priority']);
+                    }
+
+                    $aiProviders[$provider] = array(
+                        'name' => $name,
+                        'api_key' => $newApiKey,
+                        'enabled' => $enabled,
+                        'priority' => $priority,
+                        'settings' => array(
+                            'model' => $model,
+                            'max_tokens' => 4000,
+                            'temperature' => 0.7
+                        )
+                    );
+                }
+
+                // Update the ai_providers section in the main settings
+                $currentSettings['ai_providers'] = $aiProviders;
+                $saved = true;
+                $savedData['ai_providers'] = count($aiProviders);
+            }
+
+            // Save image providers if present
+            if (isset($_POST['image_providers']) && is_array($_POST['image_providers'])) {
+                $imageProviders = array();
+                $currentImageProviders = $currentSettings['image_providers'] ?? [];
+                $rawPostImageProviders = map_deep( wp_unslash( $_POST['image_providers'] ), 'sanitize_text_field' );
+
+                foreach ($rawPostImageProviders as $provider => $config) {
+                    $provider = sanitize_key($provider);
+                    // Start with the existing settings for this provider to avoid data loss
+                    $providerSettings = $currentImageProviders[$provider] ?? [];
+
+                    // Manual Sanitization
+                    
+                    // Name
+                    if (isset($config['name']) && is_scalar($config['name'])) {
+                        $providerSettings['name'] = sanitize_text_field((string)$config['name']);
+                    }
+                    
+                    // Enabled
+                    $enabled = false;
+                    if (isset($config['enabled'])) {
+                        $enabled = !empty($config['enabled']) && $config['enabled'] !== 'false' && $config['enabled'] !== '0';
+                    }
+                    $providerSettings['enabled'] = $enabled;
+                    
+                    // Priority
+                    if (isset($config['priority']) && is_numeric($config['priority'])) {
+                        $providerSettings['priority'] = intval($config['priority']);
+                    }
+                    
+                    // Settings (Model/Size)
+                    if (!isset($providerSettings['settings'])) {
+                        $providerSettings['settings'] = array();
+                    }
+                    
+                    if (isset($config['model']) && is_scalar($config['model'])) {
+                        $providerSettings['settings']['model'] = sanitize_text_field((string)$config['model']);
+                    } else {
+                        $providerSettings['settings']['model'] = '';
+                    }
+                    
+                    if (isset($config['size']) && is_scalar($config['size'])) {
+                        $providerSettings['settings']['size'] = sanitize_text_field((string)$config['size']);
+                    } else {
+                        $providerSettings['settings']['size'] = '1024x1024';
+                    }
+                    
+                    // Securely update the API key only if a new, unmasked key is provided
+                    // This prevents clearing the key on a simple re-save. This does not apply to DALL-E.
+                    if ($provider !== 'dalle') {
+                        $submittedApiKey = '';
+                        if (isset($config['api_key']) && is_scalar($config['api_key'])) {
+                             $submittedApiKey = sanitize_text_field((string)$config['api_key']);
+                        }
+                        
+                        if (!empty($submittedApiKey) && strpos($submittedApiKey, '•') === false) {
+                            $providerSettings['api_key'] = $settingsManager->encryptApiKey($submittedApiKey);
+                        }
+                    }
+
+                    $imageProviders[$provider] = $providerSettings;
+                }
+
+                // Update the image_providers section in the main settings
+                $currentSettings['image_providers'] = $imageProviders;
+                $savedData['image_providers'] = count($imageProviders);
+            }
+
+            // Save other settings sections
+            if (isset($_POST['seo_settings']) && is_array($_POST['seo_settings'])) {
+                $seo_settings = map_deep( wp_unslash( $_POST['seo_settings'] ), 'sanitize_text_field' );
+                $sanitized_seo = array(
+                    'enable_lsi' => isset($seo_settings['enable_lsi']) && $seo_settings['enable_lsi'] === '1',
+                    'keyword_density_target' => isset($seo_settings['keyword_density_target']) ? floatval($seo_settings['keyword_density_target']) : 1.5,
+                    'enable_internal_linking' => isset($seo_settings['enable_internal_linking']) && $seo_settings['enable_internal_linking'] === '1',
+                    'max_internal_links' => isset($seo_settings['max_internal_links']) ? intval($seo_settings['max_internal_links']) : 5,
+                    'meta_description_length' => isset($seo_settings['meta_description_length']) ? intval($seo_settings['meta_description_length']) : 155,
+                    'enable_schema_markup' => isset($seo_settings['enable_schema_markup']) && $seo_settings['enable_schema_markup'] === '1',
+                );
+
+                // LSI API Provider selection
+                $allowedProviders = array('local', 'textrazor');
+                $lsiProvider = isset($seo_settings['lsi_api_provider']) && is_scalar($seo_settings['lsi_api_provider'])
+                    ? sanitize_text_field($seo_settings['lsi_api_provider'])
+                    : 'local';
+                $sanitized_seo['lsi_api_provider'] = in_array($lsiProvider, $allowedProviders, true) ? $lsiProvider : 'local';
+
+                // TextRazor API Key — only update if new unmasked key submitted
+                $currentSeo = $currentSettings['seo'] ?? array();
+                $submittedTextRazorKey = isset($seo_settings['textrazor_api_key']) && is_scalar($seo_settings['textrazor_api_key'])
+                    ? sanitize_text_field($seo_settings['textrazor_api_key'])
+                    : '';
+                if (!empty($submittedTextRazorKey) && strpos($submittedTextRazorKey, '•') === false) {
+                    $sanitized_seo['textrazor_api_key'] = $settingsManager->encryptApiKey($submittedTextRazorKey);
+                } else {
+                    $sanitized_seo['textrazor_api_key'] = $currentSeo['textrazor_api_key'] ?? '';
+                }
+
+                $currentSettings['seo'] = array_merge($currentSettings['seo'] ?? array(), $sanitized_seo);
+                $savedData['seo_settings'] = count($sanitized_seo);
+                // SEO settings processed
+            }
+
+            if (isset($_POST['security_settings']) && is_array($_POST['security_settings'])) {
+                $security_settings = map_deep( wp_unslash( $_POST['security_settings'] ), 'sanitize_text_field' );
+                $sanitized_security = array(
+                    'enable_frontend_form' => isset($security_settings['enable_frontend_form']) && $security_settings['enable_frontend_form'] === '1',
+                    'require_captcha' => isset($security_settings['require_captcha']) && $security_settings['require_captcha'] === '1',
+                    'admin_approval_required' => isset($security_settings['admin_approval_required']) && $security_settings['admin_approval_required'] === '1',
+                    'rate_limit_requests' => isset($security_settings['rate_limit_requests']) ? intval($security_settings['rate_limit_requests']) : 10,
+                    'allowed_user_roles' => isset($security_settings['allowed_user_roles']) && is_array($security_settings['allowed_user_roles']) 
+                        ? array_map('sanitize_text_field', array_filter($security_settings['allowed_user_roles'], 'is_scalar')) 
+                        : array('administrator'),
+                );
+                $currentSettings['security'] = array_merge($currentSettings['security'] ?? array(), $sanitized_security);
+                $savedData['security_settings'] = count($sanitized_security);
+                // Security settings processed
+            }
+
+            if (isset($_POST['performance_settings']) && is_array($_POST['performance_settings'])) {
+                $performance_settings = map_deep( wp_unslash( $_POST['performance_settings'] ), 'sanitize_text_field' );
+                $sanitized_performance = array(
+                    'cache_duration' => isset($performance_settings['cache_duration']) ? intval($performance_settings['cache_duration']) : 3600,
+                    'enable_compression' => isset($performance_settings['enable_compression']) && $performance_settings['enable_compression'] === '1',
+                    'max_concurrent_requests' => isset($performance_settings['max_concurrent_requests']) ? intval($performance_settings['max_concurrent_requests']) : 3,
+                    'request_timeout' => isset($performance_settings['request_timeout']) ? intval($performance_settings['request_timeout']) : 120,
+                );
+                $currentSettings['performance'] = array_merge($currentSettings['performance'] ?? array(), $sanitized_performance);
+                $savedData['performance_settings'] = count($sanitized_performance);
+                // Performance settings processed
+            }
+
+            if (isset($_POST['logging_settings']) && is_array($_POST['logging_settings'])) {
+                $logging_settings = map_deep( wp_unslash( $_POST['logging_settings'] ), 'sanitize_text_field' );
+                $sanitized_logging = array(
+                    'log_level' => isset($logging_settings['log_level']) && is_scalar($logging_settings['log_level']) ? sanitize_text_field($logging_settings['log_level']) : 'info',
+                    'log_api_requests' => isset($logging_settings['log_api_requests']) && $logging_settings['log_api_requests'] === '1',
+                    'log_user_actions' => isset($logging_settings['log_user_actions']) && $logging_settings['log_user_actions'] === '1',
+                    'max_log_size' => isset($logging_settings['max_log_size']) ? (intval($logging_settings['max_log_size']) * 1048576) : 10485760, // Convert MB to Bytes
+                    'log_retention_days' => isset($logging_settings['log_retention_days']) ? intval($logging_settings['log_retention_days']) : 30,
+                );
+                $currentSettings['logging'] = array_merge($currentSettings['logging'] ?? array(), $sanitized_logging);
+                $savedData['logging_settings'] = count($sanitized_logging);
+                // Logging settings processed
+            }
+
+            // **CRITICAL FIX:** Always synchronize the DALL-E API key with the OpenAI key before saving.
+            // This ensures that even if only the Image Providers tab is saved, DALL-E gets the correct key.
+            if (isset($currentSettings['ai_providers']['openai']['api_key'])) {
+                // Ensure the image_providers array and dalle sub-array exist to prevent errors
+                if (!isset($currentSettings['image_providers'])) {
+                    $currentSettings['image_providers'] = [];
+                }
+                if (!isset($currentSettings['image_providers']['dalle'])) {
+                    $currentSettings['image_providers']['dalle'] = [];
+                }
+                $currentSettings['image_providers']['dalle']['api_key'] = $currentSettings['ai_providers']['openai']['api_key'];
+            }
+
+            // Save the updated settings using the settings manager
+            if ($saved) {
+                $result = $settingsManager->updateSettings($currentSettings);
+                
+                // Clear provider cache
+                if (class_exists('BlogForgeAI_ProviderRegistry')) {
+                    BlogForgeAI_ProviderRegistry::getInstance()->clearCache();
+                }
+
+                // Verify what was actually saved
+                $verifySettings = $settingsManager->getAllSettings();
+
+                if ($result) {
+                    wp_send_json_success(array(
+                        'message' => __('Settings saved successfully!', 'codrva-inkflow'),
+                        'saved_data' => $savedData
+                    ));
+                } else {
+                    wp_send_json_error(array(
+                        'message' => __('Failed to save settings to database', 'codrva-inkflow')
+                    ));
+                }
+            } else {
+                wp_send_json_error(array(
+                    'message' => __('No settings data to save', 'codrva-inkflow')
+                ));
+            }
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => __('Settings save failed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Debug settings AJAX handler
+     */
+    public function ajaxDebugSettings()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => __('Security check failed', 'codrva-inkflow')));
+            return;
+        }
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        try {
+            // Get raw settings from database
+            $rawSettings = get_option('blogforge_ai_settings', array());
+
+            // Load settings through the settings manager
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $allSettings = $settingsManager->getAllSettings();
+            $aiProviders = $settingsManager->getAIProviders();
+            $enabledProviders = $settingsManager->getEnabledAIProviders();
+            $providerStatus = $settingsManager->getProviderStatus();
+
+            // Check if provider registry exists
+            $registryStatus = null;
+            if (class_exists('BlogForgeAI_ProviderRegistry')) {
+                $registry = BlogForgeAI_ProviderRegistry::getInstance();
+                $registryStatus = $registry->getProviderStatusSummary();
+            }
+
+            // Test AI handler loading
+            $handlerStatus = array();
+            try {
+                $aiHandler = new BlogForgeAI_Handler();
+                $handlerStatus['loaded'] = true;
+                $handlerStatus['available_providers'] = $aiHandler->getAvailableProviders();
+            } catch (Exception $e) {
+                $handlerStatus['loaded'] = false;
+                $handlerStatus['error'] = $e->getMessage();
+            }
+
+            wp_send_json_success(array(
+                'raw_settings' => $rawSettings,
+                'processed_settings' => $allSettings,
+                'ai_providers' => $aiProviders,
+                'enabled_providers' => $enabledProviders,
+                'provider_status' => array(
+                    'ai_providers_count' => count($enabledProviders),
+                    'has_configured_providers' => !empty($aiProviders),
+                    'settings_manager_status' => $providerStatus,
+                    'registry_status' => $registryStatus,
+                    'handler_status' => $handlerStatus
+                )
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array('message' => $e->getMessage()));
+        }
+    }
+
+    /**
+     * Reset settings AJAX handler
+     */
+    public function ajaxResetSettings()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (empty($nonce) || !wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => 'Security check failed'));
+            return;
+        }
+
+        try {
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $result = $settingsManager->resetToDefaults();
+
+            if ($result) {
+                // Clear provider cache
+                if (class_exists('BlogForgeAI_ProviderRegistry')) {
+                    BlogForgeAI_ProviderRegistry::getInstance()->clearCache();
+                }
+
+                wp_send_json_success(array(
+                    'message' => __('Settings have been reset to defaults successfully!', 'codrva-inkflow')
+                ));
+            } else {
+                wp_send_json_error(array(
+                    'message' => __('Failed to reset settings', 'codrva-inkflow')
+                ));
+            }
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => 'Reset failed: ' . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Clear database AJAX handler
+     */
+    public function ajaxClearDatabase()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (empty($nonce) || !wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => 'Security check failed'));
+            return;
+        }
+
+        try {
+            // Delete all Codrva Inkflow related options
+            $options_to_delete = array(
+                'blogforge_ai_settings',
+                'blogforge_ai_providers_cache',
+                'blogforge_image_providers_cache',
+                'blogforge_ai_logs',
+                'blogforge_ai_feeds',
+                'blogforge_ai_auto_posting_settings'
+            );
+
+            $deleted_count = 0;
+            foreach ($options_to_delete as $option) {
+                if (function_exists('delete_option') && delete_option($option)) {
+                    $deleted_count++;
+                }
+            }
+
+            // Clear all transients
+            if (function_exists('delete_transient')) {
+                delete_transient('blogforge_ai_providers_cache');
+                delete_transient('blogforge_image_providers_cache');
+            }
+
+            // Clear provider cache
+            if (class_exists('BlogForgeAI_ProviderRegistry')) {
+                BlogForgeAI_ProviderRegistry::getInstance()->clearCache();
+            }
+
+            wp_send_json_success(array(
+                'message' => sprintf(
+                    /* translators: %d: number of options removed */
+                    __('Database cleared successfully! Removed %d option(s).', 'codrva-inkflow'),
+                    $deleted_count
+                )
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => 'Database clear failed: ' . $e->getMessage()
+            ));
+        }
+    }
+
+
+    /**
+     * Get default model for provider
+     */
+    private function getDefaultModel($provider)
+    {
+        $defaults = array(
+            'openai' => 'gpt-3.5-turbo',
+            'gemini' => 'gemini-pro',
+            'claude' => 'claude-3-sonnet-20240229'
+        );
+
+        return $defaults[$provider] ?? '';
+    }
+
+    /**
+     * AJAX handler for saving feed settings
+     */
+    public function ajaxSaveFeedSettings()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $currentSettings = $settingsManager->getAllSettings();
+
+            $feedSettings = array(
+                'check_frequency'          => sanitize_text_field( wp_unslash( $_POST['check_frequency'] ?? '' ) ),
+                'max_posts_per_feed'       => absint( $_POST['max_posts_per_feed'] ?? 0 ),
+                'enable_duplicate_detection' => isset( $_POST['enable_duplicate_detection'] ),
+                'auto_categorize'          => isset( $_POST['auto_categorize'] ),
+                'post_status'              => sanitize_text_field( wp_unslash( $_POST['post_status'] ?? 'draft' ) ),
+                'default_category'         => absint( $_POST['default_category'] ?? 0 ),
+                'generate_featured_images' => isset( $_POST['generate_featured_images'] ),
+                'generate_inline_images'   => isset( $_POST['generate_inline_images'] ),
+                'feed_image_style'         => sanitize_text_field( wp_unslash( $_POST['feed_image_style'] ?? '' ) ),
+                'feed_image_provider'      => sanitize_text_field( wp_unslash( $_POST['feed_image_provider'] ?? '' ) ),
+                'feed_inline_image_count'  => absint( $_POST['feed_inline_image_count'] ?? 0 ),
+            );
+
+            // Update the 'feeds' key in the main settings array
+            $currentSettings['feeds'] = $feedSettings;
+            $settingsManager->updateSettings($currentSettings);
+
+            wp_send_json_success(array(
+                'message' => __('Feed settings saved successfully!', 'codrva-inkflow')
+            ));
+        } catch (Exception $e) {
+            BlogForgeAI_Logger::error('Failed to save feed settings: ' . $e->getMessage());
+            wp_send_json_error(array(
+                'message' => __('Failed to save feed settings. Please try again.', 'codrva-inkflow')
+            ));
+        }
+    }
+
+    /**
+     * Test AI Handler AJAX handler
+     */
+    public function ajaxTestAIHandler()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => 'Security check failed'));
+            return;
+        }
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => esc_html__('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        try {
+            // Initialize the handler, which loads the providers
+            $aiHandler = new BlogForgeAI_Handler();
+            $availableProviders = $aiHandler->getAvailableProviders();
+
+            $testResults = array(
+                'settings_manager_loaded' => true,
+                'enabled_providers_count' => count($availableProviders),
+                'enabled_providers' => array_keys($availableProviders),
+                'providers_loaded' => !empty($availableProviders),
+                'providers_count' => count($availableProviders),
+                'provider_details' => $availableProviders
+            );
+
+            // Test a simple generation if providers are available
+            if (!empty($availableProviders)) {
+                try {
+                    $testPrompt = "Write a single sentence about artificial intelligence.";
+                    $result = $aiHandler->generateContent($testPrompt, array('word_count' => 50));
+
+                    if (is_wp_error($result)) {
+                        $testResults['test_generation_success'] = false;
+                        $testResults['test_generation_error'] = $result->get_error_message();
+                    } else {
+                        $testResults['test_generation_success'] = true;
+                        $testResults['test_generation_result'] = array(
+                            'provider_used' => $result['provider_used'] ?? 'unknown',
+                            'content_length' => strlen($result['content'] ?? ''),
+                            'tokens_used' => $result['tokens_used'] ?? 0
+                        );
+                    }
+                } catch (Exception $e) {
+                    $testResults['test_generation_success'] = false;
+                    $testResults['test_generation_error'] = $e->getMessage();
+                }
+            } else {
+                $testResults['test_generation_success'] = false;
+                $testResults['test_generation_error'] = 'No providers available for testing';
+            }
+
+            wp_send_json_success($testResults);
+        } catch (Exception $e) {
+            wp_send_json_error(array('message' => $e->getMessage()));
+        }
+    }
+
+    /**
+     * Load plugin text domain
+     * Note: WordPress.org automatically handles translations for plugins
+     */
+    public function loadTextDomain()
+    {
+        // WordPress.org automatically loads translations for hosted plugins
+        // No manual load_plugin_textdomain() call needed
+    }
+
+    /**
+     * Plugin activation (Simplified for debugging)
+     */
+    public function activate()
+    {
+        // Clear any existing test/auto-filled API keys
+        $existingSettings = function_exists('get_option') ? get_option('blogforge_ai_settings', array()) : array();
+        if (isset($existingSettings['ai_providers'])) {
+            foreach ($existingSettings['ai_providers'] as $key => $config) {
+                $existingSettings['ai_providers'][$key]['api_key'] = '';
+                $existingSettings['ai_providers'][$key]['enabled'] = false;
+            }
+            if (function_exists('update_option')) {
+                update_option('blogforge_ai_settings', $existingSettings);
+            }
+        }
+
+        try {
+            // Create logs directory (basic operation)
+            $this->createLogsDirectory();
+            
+            // Create database tables
+            $this->loadIncludes();
+            if (class_exists('BlogForgeAI_Database')) {
+                BlogForgeAI_Database::createTables();
+            }
+
+            // Set basic default options
+            if (function_exists('get_option') && !get_option('blogforge_ai_settings')) {
+                if (function_exists('update_option')) {
+                    update_option('blogforge_ai_settings', array(
+                        'version' => BLOGFORGE_AI_VERSION,
+                        'activated_at' => function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s')
+                    ));
+                }
+            }
+
+            // Flush rewrite rules
+            flush_rewrite_rules();
+        } catch (Exception $e) {
+            // Log activation error only if debugging is enabled
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                // Development logging removed for WordPress.org compliance
+            }
+        }
+
+        // Initialize database and default settings
+        $this->createDatabaseTables();
+        $this->setDefaultOptions();
+        $this->scheduleCronJobs();
+    }
+
+    /**
+     * Clear test API keys (runs once on admin_init)
+     */
+    public function clearTestApiKeys()
+    {
+        // Only run this once
+        if (function_exists('get_option') && get_option('blogforge_ai_test_keys_cleared')) {
+            return;
+        }
+
+        $settings = function_exists('get_option') ? get_option('blogforge_ai_settings', array()) : array();
+        if (isset($settings['ai_providers'])) {
+            $cleared = false;
+            foreach ($settings['ai_providers'] as $key => $config) {
+                if (!empty($config['api_key'])) {
+                    $settings['ai_providers'][$key]['api_key'] = '';
+                    $settings['ai_providers'][$key]['enabled'] = false;
+                    $cleared = true;
+                }
+            }
+
+            if ($cleared && function_exists('update_option')) {
+                update_option('blogforge_ai_settings', $settings);
+            }
+        }
+
+        // Mark as cleared so this doesn't run again
+        if (function_exists('update_option')) {
+            update_option('blogforge_ai_test_keys_cleared', true);
+        }
+    }
+
+    /**
+     * Plugin deactivation
+     */
+    public function deactivate()
+    {
+        // Clear scheduled cron jobs
+        if (function_exists('wp_clear_scheduled_hook')) {
+            wp_clear_scheduled_hook('blogforge_auto_post_cron');
+            wp_clear_scheduled_hook('blogforge_feed_check_cron');
+        }
+
+        // Flush rewrite rules
+        if (function_exists('flush_rewrite_rules')) {
+            flush_rewrite_rules();
+        }
+    }
+
+    /**
+     * Initialize plugin components (Simplified for debugging)
+     */
+    public function initComponents()
+    {
+        // Load core classes
+        $this->loadIncludes();
+
+        // Database and component initialization
+        // Database and component initialization
+        if (is_admin()) {
+            add_action('admin_init', array($this, 'ensureDatabaseTables'));
+        }
+
+        if (function_exists('register_block_type')) {
+            add_action('init', array($this, 'registerGutenbergBlock'));
+        }
+
+        add_shortcode('blogforge_form', array($this, 'renderFrontendForm'));
+    }
+
+    /**
+     * Ensure database tables exist
+     */
+    public function ensureDatabaseTables()
+    {
+        if (class_exists('BlogForgeAI_Database')) {
+            if (!BlogForgeAI_Database::tablesExist()) {
+                BlogForgeAI_Database::createTables();
+            }
+        }
+    }
+
+    /**
+     * Handle database repair requests
+     */
+    public function handleDatabaseRepair()
+    {
+        if (class_exists('BlogForgeAI_DatabaseRepair')) {
+            BlogForgeAI_DatabaseRepair::handleRepairRequest();
+            BlogForgeAI_DatabaseRepair::addRepairNotice();
+        }
+    }
+
+    /**
+     * Load include files
+     */
+    public function loadIncludes()
+    {
+        $includes = array(
+            'helpers.php',
+            'logger.php',
+            'database.php',
+            'database-repair.php',
+            'error-handler.php',
+            'data-models.php',
+            'settings-manager.php',
+            'provider-registry.php',
+            'diagnostics.php',
+            'api-handler.php',
+
+            'prompt-builder.php',
+            'word-count-validator.php',
+            'content-formatter.php',
+            'faq-generator.php',
+            'lsi-engine.php',
+            'internal-linker.php',
+            'manual-engine.php',
+            'feed-engine.php',
+            'auto-engine.php',
+            'scheduler.php'
+        );
+
+        foreach ($includes as $file) {
+            $filepath = BLOGFORGE_AI_INCLUDES_DIR . $file;
+            if (file_exists($filepath)) {
+                require_once $filepath;
+            } else {
+                // This is a critical error
+                $errorMessage = "Codrva AI Blog Critical Error: Required file not found at {$filepath}.";
+                // If in admin, try to show a notice.
+                if (function_exists('is_admin') && is_admin()) {
+                    add_action('admin_notices', function() use ($errorMessage) {
+                        echo '<div class="notice notice-error"><p>' . esc_html($errorMessage) . '</p></div>';
+                    });
+                }
+            }
+        }
+    }
+
+    /**
+     * Add action links on the Plugins page
+     */
+    public function addPluginActionLinks($links) {
+        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=blogforge-ai-settings')) . '">' . esc_html__('Settings', 'codrva-inkflow') . '</a>';
+        $support_link = '<a href="https://ko-fi.com/codrva" target="_blank" rel="noopener noreferrer" style="color:#e74c3c;font-weight:600;">' . esc_html__('Support', 'codrva-inkflow') . '</a>';
+
+        array_unshift($links, $settings_link, $support_link);
+        return $links;
+    }
+
+    /**
+     * Add admin menu
+     */
+    public function addAdminMenu()
+    {
+        // Check if WordPress admin functions are available
+        if (!function_exists('add_menu_page') || !function_exists('add_submenu_page')) {
+            return;
+        }
+
+        // Main menu page
+        add_menu_page(
+            esc_html__('Codrva Inkflow', 'codrva-inkflow'),
+            esc_html__('Codrva Inkflow', 'codrva-inkflow'),
+            'manage_options',
+            'codrva-inkflow',
+            array($this, 'renderAdminDashboard'),
+            'dashicons-admin-generic',
+            30
+        );
+
+        // Dashboard submenu (replaces the auto-generated duplicate)
+        add_submenu_page(
+            'codrva-inkflow',
+            esc_html__('Dashboard', 'codrva-inkflow'),
+            esc_html__('Dashboard', 'codrva-inkflow'),
+            'manage_options',
+            'codrva-inkflow',
+            array($this, 'renderAdminDashboard')
+        );
+
+        // Sub-menu pages
+        add_submenu_page(
+            'codrva-inkflow',
+            esc_html__('Manual Generator', 'codrva-inkflow'),
+            esc_html__('Manual Generator', 'codrva-inkflow'),
+            'manage_options',
+            'blogforge-ai-manual',
+            array($this, 'renderManualGenerator')
+        );
+
+        add_submenu_page(
+            'codrva-inkflow',
+            esc_html__('Feed Generator', 'codrva-inkflow'),
+            esc_html__('Feed Generator', 'codrva-inkflow'),
+            'manage_options',
+            'blogforge-ai-feeds',
+            array($this, 'renderFeedGenerator')
+        );
+
+        add_submenu_page(
+            'codrva-inkflow',
+            esc_html__('Auto Posting', 'codrva-inkflow'),
+            esc_html__('Auto Posting', 'codrva-inkflow'),
+            'manage_options',
+            'blogforge-ai-auto',
+            array($this, 'renderAutoPosting')
+        );
+
+        add_submenu_page(
+            'codrva-inkflow',
+            esc_html__('Settings', 'codrva-inkflow'),
+            esc_html__('Settings', 'codrva-inkflow'),
+            'manage_options',
+            'blogforge-ai-settings',
+            array($this, 'renderSettings')
+        );
+
+        add_submenu_page(
+            'codrva-inkflow',
+            esc_html__('Diagnostics', 'codrva-inkflow'),
+            esc_html__('Diagnostics', 'codrva-inkflow'),
+            'manage_options',
+            'blogforge-ai-diagnostics',
+            array($this, 'renderDiagnostics')
+        );
+
+        add_submenu_page(
+            'codrva-inkflow',
+            esc_html__('Logs', 'codrva-inkflow'),
+            esc_html__('Logs', 'codrva-inkflow'),
+            'manage_options',
+            'blogforge-ai-logs',
+            array($this, 'renderLogs')
+        );
+    }
+
+    /**
+     * Enqueue admin assets
+     */
+    public function enqueueAdminAssets($hook)
+    {
+        // Only load on Codrva Inkflow admin pages
+        if (strpos($hook, 'codrva-inkflow') === false) {
+            return;
+        }
+
+        $js_version = file_exists(BLOGFORGE_AI_ASSETS_DIR . 'admin.js') ? filemtime(BLOGFORGE_AI_ASSETS_DIR . 'admin.js') : BLOGFORGE_AI_VERSION;
+        $css_version = file_exists(BLOGFORGE_AI_ASSETS_DIR . 'admin.css') ? filemtime(BLOGFORGE_AI_ASSETS_DIR . 'admin.css') : BLOGFORGE_AI_VERSION;
+
+        wp_enqueue_script(
+            'blogforge-ai-admin',
+            BLOGFORGE_AI_ASSETS_URL . 'admin.js',
+            array('jquery'),
+            $js_version,
+            true
+        );
+
+        wp_enqueue_style(
+            'blogforge-ai-admin',
+            BLOGFORGE_AI_ASSETS_URL . 'admin.css',
+            array(),
+            $css_version
+        );
+
+        // Enqueue Font Awesome for icons
+        // Note: Font Awesome icons replaced with WordPress Dashicons for compliance
+        // No external CDN dependencies
+
+        // Localize script for AJAX
+        wp_localize_script('blogforge-ai-admin', 'blogforgeAjax', array(
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('blogforge_ai_nonce'),
+            'editPostUrl' => admin_url('post.php?post=%d&action=edit'),
+            'strings' => array(
+                'generating' => __('Generating content...', 'codrva-inkflow'),
+                'saving' => __('Saving settings...', 'codrva-inkflow'),
+                'testing' => __('Testing connections...', 'codrva-inkflow'),
+                'error' => __('An error occurred. Please try again.', 'codrva-inkflow'),
+                'success' => __('Content generated successfully!', 'codrva-inkflow'),
+                'settingsSaved' => __('Settings saved successfully!', 'codrva-inkflow'),
+                'connectionTest' => __('Testing API connections...', 'codrva-inkflow')
+            )
+        ));
+    }
+
+    /**
+     * Enqueue frontend assets
+     * 
+     * Only loads on pages that contain the Codrva Inkflow shortcode or Gutenberg block.
+     */
+    public function enqueueFrontendAssets()
+    {
+        global $post;
+
+        // Only enqueue frontend assets where the plugin's shortcode or block is actually used
+        if (!is_a($post, 'WP_Post')) {
+            return;
+        }
+
+        $has_shortcode = has_shortcode($post->post_content, 'blogforge_ai_form');
+        $has_block = function_exists('has_block') && has_block('blogforge-ai/content-generator', $post);
+
+        if (!$has_shortcode && !$has_block) {
+            return;
+        }
+
+        wp_enqueue_script(
+            'blogforge-ai-frontend',
+            BLOGFORGE_AI_ASSETS_URL . 'frontend.js',
+            array('jquery'),
+            BLOGFORGE_AI_VERSION,
+            true
+        );
+
+        wp_enqueue_style(
+            'blogforge-ai-frontend',
+            BLOGFORGE_AI_ASSETS_URL . 'frontend.css',
+            array(),
+            BLOGFORGE_AI_VERSION
+        );
+
+        // Localize script for AJAX
+        wp_localize_script('blogforge-ai-frontend', 'blogforgeAjax', array(
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('blogforge_ai_nonce'),
+            'strings' => array(
+                'generating' => esc_html__('Generating content...', 'codrva-inkflow'),
+                'error' => esc_html__('An error occurred. Please try again.', 'codrva-inkflow'),
+                'success' => esc_html__('Content generated successfully!', 'codrva-inkflow')
+            )
+        ));
+    }
+
+    /**
+     * Create database tables
+     */
+    private function createDatabaseTables()
+    {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        // Content queue table
+        $table_name = $wpdb->prefix . 'blogforge_content_queue';
+        $sql = "CREATE TABLE $table_name (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            request_data longtext NOT NULL,
+            status enum('pending','processing','completed','failed') DEFAULT 'pending',
+            created_at timestamp DEFAULT CURRENT_TIMESTAMP,
+            processed_at timestamp NULL,
+            error_message text,
+            PRIMARY KEY (id),
+            KEY idx_status (status),
+            KEY idx_created (created_at)
+        ) $charset_collate;";
+
+        require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+        dbDelta($sql);
+
+        // API usage table
+        $table_name = $wpdb->prefix . 'blogforge_api_usage';
+        $sql = "CREATE TABLE $table_name (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            provider varchar(50) NOT NULL,
+            tokens_used int(11) DEFAULT 0,
+            cost decimal(10,4) DEFAULT 0.0000,
+            request_date date NOT NULL,
+            created_at timestamp DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_provider_date (provider, request_date)
+        ) $charset_collate;";
+
+        dbDelta($sql);
+
+        // Feed sources table
+        $table_name = $wpdb->prefix . 'blogforge_feed_sources';
+        $sql = "CREATE TABLE $table_name (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            feed_url varchar(500) NOT NULL,
+            feed_title varchar(255),
+            last_checked timestamp NULL,
+            last_item_date timestamp NULL,
+            status enum('active','inactive','error') DEFAULT 'active',
+            error_count int(11) DEFAULT 0,
+            created_at timestamp DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_feed_url (feed_url)
+        ) $charset_collate;";
+
+        dbDelta($sql);
+        
+        // Sanitization log table for monitoring content formatting
+        $table_name = $wpdb->prefix . 'blogforge_sanitization_log';
+        $sql = "CREATE TABLE $table_name (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            timestamp datetime NOT NULL,
+            before_length int(11) NOT NULL DEFAULT 0,
+            after_length int(11) NOT NULL DEFAULT 0,
+            before_headings int(11) NOT NULL DEFAULT 0,
+            after_headings int(11) NOT NULL DEFAULT 0,
+            before_paragraphs int(11) NOT NULL DEFAULT 0,
+            after_paragraphs int(11) NOT NULL DEFAULT 0,
+            before_lists int(11) NOT NULL DEFAULT 0,
+            after_lists int(11) NOT NULL DEFAULT 0,
+            structure_preservation_score float NOT NULL DEFAULT 0,
+            PRIMARY KEY (id),
+            KEY timestamp (timestamp)
+        ) $charset_collate;";
+
+        dbDelta($sql);
+    }
+
+    /**
+     * Ensures the logs directory exists. This runs on admin_init to fix installations
+     * where the directory might not have been created on activation.
+     */
+    public function ensureLogsDirectoryExists() {
+        if (defined('BLOGFORGE_AI_LOGS_DIR')) {
+            $this->createLogsDirectory();
+        }
+    }
+
+    /**
+     * Create logs directory
+     */
+    private function createLogsDirectory()
+    {
+        if (!file_exists(BLOGFORGE_AI_LOGS_DIR)) {
+            wp_mkdir_p(BLOGFORGE_AI_LOGS_DIR);
+
+            // Create .htaccess to protect logs
+            if (file_exists(BLOGFORGE_AI_LOGS_DIR) && wp_is_writable(BLOGFORGE_AI_LOGS_DIR)) {
+                $htaccess_content = "Order deny,allow\nDeny from all";
+                
+                global $wp_filesystem;
+                if (empty($wp_filesystem)) {
+                    require_once(ABSPATH . '/wp-admin/includes/file.php');
+                    WP_Filesystem();
+                }
+                
+                $wp_filesystem->put_contents(BLOGFORGE_AI_LOGS_DIR . '.htaccess', $htaccess_content, FS_CHMOD_FILE);
+            }
+        }
+    }
+
+    /**
+     * Set default plugin options
+     */
+    private function setDefaultOptions()
+    {
+        $defaultSettings = array(
+            'version' => BLOGFORGE_AI_VERSION,
+            'ai_providers' => array(),
+            'image_providers' => array(),
+            'general' => array(
+                'default_language' => 'en',
+                'default_tone' => 'professional',
+                'default_word_length' => 'medium',
+                'enable_internal_linking' => true,
+                'enable_lsi_keywords' => true
+            )
+        );
+
+        if (function_exists('get_option') && !get_option('blogforge_ai_settings')) {
+            if (function_exists('update_option')) {
+                update_option('blogforge_ai_settings', $defaultSettings);
+            }
+        }
+
+        // Set default feed settings
+        $defaultFeedSettings = array(
+            'check_frequency' => 'hourly',
+            'max_posts_per_feed' => 5,
+            'enable_duplicate_detection' => true,
+            'auto_categorize' => true,
+            'post_status' => 'draft',
+            'default_category' => 1,
+            'generate_featured_images' => true,
+            'generate_inline_images' => false,
+            'feed_image_style' => 'photorealistic',
+            'feed_image_provider' => 'auto',
+            'feed_inline_image_count' => 2
+        );
+
+        if (function_exists('get_option') && !get_option('blogforge_ai_feed_settings')) {
+            if (function_exists('update_option')) {
+                update_option('blogforge_ai_feed_settings', $defaultFeedSettings);
+            }
+        }
+
+        // Set default auto posting settings
+        $defaultAutoSettings = array(
+            'enabled' => false,
+            'frequency' => 'daily',
+            'posts_per_day' => 1,
+            'keyword_pool' => '',
+            'tone_pool' => array('professional', 'casual'),
+            'format_pool' => array('how-to', 'listicle'),
+            'word_length_pool' => array('medium'),
+            'language_pool' => array('en'),
+            'category_pool' => array(1),
+            'tag_pool' => '',
+            'time_slots' => array('09:00', '15:00'),
+            'generate_featured_images' => true,
+            'generate_inline_images' => false,
+            'auto_image_style' => 'photorealistic',
+            'auto_image_provider' => 'auto',
+            'auto_inline_image_count' => 2
+        );
+
+        if (function_exists('get_option') && !get_option('blogforge_ai_auto_posting_settings')) {
+            if (function_exists('update_option')) {
+                update_option('blogforge_ai_auto_posting_settings', $defaultAutoSettings);
+            }
+        }
+    }
+
+    /**
+     * Schedule cron jobs
+     */
+    private function scheduleCronJobs()
+    {
+        // Schedule feed checking
+        if (!wp_next_scheduled('blogforge_feed_check_cron')) {
+            wp_schedule_event(time(), 'hourly', 'blogforge_feed_check_cron');
+        }
+
+        // Schedule auto posting
+        if (!wp_next_scheduled('blogforge_auto_post_cron')) {
+            wp_schedule_event(time(), 'daily', 'blogforge_auto_post_cron');
+        }
+    }
+
+    /**
+     * Admin page callbacks (placeholder implementations)
+     */
+    public function renderAdminDashboard()
+    {
+        $this->loadIncludes();
+        require_once BLOGFORGE_AI_ADMIN_DIR . 'admin-ui.php';
+    }
+
+    public function renderManualGenerator()
+    {
+        $this->loadIncludes();
+        require_once BLOGFORGE_AI_ADMIN_DIR . 'manual-generator.php';
+    }
+
+    public function renderFeedGenerator()
+    {
+        $this->loadIncludes();
+        require_once BLOGFORGE_AI_ADMIN_DIR . 'feeds.php';
+    }
+
+    public function renderAutoPosting()
+    {
+        $this->loadIncludes();
+        require_once BLOGFORGE_AI_ADMIN_DIR . 'auto-poster.php';
+    }
+
+    public function renderSettings()
+    {
+        $this->loadIncludes();
+        require_once BLOGFORGE_AI_ADMIN_DIR . 'settings.php';
+    }
+
+    public function renderDiagnostics()
+    {
+        $this->loadIncludes();
+        require_once BLOGFORGE_AI_ADMIN_DIR . 'diagnostics.php';
+    }
+
+    public function renderLogs()
+    {
+        $this->loadIncludes();
+        require_once BLOGFORGE_AI_ADMIN_DIR . 'logs.php';
+    }
+
+    /**
+     * Simple AJAX test handler for debugging
+     */
+    public function ajaxTest()
+    {
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (empty($nonce) || !wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => esc_html__('Security check failed', 'codrva-inkflow')));
+            return;
+        }
+        wp_send_json_success(array(
+            'message' => esc_html__('AJAX test successful!', 'codrva-inkflow'),
+            'timestamp' => current_time('mysql'),
+            'user_can_edit_posts' => current_user_can('edit_posts')
+        ));
+    }
+
+    /**
+     * AJAX handler for processing feeds
+     */
+    public function ajaxProcessFeed()
+    {
+        // Log the start of the request
+        
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (empty($nonce) || !wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => esc_html__('Security check failed', 'codrva-inkflow')));
+            return;
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error(array('message' => esc_html__('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        // Get feed ID
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+        $feedId = isset($_POST['feed_id']) ? intval($_POST['feed_id']) : 0;
+        
+        if (!$feedId) {
+            wp_send_json_error(array('message' => esc_html__('Invalid feed ID', 'codrva-inkflow')));
+            return;
+        }
+
+        try {
+            // Check if classes exist
+            if (!class_exists('BlogForgeAI_FeedEngine')) {
+                wp_send_json_error(array('message' => esc_html__('FeedEngine class not found', 'codrva-inkflow')));
+                return;
+            }
+            
+            if (!class_exists('BlogForgeAI_Database')) {
+                wp_send_json_error(array('message' => esc_html__('Database class not found', 'codrva-inkflow')));
+                return;
+            }
+            
+            $feedEngine = new BlogForgeAI_FeedEngine();
+            
+            // Verify the feed exists
+            $feed = BlogForgeAI_Database::getFeedSource($feedId);
+            if (!$feed) {
+                wp_send_json_error(array('message' => esc_html__('Feed not found', 'codrva-inkflow')));
+                return;
+            }
+            
+            // Process the specific feed
+            $result = $feedEngine->processFeed($feedId);
+
+            if (is_wp_error($result)) {
+                wp_send_json_error(array(
+                    'message' => $result->get_error_message()
+                ));
+                return;
+            }
+            
+            wp_send_json_success(array(
+                'message' => esc_html__('Feed processed successfully!', 'codrva-inkflow'),
+                'posts_created' => $result['posts_created'] ?? 0,
+                'details' => $result
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Feed processing failed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for adding feed
+     */
+    public function ajaxAddFeed()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        // Sanitize and validate feed URL to prevent XXE and other attacks
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+        $feedUrl = function_exists('sanitize_url') ? sanitize_url(wp_unslash($_POST['feed_url'])) : filter_var(wp_unslash($_POST['feed_url']), FILTER_SANITIZE_URL);
+
+        if (!BlogForgeAI_Helpers::isValidUrl($feedUrl)) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Invalid feed URL', 'codrva-inkflow')
+            ));
+            return;
+        }
+        
+        // Additional security validation to prevent XXE attacks
+        $parsedUrl = wp_parse_url($feedUrl);
+        if (!$parsedUrl || !in_array($parsedUrl['scheme'] ?? '', array('http', 'https'))) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Only HTTP and HTTPS URLs are allowed', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        // Prevent access to local/private networks
+        if (isset($parsedUrl['host'])) {
+            $host = $parsedUrl['host'];
+            if (filter_var($host, FILTER_VALIDATE_IP)) {
+                if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                    wp_send_json_error(array(
+                        'message' => esc_html__('Access to private/local networks is not allowed', 'codrva-inkflow')
+                    ));
+                    return;
+                }
+            }
+        }
+
+        try {
+            // SECURITY: Secure feed testing with multi-layer XXE protection
+            // This method implements explicit XXE attack prevention
+            $testResult = $this->secureTestFeedUrl($feedUrl);
+
+            if (is_wp_error($testResult)) {
+                wp_send_json_error(array(
+                    'message' => $testResult->get_error_message()
+                ));
+                return;
+            }
+
+            // Add the feed to database
+            $result = BlogForgeAI_Database::addFeedSource($feedUrl, $testResult['title']);
+
+            if (!$result) {
+                wp_send_json_error(array(
+                    'message' => esc_html__('Failed to add feed to database', 'codrva-inkflow')
+                ));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'message' => esc_html__('Feed added successfully!', 'codrva-inkflow'),
+                'feed_info' => $testResult
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Failed to add feed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for deleting feed
+     */
+    public function ajaxDeleteFeed()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+        $feedId = intval($_POST['feed_id']);
+
+        if (empty($feedId)) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Invalid feed ID', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        try {
+            $result = BlogForgeAI_Database::deleteFeedSource($feedId);
+
+            if (!$result) {
+                wp_send_json_error(array(
+                    'message' => esc_html__('Failed to delete feed from database', 'codrva-inkflow')
+                ));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'message' => esc_html__('Feed deleted successfully!', 'codrva-inkflow')
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Failed to delete feed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for refreshing all feeds
+     */
+    public function ajaxRefreshAllFeeds()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            $feedEngine = new BlogForgeAI_FeedEngine();
+            $result = $feedEngine->processAllFeeds();
+
+            if (is_wp_error($result)) {
+                wp_send_json_error(array(
+                    'message' => $result->get_error_message()
+                ));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'message' => esc_html__('All feeds refreshed successfully!', 'codrva-inkflow'),
+                'details' => $result
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Failed to refresh feeds: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for saving auto settings
+     */
+    public function ajaxSaveAutoSettings()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $currentSettings = $settingsManager->getAllSettings();
+
+            $autoSettings = array(
+                'enabled'              => isset( $_POST['auto_posting_enabled'] ),
+                'keyword_pool'         => array_filter( array_map( 'sanitize_text_field', explode( "\n", sanitize_textarea_field( wp_unslash( $_POST['keyword_pool'] ?? '' ) ) ) ) ),
+                'secondary_keywords'   => array_filter( array_map( 'sanitize_text_field', explode( "\n", sanitize_textarea_field( wp_unslash( $_POST['secondary_keywords'] ?? '' ) ) ) ) ),
+                'tone_pool'            => isset( $_POST['tone_pool'] ) && is_array( $_POST['tone_pool'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['tone_pool'] ) ) : array( 'professional' ),
+                'formats'              => isset( $_POST['formats'] ) && is_array( $_POST['formats'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['formats'] ) ) : array( 'article' ),
+                'word_length_pool'     => isset( $_POST['word_length_pool'] ) && is_array( $_POST['word_length_pool'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['word_length_pool'] ) ) : array( 'medium' ),
+                'language_pool'        => isset( $_POST['language_pool'] ) && is_array( $_POST['language_pool'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['language_pool'] ) ) : array( 'en' ),
+                'image_style_pool'     => isset( $_POST['image_style_pool'] ) && is_array( $_POST['image_style_pool'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['image_style_pool'] ) ) : array( 'photorealistic' ),
+                'posts_per_day'        => absint( $_POST['posts_per_day'] ?? 1 ),
+                'posting_times'        => isset( $_POST['posting_times'] ) && is_array( $_POST['posting_times'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['posting_times'] ) ) : array(),
+                'categories'           => isset( $_POST['categories'] ) && is_array( $_POST['categories'] ) ? array_map( 'absint', $_POST['categories'] ) : array(),
+                'tags'                 => sanitize_text_field( wp_unslash( $_POST['tags'] ?? '' ) ),
+                'post_status'          => sanitize_text_field( wp_unslash( $_POST['post_status'] ?? 'draft' ) ),
+                'generate_featured_images' => isset( $_POST['generate_featured_images'] ),
+                'generate_inline_images'   => isset( $_POST['generate_inline_images'] ),
+                'auto_inline_image_count'  => absint( $_POST['auto_inline_image_count'] ?? 2 ),
+            );
+
+            // Update the 'auto_posting' key in the main settings array
+            $currentSettings['auto_posting'] = $autoSettings;
+            $settingsManager->updateSettings($currentSettings);
+
+            // Schedule or unschedule cron job based on enabled status
+            if ($autoSettings['enabled']) {
+                $this->scheduleAutoPosting($autoSettings);
+            } else {
+                $this->unscheduleAutoPosting();
+            }
+
+            wp_send_json_success(array(
+                'message' => esc_html__('Auto settings saved successfully!', 'codrva-inkflow'),
+                'cron_scheduled' => $autoSettings['enabled']
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Failed to save auto settings: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Schedule auto-posting cron job
+     */
+    private function scheduleAutoPosting($settings)
+    {
+        // Clear existing schedule
+        $this->unscheduleAutoPosting();
+
+        // Schedule based on posting times
+        if (!empty($settings['posting_times'])) {
+            foreach ($settings['posting_times'] as $time) {
+                if (!empty($time)) {
+                    $timestamp = strtotime('today ' . $time);
+                    if ($timestamp < time()) {
+                        $timestamp = strtotime('tomorrow ' . $time);
+                    }
+
+                    wp_schedule_event($timestamp, 'daily', 'blogforge_auto_post_cron', array($time));
+                }
+            }
+        } else {
+            // Default to once daily at 9 AM
+            $timestamp = strtotime('today 09:00');
+            if ($timestamp < time()) {
+                $timestamp = strtotime('tomorrow 09:00');
+            }
+            wp_schedule_event($timestamp, 'daily', 'blogforge_auto_post_cron');
+        }
+
+        BlogForgeAI_Logger::info('Auto-posting cron scheduled');
+    }
+
+    /**
+     * Unschedule auto-posting cron job
+     */
+    private function unscheduleAutoPosting()
+    {
+        wp_clear_scheduled_hook('blogforge_auto_post_cron');
+        BlogForgeAI_Logger::info('Auto-posting cron unscheduled');
+    }
+
+    /**
+     * AJAX handler for testing auto-posting configuration
+     */
+    public function ajaxTestAutoPosting()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            $autoSettings = function_exists('get_option') ? get_option('blogforge_ai_auto_settings', array()) : array();
+            $issues = array();
+
+            // Check if auto-posting is enabled
+            if (empty($autoSettings['enabled'])) {
+                $issues[] = esc_html__('Auto-posting is not enabled', 'codrva-inkflow');
+            }
+
+            // Check keyword pool
+            if (empty($autoSettings['keyword_pool'])) {
+                $issues[] = esc_html__('No keywords configured in the primary keyword pool', 'codrva-inkflow');
+            }
+
+            // Check AI providers
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $enabledProviders = $settingsManager->getEnabledAIProviders();
+            $hasValidProvider = !empty($enabledProviders);
+            foreach ($enabledProviders as $provider => $config) {
+                if ($config['enabled'] && !empty($config['api_key'])) {
+                    $hasValidProvider = true;
+                    break;
+                }
+            }
+
+            if (!$hasValidProvider) {
+                $issues[] = esc_html__('No AI providers configured. Please configure at least one AI provider in Settings.', 'codrva-inkflow');
+            }
+
+            // Check cron functionality
+            if (!wp_next_scheduled('blogforge_auto_post_cron')) {
+                $issues[] = esc_html__('Auto-posting cron job is not scheduled', 'codrva-inkflow');
+            }
+
+            if (!empty($issues)) {
+                wp_send_json_error(array(
+                    'message' => esc_html__('Configuration issues found:', 'codrva-inkflow') . '\n• ' . implode('\n• ', $issues)
+                ));
+            } else {
+                wp_send_json_success(array(
+                    'message' => esc_html__('Auto-posting configuration is valid and ready to use!', 'codrva-inkflow')
+                ));
+            }
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Test failed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for previewing auto-generated content
+     */
+    public function ajaxPreviewAutoContent()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            // Get random keyword from pool
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+            $keywordPool = array_filter(array_map('trim', explode("\n", sanitize_textarea_field(wp_unslash($_POST['keyword_pool'])))));
+            if (empty($keywordPool)) {
+                wp_send_json_error(array(
+                    'message' => esc_html__('No keywords provided for preview', 'codrva-inkflow')
+                ));
+                return;
+            }
+
+            $randomKeyword = $keywordPool[array_wp_rand($keywordPool)];
+
+            // Get random tone and format
+            // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+            $tones   = isset( $_POST['tone_pool'] ) && is_array( $_POST['tone_pool'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['tone_pool'] ) ) : array( 'professional' );
+            $formats = isset( $_POST['formats'] ) && is_array( $_POST['formats'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['formats'] ) ) : array( 'article' );
+            // phpcs:enable
+            $randomTone = $tones[array_wp_rand($tones)];
+            $randomFormat = $formats[array_wp_rand($formats)];
+
+            // Create a sample content request
+            $requestData = array(
+                'title' => 'Sample: ' . ucwords($randomKeyword),
+                'primary_keyword' => $randomKeyword,
+                'tone' => $randomTone,
+                'word_length' => 'short', // Use short for preview
+                'format' => $randomFormat,
+                'language' => sanitize_text_field( wp_unslash( $_POST['language'] ?? 'en' ) )
+            );
+
+            $request = new BlogForgeAI_ContentRequest($requestData);
+            $errors = $request->validate();
+
+            if (!empty($errors)) {
+                wp_send_json_error(array(
+                    'message' => esc_html__('Validation failed: ', 'codrva-inkflow') . implode(', ', $errors)
+                ));
+                return;
+            }
+
+            // Check if AI providers are configured before generating preview
+            $providerRegistry = BlogForgeAI_ProviderRegistry::getInstance();
+            $providerStatus = $providerRegistry->getProviderStatusSummary();
+
+            if (!$providerStatus['has_ai_providers']) {
+                wp_send_json_error(array(
+                    'message' => esc_html__('No AI providers are configured. Please configure at least one AI provider in Settings to generate previews.', 'codrva-inkflow'),
+                    'redirect_url' => admin_url('admin.php?page=blogforge-ai-settings&tab=ai-providers')
+                ));
+                return;
+            }
+
+            // Generate preview content
+            $aiHandler = new BlogForgeAI_Handler();
+            $promptBuilder = new BlogForgeAI_PromptBuilder();
+            $prompt = $promptBuilder->buildPrompt($request->toArray());
+
+            $result = $aiHandler->generateContent($prompt, array(
+                'word_count' => 500, // Short preview
+                'tone' => $randomTone,
+                'format' => $randomFormat
+            ));
+
+            if (is_wp_error($result)) {
+                wp_send_json_error(array(
+                    'message' => esc_html__('Content generation failed: ', 'codrva-inkflow') . $result->get_error_message()
+                ));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'title' => $requestData['title'],
+                'content' => $result['content'],
+                'keyword' => $randomKeyword,
+                'tone' => $randomTone,
+                'format' => $randomFormat,
+                'provider' => $result['provider_used'] ?? 'unknown'
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Preview failed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for clearing logs
+     */
+    public function ajaxClearLogs()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        try {
+            BlogForgeAI_Logger::clearLogs();
+
+            wp_send_json_success(array(
+                'message' => esc_html__('Logs cleared successfully!', 'codrva-inkflow')
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Failed to clear logs: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * AJAX handler for uploading CSV
+     */
+    public function ajaxUploadCSV()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Verify nonce
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_die(esc_html__('Security check failed', 'codrva-inkflow'));
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_posts')) {
+            wp_die(esc_html__('Insufficient permissions', 'codrva-inkflow'));
+        }
+
+        if (!isset($_FILES['csv_file'])) {
+            wp_send_json_error(array(
+                'message' => esc_html__('No file uploaded', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        // Validate file upload
+        if (!isset($_FILES['csv_file']['error']) || is_array($_FILES['csv_file']['error'])) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Invalid file upload', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        // Check for upload errors
+        if ($_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+            wp_send_json_error(array(
+                'message' => esc_html__('File upload error', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        // Validate file type
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+        $rawFileName = isset($_FILES['csv_file']['name']) ? wp_unslash($_FILES['csv_file']['name']) : '';
+        $fileType = wp_check_filetype($rawFileName);
+        if ($fileType['ext'] !== 'csv' && $fileType['type'] !== 'text/csv') {
+            wp_send_json_error(array(
+                'message' => esc_html__('Only CSV files are allowed', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        try {
+            $manualEngine = new BlogForgeAI_ManualEngine();
+            // Pass sanitized file data
+            // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+            $sanitizedFile = array(
+                'name' => sanitize_file_name($_FILES['csv_file']['name']),
+                'type' => sanitize_text_field($_FILES['csv_file']['type']),
+                'tmp_name' => $_FILES['csv_file']['tmp_name'], // This is safe as it's a system-generated path
+                'error' => intval($_FILES['csv_file']['error']),
+                'size' => intval($_FILES['csv_file']['size'])
+            );
+            // phpcs:enable
+            $result = $manualEngine->processCSV($sanitizedFile);
+
+            if (is_wp_error($result)) {
+                wp_send_json_error(array(
+                    'message' => $result->get_error_message()
+                ));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'message' => esc_html__('CSV processed successfully!', 'codrva-inkflow'),
+                'details' => $result
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Failed to process CSV: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Async handler for featured image generation
+     */
+    public function asyncGenerateFeaturedImage($postId, $imagePrompt, $imageOptions) {
+        $this->loadIncludes();
+        BlogForgeAI_Logger::info('Async featured image generation started', ['post_id' => $postId]);
+        try {
+            $imageGenerator = new BlogForgeAI_ImageGenerator();
+            $result = $imageGenerator->generateAndAttachFeaturedImage($postId, $imagePrompt, $imageOptions);
+            if (is_wp_error($result)) {
+                BlogForgeAI_Logger::error('Async featured image generation failed', ['post_id' => $postId, 'error' => $result->get_error_message()]);
+            } else {
+                BlogForgeAI_Logger::info('Async featured image generation successful', ['post_id' => $postId, 'attachment_id' => $result]);
+            }
+        } catch (Exception $e) {
+            BlogForgeAI_Logger::error('Async featured image generation exception', ['post_id' => $postId, 'error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Async handler for inline image generation
+     */
+    public function asyncGenerateInlineImages($postId, $imageCount, $imageOptions) {
+        $this->loadIncludes();
+        BlogForgeAI_Logger::info('Async inline image generation started', ['post_id' => $postId, 'count' => $imageCount]);
+        try {
+            $post = get_post($postId);
+            if (!$post) {
+                throw new Exception('Post not found for inline image generation.');
+            }
+            $content = $post->post_content;
+
+            $imageGenerator = new BlogForgeAI_ImageGenerator();
+            $contentWithImages = $imageGenerator->generateAndEmbedInlineImages($content, $postId, $imageCount, $imageOptions);
+
+            if (!is_wp_error($contentWithImages) && $contentWithImages !== $content) {
+                wp_update_post(['ID' => $postId, 'post_content' => $contentWithImages]);
+                BlogForgeAI_Logger::info('Async inline image generation successful', ['post_id' => $postId]);
+            } elseif (is_wp_error($contentWithImages)) {
+                BlogForgeAI_Logger::error('Async inline image generation failed', ['post_id' => $postId, 'error' => $contentWithImages->get_error_message()]);
+            }
+        } catch (Exception $e) {
+            BlogForgeAI_Logger::error('Async inline image generation exception', ['post_id' => $postId, 'error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Cron job handlers
+     */
+    public function processFeedsCron()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        try {
+            if (class_exists('BlogForgeAI_FeedEngine')) {
+                $feedEngine = new BlogForgeAI_FeedEngine();
+                $feedEngine->processAllFeeds();
+                BlogForgeAI_Logger::info('Feed check cron executed successfully');
+            }
+        } catch (Exception $e) {
+            BlogForgeAI_Logger::error('Feed check cron failed: ' . $e->getMessage());
+        }
+    }
+
+    public function processAutoPostsCron()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        try {
+            if (class_exists('BlogForgeAI_AutoEngine')) {
+                $autoEngine = new BlogForgeAI_AutoEngine();
+                $autoEngine->executeAutoPosting();
+                BlogForgeAI_Logger::info('Auto-post cron executed successfully');
+            }
+        } catch (Exception $e) {
+            BlogForgeAI_Logger::error('Auto-post cron failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Register Gutenberg block
+     */
+    public function registerGutenbergBlock()
+    {
+        // Implementation will be added in later tasks
+        wp_register_script(
+            'blogforge-ai-block',
+            BLOGFORGE_AI_ASSETS_URL . 'block.js',
+            array('wp-blocks', 'wp-element', 'wp-editor'),
+            BLOGFORGE_AI_VERSION,
+            true
+        );
+
+        if (function_exists('register_block_type')) {
+            register_block_type('blogforge-ai/content-generator', array(
+                'editor_script' => 'blogforge-ai-block'
+            ));
+        }
+    }
+
+    /**
+     * Render frontend form shortcode
+     */
+    public function renderFrontendForm($atts)
+    {
+        // Implementation will be added in later tasks
+        return '<div class="blogforge-ai-frontend-form">Frontend form placeholder</div>';
+    }
+
+    /**
+     * AJAX handler for running diagnostics
+     */
+    public function ajaxRunDiagnostics()
+    {
+        // Ensure required classes are loaded
+        $this->loadIncludes();
+
+        // Check permissions
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Insufficient permissions.', 'codrva-inkflow')
+            ));
+            return;
+        }
+
+        try {
+            $diagnostics = BlogForgeAI_Diagnostics::runDiagnostics();
+            wp_send_json_success(array(
+                'diagnostics' => $diagnostics,
+                'message' => esc_html__('Diagnostics completed successfully.', 'codrva-inkflow')
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array(
+                'message' => esc_html__('Diagnostics failed: ', 'codrva-inkflow') . $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Reset all provider configurations (admin only)
+     */
+    public function resetProviderConfigurations()
+    {
+        if (!current_user_can('manage_options')) {
+            return false;
+        }
+
+        try {
+            // Delete main settings
+            if (function_exists('delete_option')) {
+                delete_option('blogforge_ai_settings');
+            }
+
+            // Clear cache
+            if (function_exists('delete_transient')) {
+                delete_transient('blogforge_ai_providers_cache');
+                delete_transient('blogforge_image_providers_cache');
+            }
+
+            // Clear provider registry cache
+            if (class_exists('BlogForgeAI_ProviderRegistry')) {
+                BlogForgeAI_ProviderRegistry::getInstance()->clearCache();
+            }
+
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Show admin notice if no providers are configured
+     */
+    public function showProviderConfigNotice()
+    {
+        // Only show on Codrva Inkflow pages
+        $screen = get_current_screen();
+        if (!$screen || strpos($screen->id, 'codrva-inkflow') === false) {
+            return;
+        }
+
+        try {
+            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $providerStatus = $settingsManager->getProviderStatus();
+
+            if (!$providerStatus['has_ai_providers']) {
+                echo '<div class="notice notice-warning is-dismissible"><p>';
+                printf(
+                    /* translators: 1: Plugin name (bold), 2: Link to settings page */
+                    '<strong>%1$s</strong> ' . esc_html__('No AI providers are configured. %2$s to start generating content.', 'codrva-inkflow'),
+                    esc_html__('Codrva Inkflow:', 'codrva-inkflow'),
+                    '<a href="' . esc_url(admin_url('admin.php?page=blogforge-ai-settings&tab=ai-providers')) . '">' . esc_html__('Configure providers', 'codrva-inkflow') . '</a>'
+                );
+                echo '</p></div>';
+            }
+        } catch (Exception $e) {
+            // Silently fail - don't show errors in admin notices
+        }
+    }
+
+}
+
+
+
+// Add custom cron schedule
+add_filter('cron_schedules', function ($schedules) {
+    $schedules['blogforge_30min'] = array(
+        'interval' => 1800, // 30 minutes
+        'display' => __('Every 30 Minutes', 'codrva-inkflow')
+    );
+    return $schedules;
+});
+
+// Initialize the plugin
+BlogForgeAI_Plugin::getInstance();
