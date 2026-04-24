@@ -1940,42 +1940,48 @@ class BlogForgeAI_ImageGenerator {
      */
     private function generateInlineImagePrompts($content, $count, $options = array()) {
         $prompts = array();
-        $insertionParagraphs = array(4, 6, 9, 12); // Define potential insertion points
+        $insertionParagraphs = array(4, 6, 9, 12);
 
-        // Split content into paragraphs. This is a simple but effective way.
         $paragraphs = preg_split('/(<\/p>)/i', $content, -1, PREG_SPLIT_NO_EMPTY);
 
-        $baseStyle = $options['style'] ?? 'professional';
+        $imageStyle     = $options['style'] ?? 'photorealistic';
         $primaryKeyword = $options['primary_keyword'] ?? '';
+        $format         = $options['format'] ?? 'article';
+
+        $styleDescriptions = array(
+            'photorealistic' => 'photorealistic, high-resolution photography style',
+            'digital-art'    => 'digital art, vibrant modern illustration',
+            'flat'           => 'flat design, minimal clean vector illustration',
+            'cinematic'      => 'cinematic, dramatic lighting, film-quality',
+            'watercolor'     => 'watercolor painting, soft artistic style',
+            'sketch'         => 'professional pencil sketch, clean line art',
+        );
+
+        $styleDesc = $styleDescriptions[ $imageStyle ] ?? $styleDescriptions['photorealistic'];
 
         for ($i = 0; $i < $count; $i++) {
             $targetParaIndex = isset($insertionParagraphs[$i]) ? $insertionParagraphs[$i] - 1 : -1;
 
             if ($targetParaIndex >= 0 && isset($paragraphs[$targetParaIndex])) {
-                // We have a target paragraph, let's generate a prompt from it.
                 $paragraphText = wp_strip_all_tags($paragraphs[$targetParaIndex]);
-                
-                // Create a concise prompt from the paragraph.
-                $promptText = wp_trim_words($paragraphText, 20, '...');
-                $topic = "the following topic: '{$promptText}'";
+                $promptText    = wp_trim_words($paragraphText, 15, '');
+                $topic         = "\"{$promptText}\"";
             } else {
-                // Fallback if not enough paragraphs, use a heading or the primary keyword
                 preg_match_all('/<h[2-3][^>]*>(.*?)<\/h[2-3]>/i', $content, $headings);
-                $topic = !empty($headings[1][$i]) ? wp_strip_all_tags($headings[1][$i]) : $primaryKeyword;
-                $topic = "the concept of '{$topic}'";
-            }
-            
-            $prompt = "Create a {$baseStyle}, high-quality image related to '{$topic}'";
-            
-            if (!empty($primaryKeyword)) {
-                $prompt .= " focusing on {$primaryKeyword}";
+                $heading = !empty($headings[1][$i]) ? wp_strip_all_tags($headings[1][$i]) : $primaryKeyword;
+                $topic   = "\"{$heading}\"";
             }
 
-            $prompt .= ". Use vibrant colors and clear composition. Suitable for blog content illustration.";
-            
+            $keywordPart = !empty($primaryKeyword) ? " related to \"{$primaryKeyword}\"" : '';
+
+            $prompt = "Professional blog inline image illustrating the concept of {$topic}{$keywordPart}. "
+                    . "Style: {$styleDesc}. "
+                    . "Wide landscape format (16:9), no text overlays, no watermarks, "
+                    . "suitable for embedding in a professional blog article.";
+
             $prompts[] = $prompt;
         }
-        
+
         return $prompts;
     }
     

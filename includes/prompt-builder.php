@@ -184,16 +184,60 @@ class BlogForgeAI_PromptBuilder {
      * Build Image Prompt
      */
     public function generateImagePrompt($context, $platform = 'dalle') {
-        $context = is_array($context) ? ($context['title'] ?? '') : $context;
-        
-        $prompt = "Create a high-quality, photorealistic feature image for a blog post titled: '{$context}'. " .
-                 "The image should be professional, engaging, and suitable for a modern website. " .
-                 "Style: digital art, detailed, 4k resolution.";
-                 
-        if ($platform === 'midjourney') {
-             $prompt .= " --ar 16:9 --v 6.0";
+        // Support both string and array context
+        if (is_array($context)) {
+            $title          = $context['title'] ?? '';
+            $primaryKeyword = $context['primary_keyword'] ?? '';
+            $keywords       = $context['keywords'] ?? [];
+            $imageStyle     = $context['image_style'] ?? 'photorealistic';
+            $format         = $context['format'] ?? 'article';
+        } else {
+            $title          = $context;
+            $primaryKeyword = '';
+            $keywords       = [];
+            $imageStyle     = 'photorealistic';
+            $format         = 'article';
         }
-        
+
+        // Style map
+        $styleDescriptions = array(
+            'photorealistic' => 'photorealistic, high-resolution photography style',
+            'digital-art'    => 'digital art, vibrant colors, modern illustration',
+            'flat'           => 'flat design, minimal, clean vector illustration',
+            'cinematic'      => 'cinematic, dramatic lighting, film-quality',
+            'watercolor'     => 'watercolor painting, soft artistic style',
+            'sketch'         => 'professional pencil sketch, clean line art',
+        );
+
+        // Format context map
+        $formatContext = array(
+            'how-to'    => 'instructional, step-by-step concept',
+            'listicle'  => 'collection or variety concept',
+            'review'    => 'product or service evaluation concept',
+            'news'      => 'current events, journalistic style',
+            'tutorial'  => 'educational, learning concept',
+            'article'   => 'editorial, informative concept',
+        );
+
+        $styleDesc   = $styleDescriptions[ $imageStyle ] ?? $styleDescriptions['photorealistic'];
+        $formatDesc  = $formatContext[ $format ] ?? $formatContext['article'];
+        $keywordText = !empty($primaryKeyword) ? ", focusing on the concept of \"{$primaryKeyword}\"" : '';
+
+        if (!empty($keywords) && is_array($keywords)) {
+            $topKeywords = array_slice($keywords, 0, 3);
+            $keywordText .= !empty($topKeywords) ? ', related themes: ' . implode(', ', $topKeywords) : '';
+        }
+
+        $prompt = "Create a professional blog featured image for a post titled: \"{$title}\"{$keywordText}. "
+                . "Visual concept: {$formatDesc}. "
+                . "Style: {$styleDesc}. "
+                . "The image must be suitable for a modern professional website, "
+                . "no text overlays, no watermarks, wide landscape format (16:9), high quality.";
+
+        if ($platform === 'midjourney') {
+            $prompt .= ' --ar 16:9 --v 6.0 --q 2';
+        }
+
         return $prompt;
     }
 }
