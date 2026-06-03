@@ -1,10 +1,10 @@
-=== Codrva Inkflow ===
+=== Codrva Inkflow - AI Content Generator ===
 Contributors: codrva
 Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -214,8 +214,12 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 3. Feed-based content generation management
 4. Auto-posting configuration and scheduling
 5. Activity logs and diagnostics dashboard
+6. Security settings: frontend form access control and public submission options
 
 == Changelog ==
+
+= 1.0.4 =
+* Updated the plugin display name to "Codrva Inkflow - AI Content Generator" for clarity
 
 = 1.0.3 =
 * Security: Added nonce (CSRF) verification to the diagnostics AJAX handler
@@ -247,6 +251,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Display name updated to "Codrva Inkflow - AI Content Generator". No functional changes.
 
 = 1.0.3 =
 Security fix (diagnostics nonce), working frontend request form and Gutenberg block, improved image prompts (title on thumbnail, inline placement control). Recommended update.
