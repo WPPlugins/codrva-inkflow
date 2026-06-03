@@ -1940,49 +1940,114 @@ class BlogForgeAI_ImageGenerator {
      */
     private function generateInlineImagePrompts($content, $count, $options = array()) {
         $prompts = array();
-        $insertionParagraphs = array(4, 6, 9, 12);
-
-        $paragraphs = preg_split('/(<\/p>)/i', $content, -1, PREG_SPLIT_NO_EMPTY);
-
         $imageStyle     = $options['style'] ?? 'photorealistic';
         $primaryKeyword = $options['primary_keyword'] ?? '';
-        $format         = $options['format'] ?? 'article';
+        $placement      = $options['placement'] ?? 'headings';
 
-        $styleDescriptions = array(
-            'photorealistic' => 'photorealistic, high-resolution photography style',
-            'digital-art'    => 'digital art, vibrant modern illustration',
-            'flat'           => 'flat design, minimal clean vector illustration',
-            'cinematic'      => 'cinematic, dramatic lighting, film-quality',
-            'watercolor'     => 'watercolor painting, soft artistic style',
-            'sketch'         => 'professional pencil sketch, clean line art',
-        );
+        // Single source of truth for style descriptions (see BlogForgeAI_PromptBuilder).
+        $styleDesc = class_exists('BlogForgeAI_PromptBuilder')
+            ? BlogForgeAI_PromptBuilder::getImageStyleDescription($imageStyle)
+            : 'photorealistic, high-resolution photography style';
 
-        $styleDesc = $styleDescriptions[ $imageStyle ] ?? $styleDescriptions['photorealistic'];
+        // Collect candidate topics in document order. Heading-based placement keys each image
+        // to a section heading; "evenly" keys to paragraph text.
+        $topics = array();
+        if ($placement === 'evenly') {
+            $paragraphs = preg_split('/<\/p>/i', $content, -1, PREG_SPLIT_NO_EMPTY);
+            foreach ($paragraphs as $paragraph) {
+                $text = trim(wp_strip_all_tags($paragraph));
+                if ($text !== '') {
+                    $topics[] = wp_trim_words($text, 15, '');
+                }
+            }
+        } else {
+            preg_match_all('/<h[2-3][^>]*>(.*?)<\/h[2-3]>/i', $content, $headings);
+            if (!empty($headings[1])) {
+                foreach ($headings[1] as $heading) {
+                    $text = trim(wp_strip_all_tags($heading));
+                    if ($text !== '') {
+                        $topics[] = $text;
+                    }
+                }
+            }
+        }
+
+        if (empty($topics)) {
+            $topics[] = ($primaryKeyword !== '') ? $primaryKeyword : 'the article topic';
+        }
 
         for ($i = 0; $i < $count; $i++) {
-            $targetParaIndex = isset($insertionParagraphs[$i]) ? $insertionParagraphs[$i] - 1 : -1;
-
-            if ($targetParaIndex >= 0 && isset($paragraphs[$targetParaIndex])) {
-                $paragraphText = wp_strip_all_tags($paragraphs[$targetParaIndex]);
-                $promptText    = wp_trim_words($paragraphText, 15, '');
-                $topic         = "\"{$promptText}\"";
-            } else {
-                preg_match_all('/<h[2-3][^>]*>(.*?)<\/h[2-3]>/i', $content, $headings);
-                $heading = !empty($headings[1][$i]) ? wp_strip_all_tags($headings[1][$i]) : $primaryKeyword;
-                $topic   = "\"{$heading}\"";
-            }
-
+            $topic       = $topics[$i % count($topics)];
             $keywordPart = !empty($primaryKeyword) ? " related to \"{$primaryKeyword}\"" : '';
 
-            $prompt = "Professional blog inline image illustrating the concept of {$topic}{$keywordPart}. "
+            $prompts[] = "Professional blog inline image illustrating \"{$topic}\"{$keywordPart}. "
                     . "Style: {$styleDesc}. "
                     . "Wide landscape format (16:9), no text overlays, no watermarks, "
                     . "suitable for embedding in a professional blog article.";
-
-            $prompts[] = $prompt;
         }
 
         return $prompts;
+    }
+
+    /**
+     * Compute byte offsets (right after a closing tag) where inline images should be inserted,
+     * honoring the chosen placement mode. Offsets are relative to the unmodified $content.
+     */
+    private function computeInlineInsertionOffsets($content, $imageCount, $placement = 'headings') {
+        if ($imageCount <= 0) {
+            return array();
+        }
+
+        // Gather candidate insertion points (position immediately after each matched tag).
+        $points = array();
+        $pattern = ($placement === 'evenly') ? '/<\/p>/i' : '/<\/h[2-3]>/i';
+        preg_match_all($pattern, $content, $matches, PREG_OFFSET_CAPTURE);
+        foreach ($matches[0] as $match) {
+            $points[] = $match[1] + strlen($match[0]);
+        }
+
+        // Heading modes fall back to paragraphs when the content has no H2/H3 headings.
+        if (empty($points) && $placement !== 'evenly') {
+            preg_match_all('/<\/p>/i', $content, $pmatches, PREG_OFFSET_CAPTURE);
+            foreach ($pmatches[0] as $match) {
+                $points[] = $match[1] + strlen($match[0]);
+            }
+        }
+
+        if (empty($points)) {
+            return array();
+        }
+
+        $count   = count($points);
+        $offsets = array();
+
+        if ($placement === 'top_headings') {
+            // Cluster images after the first few headings/paragraphs.
+            for ($i = 0; $i < $imageCount && $i < $count; $i++) {
+                $offsets[] = $points[$i];
+            }
+        } elseif ($imageCount >= $count) {
+            // More images than insertion points: use them all.
+            $offsets = $points;
+        } else {
+            // Spread images across the available points, leaving space at the start/end.
+            $step = $count / ($imageCount + 1);
+            for ($i = 1; $i <= $imageCount; $i++) {
+                $idx = (int) floor($i * $step) - 1;
+                if ($idx < 0) {
+                    $idx = 0;
+                }
+                if ($idx >= $count) {
+                    $idx = $count - 1;
+                }
+                $offsets[] = $points[$idx];
+            }
+        }
+
+        $offsets = array_values(array_unique($offsets));
+        sort($offsets);
+
+        return $offsets;
     }
     
     /**
@@ -1993,41 +2058,37 @@ class BlogForgeAI_ImageGenerator {
             return $content;
         }
 
-        // Define the target paragraphs for image insertion (1st image after 4th para, 2nd after 6th)
-        $insertionParagraphs = array(4, 6);
+        // Determine insertion points based on the chosen placement mode.
+        $placement = isset($options['placement']) ? $options['placement'] : 'headings';
+        $offsets   = $this->computeInlineInsertionOffsets($content, count($generatedImages), $placement);
 
-        // Find all paragraph closing tags to identify insertion points
-        preg_match_all('/<\/p>/i', $content, $matches, PREG_OFFSET_CAPTURE);
-        
-        if (empty($matches[0])) {
-            // No paragraphs found, cannot insert images.
+        // No usable insertion points (e.g. content has no paragraphs/headings): append at the end.
+        if (empty($offsets)) {
+            foreach ($generatedImages as $imageData) {
+                $imageHtml = $this->generateImageHTML($imageData['attachment_id'], $options);
+                if (!empty($imageHtml)) {
+                    $content .= "\n\n" . $imageHtml . "\n\n";
+                }
+            }
             return $content;
         }
-
-        $paragraphOffsets = array_map(function($match) {
-            return $match[1] + strlen($match[0]); // Get position right after the closing tag
-        }, $matches[0]);
 
         $offsetAdjustment = 0;
 
         foreach ($generatedImages as $index => $imageData) {
-            if (!isset($insertionParagraphs[$index])) {
-                break; // No more defined insertion points
+            if (!isset($offsets[$index])) {
+                break; // More images than insertion points.
             }
 
-            $targetParagraphIndex = $insertionParagraphs[$index] - 1;
-
-            if (isset($paragraphOffsets[$targetParagraphIndex])) {
-                $attachmentId = $imageData['attachment_id'];
-                $imageHtml = $this->generateImageHTML($attachmentId, $options);
-
-                if (!empty($imageHtml)) {
-                    $insertPosition = $paragraphOffsets[$targetParagraphIndex] + $offsetAdjustment;
-                    $imageBlock = "\n\n" . $imageHtml . "\n\n";
-                    $content = substr_replace($content, $imageBlock, $insertPosition, 0);
-                    $offsetAdjustment += strlen($imageBlock);
-                }
+            $imageHtml = $this->generateImageHTML($imageData['attachment_id'], $options);
+            if (empty($imageHtml)) {
+                continue;
             }
+
+            $insertPosition = $offsets[$index] + $offsetAdjustment;
+            $imageBlock = "\n\n" . $imageHtml . "\n\n";
+            $content = substr_replace($content, $imageBlock, $insertPosition, 0);
+            $offsetAdjustment += strlen($imageBlock);
         }
 
         return $content;

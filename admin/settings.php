@@ -730,9 +730,17 @@ try {
                                 <?php esc_html_e('Enable frontend content generation form', 'codrva-inkflow'); ?>
                             </label>
                             <p class="description">
-                                <?php esc_html_e('Allow visitors to request content generation through a public form using shortcodes. ', 'codrva-inkflow'); ?>
+                                <?php esc_html_e('Allow visitors to request content generation through a public form using the [codrva_inkflow_form] shortcode. ', 'codrva-inkflow'); ?>
                                 <strong><?php esc_html_e('Warning:', 'codrva-inkflow'); ?></strong> <?php esc_html_e('This can consume API credits. Enable other security measures below to prevent abuse.', 'codrva-inkflow'); ?>
                             </p>
+                        </div>
+
+                        <div class="blogforge-ai-form-row">
+                            <label>
+                                <input type="checkbox" name="security_settings[allow_public_submissions]" value="1" <?php checked($settings->securitySettings['allow_public_submissions'] ?? false, true); ?>>
+                                <?php esc_html_e('Allow logged-out visitors to submit requests', 'codrva-inkflow'); ?>
+                            </label>
+                            <p class="description"><?php esc_html_e('When enabled, anonymous visitors can submit content requests (saved as Pending Review posts, never generated automatically). When disabled, only logged-in users with editing permissions can submit. A honeypot and per-IP rate limit always apply to public submissions.', 'codrva-inkflow'); ?></p>
                         </div>
 
                         <div class="blogforge-ai-form-row">

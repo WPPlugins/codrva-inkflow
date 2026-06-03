@@ -30,6 +30,7 @@ class BlogForgeAI_ContentRequest {
     public $imageStyle;
     public $imageProvider;
     public $imageCount;
+    public $imagePlacement;
     public $seoParameters;
     public $createdAt;
     public $userId;
@@ -63,6 +64,7 @@ class BlogForgeAI_ContentRequest {
         $this->imageStyle = isset($data['image_style']) ? BlogForgeAI_Helpers::sanitizeText($data['image_style']) : 'photorealistic';
         $this->imageProvider = isset($data['image_provider']) ? BlogForgeAI_Helpers::sanitizeText($data['image_provider']) : 'auto';
         $this->imageCount = isset($data['image_count']) ? BlogForgeAI_Helpers::sanitizeInt($data['image_count'], 0, 10) : 2;
+        $this->imagePlacement = isset($data['image_placement']) ? BlogForgeAI_Helpers::sanitizeText($data['image_placement']) : 'headings';
 
         $this->seoParameters = isset($data['seo_parameters']) ? $data['seo_parameters'] : array();
         $this->createdAt = BlogForgeAI_Helpers::getCurrentTimestamp();
@@ -179,6 +181,12 @@ class BlogForgeAI_ContentRequest {
         if (!empty($this->imageStyle) && !in_array($this->imageStyle, $validImageStyles)) {
             $errors[] = __('Invalid image style selected', 'codrva-inkflow');
         }
+
+        // Image placement validation
+        $validPlacements = array('headings', 'evenly', 'top_headings');
+        if (!empty($this->imagePlacement) && !in_array($this->imagePlacement, $validPlacements, true)) {
+            $errors[] = __('Invalid image placement selected', 'codrva-inkflow');
+        }
         
         // Custom prompt validation
         if (!empty($this->customPrompt) && strlen($this->customPrompt) > 2000) {
@@ -208,6 +216,7 @@ class BlogForgeAI_ContentRequest {
             'image_style' => $this->imageStyle ?? 'photorealistic',
             'image_provider' => $this->imageProvider ?? 'auto',
             'image_count' => $this->imageCount ?? 2,
+            'image_placement' => $this->imagePlacement ?? 'headings',
             'seo_parameters' => $this->seoParameters,
             'created_at' => $this->createdAt,
             'user_id' => $this->userId
@@ -278,6 +287,7 @@ class BlogForgeAI_ContentResponse {
     public $imageStyle;
     public $imageProvider;
     public $imageCount;
+    public $imagePlacement;
     public $format;
     public $wordCountValidation;
     public $faqCount;
@@ -307,6 +317,7 @@ class BlogForgeAI_ContentResponse {
         $this->imageStyle = $data['image_style'] ?? 'photorealistic';
         $this->imageProvider = $data['image_provider'] ?? 'auto';
         $this->imageCount = $data['image_count'] ?? 2;
+        $this->imagePlacement = $data['image_placement'] ?? 'headings';
         $this->format = $data['format'] ?? 'article';
         $this->wordCountValidation = $data['word_count_validation'] ?? array();
         $this->faqCount = $data['faq_count'] ?? 0;

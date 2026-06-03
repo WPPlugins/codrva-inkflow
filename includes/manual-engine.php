@@ -129,6 +129,7 @@ class BlogForgeAI_ManualEngine {
                 'image_style' => $contentRequest->imageStyle,
                 'image_provider' => $contentRequest->imageProvider,
                 'image_count' => $contentRequest->imageCount,
+                'image_placement' => $contentRequest->imagePlacement,
                 'format' => $contentRequest->format
             ));
             
@@ -592,6 +593,8 @@ class BlogForgeAI_ManualEngine {
                         $imageOptions = array(
                             'style' => $contentResponse->imageStyle ?? 'photorealistic',
                             'provider' => $contentResponse->imageProvider ?? 'auto',
+                            'placement' => $contentResponse->imagePlacement ?? 'headings',
+                            'primary_keyword' => $contentResponse->title ?? '',
                             'size' => '1024x1024',
                             'target_width' => 800,
                             'target_height' => 600

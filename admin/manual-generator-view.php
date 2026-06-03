@@ -265,6 +265,19 @@ if (!defined('ABSPATH')) {
                             <input type="number" id="image_count" name="image_count" value="2" min="0" max="10">
                             <p class="description"><?php esc_html_e('How many images to generate and insert into the content (0-10).', 'codrva-inkflow'); ?></p>
                         </div>
+
+                        <div class="blogforge-ai-form-row">
+                            <label for="image_placement">
+                                <?php esc_html_e('Inline Image Placement', 'codrva-inkflow'); ?>
+                                <span class="blogforge-help-tooltip" title="<?php esc_attr_e('Choose where the in-between images are inserted into the article.', 'codrva-inkflow'); ?>">?</span>
+                            </label>
+                            <select id="image_placement" name="image_placement">
+                                <option value="headings" selected><?php esc_html_e('After each section heading', 'codrva-inkflow'); ?></option>
+                                <option value="top_headings"><?php esc_html_e('After the first few headings', 'codrva-inkflow'); ?></option>
+                                <option value="evenly"><?php esc_html_e('Evenly throughout the article', 'codrva-inkflow'); ?></option>
+                            </select>
+                            <p class="description"><?php esc_html_e('Where to place the in-between images. Heading-based placement matches each image to a section.', 'codrva-inkflow'); ?></p>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow
  * Plugin URI: https://codrva.com/
  * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
- * Version: 1.0.1
+ * Version: 1.0.3
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -12,7 +12,7 @@
  * Text Domain: codrva-inkflow
  * Domain Path: /languages
  * Requires at least: 5.9
- * Tested up to: 6.9
+ * Tested up to: 7.0
  * Requires PHP: 8.0
  */
 
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('BLOGFORGE_AI_VERSION')) {
-    define('BLOGFORGE_AI_VERSION', '1.0.0');
+    define('BLOGFORGE_AI_VERSION', '1.0.3');
     define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
     define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -264,6 +264,11 @@ class BlogForgeAI_Plugin
             'wp_ajax_blogforge_upload_csv' => 'ajaxUploadCSV',
             'wp_ajax_blogforge_run_diagnostics' => 'ajaxRunDiagnostics',
             'wp_ajax_blogforge_ajax_test' => 'ajaxTest',
+            // Gutenberg block: live generation, logged-in editors only (no nopriv).
+            'wp_ajax_blogforge_block_generate' => 'ajaxBlockGenerate',
+            // Frontend form: stores a submission for review (logged-in + optional public).
+            'wp_ajax_blogforge_frontend_generate' => 'ajaxFrontendGenerate',
+            'wp_ajax_nopriv_blogforge_frontend_generate' => 'ajaxFrontendGenerate',
             'blogforge_generate_featured_image_async' => 'asyncGenerateFeaturedImage',
             'blogforge_generate_inline_images_async' => 'asyncGenerateInlineImages',
             'blogforge_feed_check_cron' => 'processFeedsCron',
@@ -340,6 +345,7 @@ class BlogForgeAI_Plugin
                 'image_style'            => sanitize_text_field( wp_unslash( $_POST['image_style'] ?? '' ) ),
                 'image_provider'         => sanitize_text_field( wp_unslash( $_POST['image_provider'] ?? '' ) ),
                 'image_count'            => absint( $_POST['image_count'] ?? 0 ),
+                'image_placement'        => sanitize_text_field( wp_unslash( $_POST['image_placement'] ?? 'headings' ) ),
             );
             
             // Validate the request
@@ -925,6 +931,7 @@ class BlogForgeAI_Plugin
                 $security_settings = map_deep( wp_unslash( $_POST['security_settings'] ), 'sanitize_text_field' );
                 $sanitized_security = array(
                     'enable_frontend_form' => isset($security_settings['enable_frontend_form']) && $security_settings['enable_frontend_form'] === '1',
+                    'allow_public_submissions' => isset($security_settings['allow_public_submissions']) && $security_settings['allow_public_submissions'] === '1',
                     'require_captcha' => isset($security_settings['require_captcha']) && $security_settings['require_captcha'] === '1',
                     'admin_approval_required' => isset($security_settings['admin_approval_required']) && $security_settings['admin_approval_required'] === '1',
                     'rate_limit_requests' => isset($security_settings['rate_limit_requests']) ? intval($security_settings['rate_limit_requests']) : 10,
@@ -1452,6 +1459,8 @@ class BlogForgeAI_Plugin
             add_action('init', array($this, 'registerGutenbergBlock'));
         }
 
+        // Public shortcode (documented name) plus a back-compat alias for existing pages.
+        add_shortcode('codrva_inkflow_form', array($this, 'renderFrontendForm'));
         add_shortcode('blogforge_form', array($this, 'renderFrontendForm'));
     }
 
@@ -1685,7 +1694,8 @@ class BlogForgeAI_Plugin
             return;
         }
 
-        $has_shortcode = has_shortcode($post->post_content, 'blogforge_ai_form');
+        $has_shortcode = has_shortcode($post->post_content, 'codrva_inkflow_form')
+            || has_shortcode($post->post_content, 'blogforge_form');
         $has_block = function_exists('has_block') && has_block('blogforge-ai/content-generator', $post);
 
         if (!$has_shortcode && !$has_block) {
@@ -2714,14 +2724,23 @@ class BlogForgeAI_Plugin
      */
     public function registerGutenbergBlock()
     {
-        // Implementation will be added in later tasks
+        $block_version = file_exists(BLOGFORGE_AI_ASSETS_DIR . 'block.js')
+            ? filemtime(BLOGFORGE_AI_ASSETS_DIR . 'block.js')
+            : BLOGFORGE_AI_VERSION;
+
         wp_register_script(
             'blogforge-ai-block',
             BLOGFORGE_AI_ASSETS_URL . 'block.js',
-            array('wp-blocks', 'wp-element', 'wp-editor'),
-            BLOGFORGE_AI_VERSION,
+            array('wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components'),
+            $block_version,
             true
         );
+
+        // The editor script needs the AJAX endpoint + nonce to drive live generation.
+        wp_localize_script('blogforge-ai-block', 'blogforgeAjax', array(
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce'   => wp_create_nonce('blogforge_ai_nonce'),
+        ));
 
         if (function_exists('register_block_type')) {
             register_block_type('blogforge-ai/content-generator', array(
@@ -2735,8 +2754,243 @@ class BlogForgeAI_Plugin
      */
     public function renderFrontendForm($atts)
     {
-        // Implementation will be added in later tasks
-        return '<div class="blogforge-ai-frontend-form">Frontend form placeholder</div>';
+        $atts = shortcode_atts(array(
+            'title'       => __('Request a Blog Post', 'codrva-inkflow'),
+            'button_text' => __('Submit Request', 'codrva-inkflow'),
+        ), $atts, 'codrva_inkflow_form');
+
+        // Public (logged-out) submissions are opt-in; logged-in users can always submit.
+        $settings = function_exists('get_option') ? get_option('blogforge_ai_settings', array()) : array();
+        $allow_public = !empty($settings['security']['allow_public_submissions']);
+        if (!is_user_logged_in() && !$allow_public) {
+            return '<div class="blogforge-ai-frontend-form"><p>' .
+                esc_html__('Please log in to submit a content request.', 'codrva-inkflow') .
+                '</p></div>';
+        }
+
+        $tones = array(
+            'professional' => __('Professional', 'codrva-inkflow'),
+            'casual'       => __('Casual', 'codrva-inkflow'),
+            'friendly'     => __('Friendly', 'codrva-inkflow'),
+            'authoritative'=> __('Authoritative', 'codrva-inkflow'),
+        );
+        $formats = array(
+            'article'  => __('Article', 'codrva-inkflow'),
+            'how-to'   => __('How-To', 'codrva-inkflow'),
+            'listicle' => __('Listicle', 'codrva-inkflow'),
+            'review'   => __('Review', 'codrva-inkflow'),
+            'news'     => __('News', 'codrva-inkflow'),
+            'tutorial' => __('Tutorial', 'codrva-inkflow'),
+        );
+
+        ob_start();
+        ?>
+        <div class="blogforge-ai-frontend-form">
+            <form method="post" novalidate>
+                <h3 class="blogforge-ai-form-title"><?php echo esc_html($atts['title']); ?></h3>
+
+                <p class="blogforge-ai-field">
+                    <label for="bfa-title"><?php esc_html_e('Title', 'codrva-inkflow'); ?> <span aria-hidden="true">*</span></label>
+                    <input type="text" id="bfa-title" name="title" required maxlength="200" />
+                </p>
+
+                <p class="blogforge-ai-field">
+                    <label for="bfa-keywords"><?php esc_html_e('Keywords', 'codrva-inkflow'); ?> <span aria-hidden="true">*</span></label>
+                    <input type="text" id="bfa-keywords" name="keywords" required maxlength="300" placeholder="<?php esc_attr_e('Comma-separated keywords', 'codrva-inkflow'); ?>" />
+                </p>
+
+                <p class="blogforge-ai-field">
+                    <label for="bfa-tone"><?php esc_html_e('Tone', 'codrva-inkflow'); ?></label>
+                    <select id="bfa-tone" name="tone">
+                        <?php foreach ($tones as $value => $label) : ?>
+                            <option value="<?php echo esc_attr($value); ?>"><?php echo esc_html($label); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+
+                <p class="blogforge-ai-field">
+                    <label for="bfa-format"><?php esc_html_e('Format', 'codrva-inkflow'); ?></label>
+                    <select id="bfa-format" name="format">
+                        <?php foreach ($formats as $value => $label) : ?>
+                            <option value="<?php echo esc_attr($value); ?>"><?php echo esc_html($label); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+
+                <p class="blogforge-ai-field">
+                    <label for="bfa-word-count"><?php esc_html_e('Approx. Word Count', 'codrva-inkflow'); ?></label>
+                    <input type="number" id="bfa-word-count" name="word_count" min="100" max="10000" step="50" value="800" />
+                </p>
+
+                <p class="blogforge-ai-field">
+                    <label for="bfa-description"><?php esc_html_e('Additional Details', 'codrva-inkflow'); ?></label>
+                    <textarea id="bfa-description" name="description" rows="4" maxlength="2000"></textarea>
+                </p>
+
+                <?php // Honeypot: hidden from humans, bots tend to fill it. ?>
+                <p class="blogforge-ai-hp" style="position:absolute;left:-9999px;" aria-hidden="true">
+                    <label for="bfa-website"><?php esc_html_e('Leave this field empty', 'codrva-inkflow'); ?></label>
+                    <input type="text" id="bfa-website" name="bfa_website" tabindex="-1" autocomplete="off" />
+                </p>
+
+                <input type="hidden" name="nonce" value="<?php echo esc_attr(wp_create_nonce('blogforge_ai_nonce')); ?>" />
+
+                <p class="blogforge-ai-submit">
+                    <button type="submit" class="blogforge-ai-submit-btn"><?php echo esc_html($atts['button_text']); ?></button>
+                </p>
+            </form>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+
+    /**
+     * AJAX handler for frontend form submissions.
+     *
+     * Stores the request as a Pending Review post for an editor to act on. It does NOT call
+     * any paid AI provider, so anonymous traffic cannot spend the site owner's API budget.
+     */
+    public function ajaxFrontendGenerate()
+    {
+        // Verify nonce (CSRF protection).
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => __('Security check failed', 'codrva-inkflow')));
+            return;
+        }
+
+        // Honeypot: silently accept-looking but reject bot submissions.
+        if (!empty($_POST['bfa_website'])) {
+            wp_send_json_error(array('message' => __('Submission rejected.', 'codrva-inkflow')));
+            return;
+        }
+
+        // Authorization: logged-in users with edit_posts always allowed; otherwise the public
+        // submission setting must be enabled.
+        $settings = get_option('blogforge_ai_settings', array());
+        $allow_public = !empty($settings['security']['allow_public_submissions']);
+        if (!current_user_can('edit_posts')) {
+            if (!$allow_public) {
+                wp_send_json_error(array('message' => __('Submissions are not open to the public.', 'codrva-inkflow')));
+                return;
+            }
+            // Per-IP rate limit for anonymous submissions (max 5/hour).
+            $ip  = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+            $key = 'blogforge_ai_sub_' . md5($ip);
+            $count = (int) get_transient($key);
+            if ($count >= 5) {
+                wp_send_json_error(array('message' => __('Too many submissions. Please try again later.', 'codrva-inkflow')));
+                return;
+            }
+            set_transient($key, $count + 1, HOUR_IN_SECONDS);
+        }
+
+        // Sanitize input.
+        $title       = sanitize_text_field(wp_unslash($_POST['title'] ?? ''));
+        $keywords    = sanitize_text_field(wp_unslash($_POST['keywords'] ?? ''));
+        $tone        = sanitize_text_field(wp_unslash($_POST['tone'] ?? 'professional'));
+        $format      = sanitize_text_field(wp_unslash($_POST['format'] ?? 'article'));
+        $word_count  = absint($_POST['word_count'] ?? 0);
+        $description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
+
+        if ($title === '' || $keywords === '') {
+            wp_send_json_error(array('message' => __('Please provide a title and keywords.', 'codrva-inkflow')));
+            return;
+        }
+
+        // Compose a human-readable request body for the reviewing editor.
+        $body  = '<p><strong>' . esc_html__('Keywords:', 'codrva-inkflow') . '</strong> ' . esc_html($keywords) . '</p>';
+        $body .= '<p><strong>' . esc_html__('Tone:', 'codrva-inkflow') . '</strong> ' . esc_html($tone) . '</p>';
+        $body .= '<p><strong>' . esc_html__('Format:', 'codrva-inkflow') . '</strong> ' . esc_html($format) . '</p>';
+        if ($word_count > 0) {
+            $body .= '<p><strong>' . esc_html__('Approx. word count:', 'codrva-inkflow') . '</strong> ' . absint($word_count) . '</p>';
+        }
+        if ($description !== '') {
+            $body .= '<p><strong>' . esc_html__('Details:', 'codrva-inkflow') . '</strong><br />' . nl2br(esc_html($description)) . '</p>';
+        }
+
+        $post_id = wp_insert_post(array(
+            'post_title'   => $title,
+            'post_content' => $body,
+            'post_status'  => 'pending',
+            'post_type'    => 'post',
+            'post_author'  => get_current_user_id(),
+        ), true);
+
+        if (is_wp_error($post_id) || !$post_id) {
+            wp_send_json_error(array('message' => __('Could not save your request. Please try again.', 'codrva-inkflow')));
+            return;
+        }
+
+        update_post_meta($post_id, '_codrva_inkflow_submission', 1);
+
+        wp_send_json_success(array(
+            'message' => __('Your content request has been submitted for review.', 'codrva-inkflow'),
+        ));
+    }
+
+    /**
+     * AJAX handler for Gutenberg block live generation (logged-in editors only).
+     *
+     * Reuses the manual engine to generate content and returns the HTML for the editor to
+     * insert. No post is created here.
+     */
+    public function ajaxBlockGenerate()
+    {
+        $this->loadIncludes();
+
+        // Verify nonce (CSRF protection).
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => __('Security check failed', 'codrva-inkflow')));
+            return;
+        }
+
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error(array('message' => __('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        if (function_exists('set_time_limit')) {
+            set_time_limit(300); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Necessary for AI content generation, scoped to this function only
+        }
+
+        try {
+            if (!class_exists('BlogForgeAI_ContentRequest') || !class_exists('BlogForgeAI_ManualEngine')) {
+                throw new Exception(__('Core plugin classes not found. Please check installation.', 'codrva-inkflow'));
+            }
+
+            $requestData = array(
+                'title'              => sanitize_text_field(wp_unslash($_POST['title'] ?? '')),
+                'primary_keyword'    => sanitize_text_field(wp_unslash($_POST['keywords'] ?? '')),
+                'tone'               => sanitize_text_field(wp_unslash($_POST['tone'] ?? 'professional')),
+                'word_count'         => absint($_POST['word_count'] ?? 0),
+                'format'             => sanitize_text_field(wp_unslash($_POST['format'] ?? 'article')),
+            );
+
+            $request = new BlogForgeAI_ContentRequest($requestData);
+            $errors = $request->validate();
+            if (!empty($errors)) {
+                throw new Exception(implode(' ', $errors));
+            }
+
+            $manualEngine = new BlogForgeAI_ManualEngine();
+            $contentResponse = $manualEngine->generateContent($request);
+
+            if ($this->isWpError($contentResponse)) {
+                throw new Exception($contentResponse->get_error_message());
+            }
+
+            $content = (is_object($contentResponse) && property_exists($contentResponse, 'content'))
+                ? $contentResponse->content
+                : '';
+
+            wp_send_json_success(array('content' => $content));
+        } catch (Exception $e) {
+            wp_send_json_error(array('message' => $e->getMessage()));
+        } catch (Error $e) {
+            wp_send_json_error(array('message' => __('A fatal error occurred during generation.', 'codrva-inkflow')));
+        }
     }
 
     /**
@@ -2746,6 +3000,13 @@ class BlogForgeAI_Plugin
     {
         // Ensure required classes are loaded
         $this->loadIncludes();
+
+        // Verify nonce (CSRF protection)
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => esc_html__('Security check failed', 'codrva-inkflow')));
+            return;
+        }
 
         // Check permissions
         if (!current_user_can('manage_options')) {

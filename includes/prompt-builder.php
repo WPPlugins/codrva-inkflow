@@ -183,6 +183,23 @@ class BlogForgeAI_PromptBuilder {
     /**
      * Build Image Prompt
      */
+    /**
+     * Canonical image style descriptions — single source of truth shared by featured-image
+     * and inline-image prompt builders. Falls back to 'photorealistic'.
+     */
+    public static function getImageStyleDescription($style) {
+        $styleDescriptions = array(
+            'photorealistic' => 'photorealistic, high-resolution photography style',
+            'digital-art'    => 'digital art, vibrant colors, modern illustration',
+            'flat'           => 'flat design, minimal, clean vector illustration',
+            'cinematic'      => 'cinematic, dramatic lighting, film-quality',
+            'watercolor'     => 'watercolor painting, soft artistic style',
+            'sketch'         => 'professional pencil sketch, clean line art',
+        );
+
+        return $styleDescriptions[ $style ] ?? $styleDescriptions['photorealistic'];
+    }
+
     public function generateImagePrompt($context, $platform = 'dalle') {
         // Support both string and array context
         if (is_array($context)) {
@@ -199,16 +216,6 @@ class BlogForgeAI_PromptBuilder {
             $format         = 'article';
         }
 
-        // Style map
-        $styleDescriptions = array(
-            'photorealistic' => 'photorealistic, high-resolution photography style',
-            'digital-art'    => 'digital art, vibrant colors, modern illustration',
-            'flat'           => 'flat design, minimal, clean vector illustration',
-            'cinematic'      => 'cinematic, dramatic lighting, film-quality',
-            'watercolor'     => 'watercolor painting, soft artistic style',
-            'sketch'         => 'professional pencil sketch, clean line art',
-        );
-
         // Format context map
         $formatContext = array(
             'how-to'    => 'instructional, step-by-step concept',
@@ -219,7 +226,7 @@ class BlogForgeAI_PromptBuilder {
             'article'   => 'editorial, informative concept',
         );
 
-        $styleDesc   = $styleDescriptions[ $imageStyle ] ?? $styleDescriptions['photorealistic'];
+        $styleDesc   = self::getImageStyleDescription($imageStyle);
         $formatDesc  = $formatContext[ $format ] ?? $formatContext['article'];
         $keywordText = !empty($primaryKeyword) ? ", focusing on the concept of \"{$primaryKeyword}\"" : '';
 
@@ -228,11 +235,14 @@ class BlogForgeAI_PromptBuilder {
             $keywordText .= !empty($topKeywords) ? ', related themes: ' . implode(', ', $topKeywords) : '';
         }
 
-        $prompt = "Create a professional blog featured image for a post titled: \"{$title}\"{$keywordText}. "
+        // Featured/thumbnail image is a "cover" that carries the post title as legible text.
+        $prompt = "Design a professional blog cover (featured) image for a post titled \"{$title}\"{$keywordText}. "
+                . "Prominently render the exact title text \"{$title}\" as a large, clean, correctly-spelled, "
+                . "well-spaced headline integrated into the composition (banner/cover style, high legibility). "
                 . "Visual concept: {$formatDesc}. "
                 . "Style: {$styleDesc}. "
-                . "The image must be suitable for a modern professional website, "
-                . "no text overlays, no watermarks, wide landscape format (16:9), high quality.";
+                . "Suitable for a modern professional website, no watermarks, leave clear negative space for the "
+                . "headline, wide landscape format (16:9), high quality.";
 
         if ($platform === 'midjourney') {
             $prompt .= ' --ar 16:9 --v 6.0 --q 2';

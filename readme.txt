@@ -2,9 +2,9 @@
 Contributors: codrva
 Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,8 +29,8 @@ Codrva Inkflow is a powerful free WordPress plugin to auto-generate fully SEO-op
 * Prompt Provider - Advanced prompt building and template system
 * AI Rewriter - Content optimization and rewriting capabilities
 * Blog Format Templates - Pre-defined content structure templates (Article, How-To, Listicle, Review, News, Tutorial)
-* Frontend Generation - Public-facing content generation form via shortcode
-* Gutenberg Block - Native WordPress block editor integration
+* Frontend Request Form - Public-facing form (via shortcode) that lets visitors submit content requests, saved as Pending Review posts for editorial approval
+* Gutenberg Block - Native block editor integration to generate content directly inside the editor
 
 **Security & Performance**
 
@@ -189,7 +189,7 @@ Yes. All API keys are encrypted using AES-256-CBC encryption before being stored
 
 = Does this plugin work with the block editor (Gutenberg)? =
 
-Yes. Codrva Inkflow includes a native Gutenberg block for content generation, as well as a shortcode [codrva_inkflow_form] for the classic editor and frontend use.
+Yes. Codrva Inkflow includes a native Gutenberg block that generates content directly inside the editor (for logged-in users who can edit posts), plus a shortcode [codrva_inkflow_form] that places a public request form. Submitted requests are stored as Pending Review posts for an editor to approve — public submissions never trigger automatic (paid) generation.
 
 = Can I generate content in multiple languages? =
 
@@ -217,6 +217,17 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 1.0.3 =
+* Security: Added nonce (CSRF) verification to the diagnostics AJAX handler
+* Frontend request form is now fully functional via the [codrva_inkflow_form] shortcode (submits content requests as Pending Review posts; includes honeypot and per-IP rate limiting; public submissions are opt-in)
+* Gutenberg "Content Generator" block now works, generating content directly in the editor for users who can edit posts
+* Added "Allow logged-out visitors to submit requests" option under Settings > Security
+* Improved and simplified AI image-generation prompt logic (single shared style map)
+* Featured/thumbnail image now renders the post title as a clean cover headline
+* New "Inline Image Placement" option (after each heading, after the first few headings, or evenly) to control where in-between images are inserted
+* Tested up to WordPress 7.0
+* Removed development artifacts accidentally included in the package
+
 = 1.0.1 =
 * Renamed plugin to Codrva Inkflow to comply with WordPress.org trademark guidelines
 * Added comprehensive external services documentation
@@ -236,6 +247,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Security fix (diagnostics nonce), working frontend request form and Gutenberg block, improved image prompts (title on thumbnail, inline placement control). Recommended update.
 
 = 1.0.1 =
 Plugin renamed to Codrva Inkflow. Please update your bookmarks. All functionality remains the same.
