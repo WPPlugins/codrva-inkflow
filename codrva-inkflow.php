@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow - AI Content Generator
  * Plugin URI: https://codrva.com/
  * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('BLOGFORGE_AI_VERSION')) {
-    define('BLOGFORGE_AI_VERSION', '1.0.5');
+    define('BLOGFORGE_AI_VERSION', '1.0.6');
     define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
     define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -1248,8 +1248,15 @@ class BlogForgeAI_Plugin
                 'feed_inline_image_count'  => absint( $_POST['feed_inline_image_count'] ?? 0 ),
             );
 
-            // Update the 'feeds' key in the main settings array
-            $currentSettings['feeds'] = $feedSettings;
+            // Persist to the dedicated option the Feeds form reads on page load
+            // (admin/feeds.php uses get_option('blogforge_ai_feed_settings')).
+            update_option('blogforge_ai_feed_settings', $feedSettings);
+
+            // Mirror into the main settings array under the key the feed engine reads
+            // (BlogForgeAI_Helpers::getOption('feed_settings')). The legacy 'feeds' key is
+            // kept in sync for backward compatibility.
+            $currentSettings['feed_settings'] = $feedSettings;
+            $currentSettings['feeds']         = $feedSettings;
             $settingsManager->updateSettings($currentSettings);
 
             wp_send_json_success(array(
@@ -2284,9 +2291,14 @@ class BlogForgeAI_Plugin
                 'auto_inline_image_count'  => absint( $_POST['auto_inline_image_count'] ?? 2 ),
             );
 
-            // Update the 'auto_posting' key in the main settings array
+            // Update the 'auto_posting' key in the main settings array (read by the form).
             $currentSettings['auto_posting'] = $autoSettings;
             $settingsManager->updateSettings($currentSettings);
+
+            // Mirror into the dedicated option the auto-posting engine reads
+            // (BlogForgeAI_AutoEngine reads get_option('blogforge_ai_auto_posting_settings')),
+            // otherwise the engine would run on stale/default settings.
+            update_option('blogforge_ai_auto_posting_settings', $autoSettings);
 
             // Schedule or unschedule cron job based on enabled status
             if ($autoSettings['enabled']) {

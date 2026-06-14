@@ -543,10 +543,34 @@ class BlogForgeAI_FeedEngine {
      */
     private function generateFeedItemImage($postId, $item) {
         try {
-            $imagePrompt = "Create a professional blog featured image related to: " . $item['title'];
-            $imagePrompt .= ". Style: clean, modern, engaging. No text overlays.";
-            
-            $this->imageGenerator->generateFeaturedImage($postId, $imagePrompt);
+            // Honor the saved feed image settings (now read from the same key the save writes).
+            $settings = BlogForgeAI_Helpers::getOption('feed_settings', array());
+
+            $imageOptions = array(
+                'style'           => $settings['feed_image_style'] ?? 'photorealistic',
+                'provider'        => $settings['feed_image_provider'] ?? 'auto',
+                'primary_keyword' => $item['title'] ?? '',
+            );
+
+            // Featured image — only when the toggle is enabled (default on for backward compat).
+            if (!isset($settings['generate_featured_images']) || !empty($settings['generate_featured_images'])) {
+                $imagePrompt  = "Create a professional blog featured image related to: " . ($item['title'] ?? '');
+                $imagePrompt .= ". Style: clean, modern, engaging. No text overlays.";
+                $this->imageGenerator->generateFeaturedImage($postId, $imagePrompt, $imageOptions);
+            }
+
+            // Inline images — only when enabled.
+            if (!empty($settings['generate_inline_images'])) {
+                $count = isset($settings['feed_inline_image_count']) ? intval($settings['feed_inline_image_count']) : 2;
+                $post  = ($count > 0) ? get_post($postId) : null;
+                if ($post) {
+                    $inlineOptions = array_merge($imageOptions, array('placement' => 'headings'));
+                    $withImages = $this->imageGenerator->generateAndEmbedInlineImages($post->post_content, $postId, $count, $inlineOptions);
+                    if (!is_wp_error($withImages) && is_string($withImages) && $withImages !== $post->post_content) {
+                        wp_update_post(array('ID' => $postId, 'post_content' => $withImages));
+                    }
+                }
+            }
         } catch (Exception $e) {
             BlogForgeAI_Logger::warning('Feed item image generation failed', array(
                 'post_id' => $postId,
