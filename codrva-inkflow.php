@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow - AI Content Generator
  * Plugin URI: https://codrva.com/
  * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('BLOGFORGE_AI_VERSION')) {
-    define('BLOGFORGE_AI_VERSION', '1.0.8');
+    define('BLOGFORGE_AI_VERSION', '1.0.9');
     define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
     define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -870,7 +870,13 @@ class BlogForgeAI_Plugin
                     } else {
                         $providerSettings['settings']['size'] = '1024x1024';
                     }
-                    
+
+                    // Image quality (gpt-image: auto|low|medium|high). Validate to a known value.
+                    if (isset($config['quality']) && is_scalar($config['quality'])) {
+                        $q = sanitize_text_field((string)$config['quality']);
+                        $providerSettings['settings']['quality'] = in_array($q, array('auto', 'low', 'medium', 'high'), true) ? $q : 'auto';
+                    }
+
                     // Securely update the API key only if a new, unmasked key is provided
                     // This prevents clearing the key on a simple re-save. This does not apply to DALL-E.
                     if ($provider !== 'dalle') {

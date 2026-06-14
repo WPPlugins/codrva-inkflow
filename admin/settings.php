@@ -425,6 +425,19 @@ try {
                                 <option value="1536x1024" <?php selected($settings->imageProviders['dalle']['settings']['size'] ?? '', '1536x1024'); ?>>1536x1024 (Landscape)</option>
                                 <option value="1024x1536" <?php selected($settings->imageProviders['dalle']['settings']['size'] ?? '', '1024x1536'); ?>>1024x1536 (Portrait)</option>
                             </select>
+                            <p class="description"><?php esc_html_e('Featured images are generated in landscape automatically for better headers; this size applies to inline images.', 'codrva-inkflow'); ?></p>
+                        </div>
+
+                        <div class="blogforge-ai-form-row">
+                            <label for="dalle_quality"><?php esc_html_e('Image Quality', 'codrva-inkflow'); ?></label>
+                            <select id="dalle_quality" name="image_providers[dalle][quality]">
+                                <?php $dq = $settings->imageProviders['dalle']['settings']['quality'] ?? 'auto'; ?>
+                                <option value="auto" <?php selected($dq, 'auto'); ?>><?php esc_html_e('Auto (recommended)', 'codrva-inkflow'); ?></option>
+                                <option value="low" <?php selected($dq, 'low'); ?>><?php esc_html_e('Low (fastest, cheapest)', 'codrva-inkflow'); ?></option>
+                                <option value="medium" <?php selected($dq, 'medium'); ?>><?php esc_html_e('Medium', 'codrva-inkflow'); ?></option>
+                                <option value="high" <?php selected($dq, 'high'); ?>><?php esc_html_e('High (best detail, higher cost)', 'codrva-inkflow'); ?></option>
+                            </select>
+                            <p class="description"><?php esc_html_e('Higher quality produces more detailed images at greater cost and slightly slower generation.', 'codrva-inkflow'); ?></p>
                         </div>
 
                         <div class="blogforge-ai-form-row">

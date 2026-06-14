@@ -1525,6 +1525,12 @@ class BlogForgeAI_ImageGenerator {
     public function generateAndAttachFeaturedImage($postId, $prompt, $options = array()) {
         $this->loadMediaDependencies();
 
+        // Featured/thumbnail images look best as a wide landscape header; inline images keep
+        // their configured (square) size. Only default when the caller didn't specify a size.
+        if (empty($options['size'])) {
+            $options['size'] = '1536x1024';
+        }
+
         if (empty($this->providers)) {
             BlogForgeAI_Logger::error('Image generation skipped: No image providers are configured or available.', ['post_id' => $postId]);
             return new WP_Error('no_image_providers', 'No image providers configured.');

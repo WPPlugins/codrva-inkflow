@@ -554,8 +554,13 @@ class BlogForgeAI_FeedEngine {
 
             // Featured image — only when the toggle is enabled (default on for backward compat).
             if (!isset($settings['generate_featured_images']) || !empty($settings['generate_featured_images'])) {
-                $imagePrompt  = "Create a professional blog featured image related to: " . ($item['title'] ?? '');
-                $imagePrompt .= ". Style: clean, modern, engaging. No text overlays.";
+                // Honor the configured image style by writing it into the prompt (gpt-image
+                // ignores the API 'style' parameter, so style must live in the prompt text).
+                $styleDesc = class_exists('BlogForgeAI_PromptBuilder')
+                    ? BlogForgeAI_PromptBuilder::getImageStyleDescription($imageOptions['style'])
+                    : 'photorealistic, high-resolution photography style';
+                $imagePrompt = 'Professional blog featured/cover image about "' . ($item['title'] ?? '') . '". '
+                    . 'Style: ' . $styleDesc . '. Wide landscape format (16:9), no text overlays, no watermarks, high quality.';
                 $this->imageGenerator->generateFeaturedImage($postId, $imagePrompt, $imageOptions);
             }
 
