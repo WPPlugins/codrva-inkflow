@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,12 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 1.0.8 =
+* Fixed: AI image generation was failing on current OpenAI API keys. The plugin now uses OpenAI's current image models (gpt-image-1) instead of the retired DALL-E models, and no longer sends parameters OpenAI rejects (response_format, style). Existing DALL-E selections are migrated automatically.
+* Fixed: Image saving could fatally error during feed/auto/scheduled generation because WordPress media functions were not loaded in those contexts. The required dependencies are now loaded before image processing.
+* Both featured (thumbnail) and inline images now generate and embed correctly, including for feed-based posts.
+* Settings: image model/size choices updated to the gpt-image options.
+
 = 1.0.7 =
 * UI: Refined the admin interface with calmer, less oversized typography (smaller headings, lighter weights, tidier spacing). No functional changes.
 
@@ -264,6 +270,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 1.0.8 =
+Important fix: AI image generation now works with current OpenAI keys (gpt-image models) and no longer fatals during feed/auto generation. Recommended for anyone using images.
 
 = 1.0.7 =
 Visual refinement of the admin UI (calmer typography). No functional changes.

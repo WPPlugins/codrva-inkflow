@@ -405,21 +405,25 @@ try {
                         <div class="blogforge-ai-form-row">
                             <label for="dalle_model"><?php esc_html_e('Model Selection', 'codrva-inkflow'); ?></label>
                             <select id="dalle_model" name="image_providers[dalle][model]">
-                                <option value="dall-e-3" <?php selected($settings->imageProviders['dalle']['settings']['model'] ?? 'dall-e-3', 'dall-e-3'); ?>>
-                                    DALL-E 3 (<?php esc_html_e('Recommended - Highest quality', 'codrva-inkflow'); ?>)
+                                <option value="gpt-image-1" <?php selected($settings->imageProviders['dalle']['settings']['model'] ?? 'gpt-image-1', 'gpt-image-1'); ?>>
+                                    GPT Image 1 (<?php esc_html_e('Recommended - current OpenAI image model', 'codrva-inkflow'); ?>)
                                 </option>
-                                <option value="dall-e-2" <?php selected($settings->imageProviders['dalle']['settings']['model'] ?? '', 'dall-e-2'); ?>>
-                                    DALL-E 2 (<?php esc_html_e('Lower cost, good quality', 'codrva-inkflow'); ?>)
+                                <option value="gpt-image-1-mini" <?php selected($settings->imageProviders['dalle']['settings']['model'] ?? '', 'gpt-image-1-mini'); ?>>
+                                    GPT Image 1 Mini (<?php esc_html_e('Faster, lower cost', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="gpt-image-2" <?php selected($settings->imageProviders['dalle']['settings']['model'] ?? '', 'gpt-image-2'); ?>>
+                                    GPT Image 2 (<?php esc_html_e('Newest, highest quality', 'codrva-inkflow'); ?>)
                                 </option>
                             </select>
+                            <p class="description"><?php esc_html_e('OpenAI retired the DALL-E models on current API keys; the gpt-image models are used instead (uses your OpenAI API key).', 'codrva-inkflow'); ?></p>
                         </div>
 
                         <div class="blogforge-ai-form-row">
                             <label for="dalle_size"><?php esc_html_e('Image Size', 'codrva-inkflow'); ?></label> 
                             <select id="dalle_size" name="image_providers[dalle][size]">
                                 <option value="1024x1024" <?php selected($settings->imageProviders['dalle']['settings']['size'] ?? '1024x1024', '1024x1024'); ?>>1024x1024 (Square)</option>
-                                <option value="1792x1024" <?php selected($settings->imageProviders['dalle']['settings']['size'] ?? '', '1792x1024'); ?>>1792x1024 (Landscape)</option>
-                                <option value="1024x1792" <?php selected($settings->imageProviders['dalle']['settings']['size'] ?? '', '1024x1792'); ?>>1024x1792 (Portrait)</option>
+                                <option value="1536x1024" <?php selected($settings->imageProviders['dalle']['settings']['size'] ?? '', '1536x1024'); ?>>1536x1024 (Landscape)</option>
+                                <option value="1024x1536" <?php selected($settings->imageProviders['dalle']['settings']['size'] ?? '', '1024x1536'); ?>>1024x1536 (Portrait)</option>
                             </select>
                         </div>
 

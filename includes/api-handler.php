@@ -807,58 +807,60 @@ abstract class BlogForgeAI_AbstractOpenAIProvider extends BlogForgeAI_AbstractPr
  */
 class BlogForgeAI_DalleProvider extends BlogForgeAI_AbstractOpenAIProvider implements BlogForgeAI_ImageProviderInterface {
     
-    protected $model = 'dall-e-3';
+    protected $model = 'gpt-image-1';
     protected $size = '1024x1024';
-    protected $quality = 'standard';
-    
+    protected $quality = 'auto';
+
     public function generateImage($prompt, $options = array()) {
         // Ensure prompt is a non-empty string
         if (empty($prompt) || !is_string($prompt)) {
             return new WP_Error('invalid_prompt', 'A valid text prompt is required for image generation.');
         }
 
-        // DALL-E 3's 'vivid' style allows it to recreate and enhance prompts for more dramatic, high-quality images.
-        // The 'natural' style produces more literal, less stylized images.
-        // We default to 'vivid' and switch to 'natural' for styles that imply realism.
-        $apiStyle = 'vivid';
-        if (isset($options['style'])) {
-            $stylesForNatural = [
-                'photorealistic',
-                'corporate',
-                'vintage',
-            ];
-            if (in_array(strtolower($options['style']), $stylesForNatural)) {
-                $apiStyle = 'natural';
-            }
+        // OpenAI retired the DALL-E models on current API keys; normalize any legacy/empty value
+        // to the current image model so existing saved settings keep working.
+        $model = $this->model;
+        if ($model === '' || stripos($model, 'dall-e') === 0) {
+            $model = 'gpt-image-1';
         }
 
+        // gpt-image models accept only a minimal parameter set. 'response_format' and 'style' are
+        // rejected with HTTP 400, and quality is auto|low|medium|high (not standard/hd).
         $data = array(
-            'model' => $this->model,
+            'model'  => $model,
             'prompt' => $prompt,
-            'n' => 1,
-            'size' => isset($options['size']) ? $options['size'] : $this->size,
-            'quality' => isset($options['quality']) ? $options['quality'] : $this->quality,
-            'response_format' => 'url',
-            'style' => $apiStyle
+            'n'      => 1,
+            'size'   => isset($options['size']) ? $options['size'] : $this->size,
         );
-        
+        $quality = isset($options['quality']) ? $options['quality'] : $this->quality;
+        if (in_array($quality, array('auto', 'low', 'medium', 'high'), true)) {
+            $data['quality'] = $quality;
+        }
+
         $response = $this->makeRequest('/images/generations', $data);
-        
+
         if (is_wp_error($response)) {
             return $response;
         }
-        
-        if (!isset($response['data'][0]['url'])) {
-            return class_exists('WP_Error') ? new WP_Error('invalid_response', 'Invalid response from DALL-E API') : false;
+
+        // gpt-image-* return base64 (b64_json); older models return a hosted URL. Support both.
+        $item = isset($response['data'][0]) ? $response['data'][0] : null;
+        if (!$item || (empty($item['url']) && empty($item['b64_json']))) {
+            return class_exists('WP_Error') ? new WP_Error('invalid_response', 'Invalid response from OpenAI image API') : false;
         }
-        
-        return array(
-            'url' => $response['data'][0]['url'],
-            'revised_prompt' => $response['data'][0]['revised_prompt'] ?? $prompt,
+
+        $result = array(
+            'revised_prompt' => isset($item['revised_prompt']) ? $item['revised_prompt'] : $prompt,
             'provider' => 'dalle',
-            'model' => $this->model,
-            'size' => $this->size
+            'model'    => $model,
+            'size'     => $this->size,
         );
+        if (!empty($item['url'])) {
+            $result['url'] = $item['url'];
+        } else {
+            $result['base64'] = $item['b64_json'];
+        }
+        return $result;
     }
     
     public function getProviderName() {
@@ -867,9 +869,9 @@ class BlogForgeAI_DalleProvider extends BlogForgeAI_AbstractOpenAIProvider imple
     
     public function getProviderInfo() {
         return array(
-            'name' => 'DALL-E',
-            'models' => array('dall-e-2', 'dall-e-3'),
-            'sizes' => array('256x256', '512x512', '1024x1024', '1792x1024', '1024x1792'),
+            'name' => 'OpenAI (gpt-image)',
+            'models' => array('gpt-image-1', 'gpt-image-1-mini', 'gpt-image-2'),
+            'sizes' => array('1024x1024', '1536x1024', '1024x1536', 'auto'),
             'max_prompt_length' => 4000
         );
     }
@@ -1499,7 +1501,30 @@ class BlogForgeAI_ImageGenerator {
     /**
      * Generate and attach featured image for post (Enhanced)
      */
+    /**
+     * Ensure WordPress media/file/image helper functions are available. These live in
+     * wp-admin/includes and are NOT loaded during cron, AJAX, or front-end requests, where
+     * image generation runs (feed/auto). Without this, wp_tempnam()/download_url()/
+     * media_handle_sideload()/wp_generate_attachment_metadata() are undefined and fatal.
+     */
+    private function loadMediaDependencies() {
+        if (!defined('ABSPATH')) {
+            return;
+        }
+        if (!function_exists('wp_tempnam') || !function_exists('download_url')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        if (!function_exists('media_handle_sideload') || !function_exists('media_sideload_image')) {
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+        }
+        if (!function_exists('wp_generate_attachment_metadata') || !function_exists('wp_crop_image')) {
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+        }
+    }
+
     public function generateAndAttachFeaturedImage($postId, $prompt, $options = array()) {
+        $this->loadMediaDependencies();
+
         if (empty($this->providers)) {
             BlogForgeAI_Logger::error('Image generation skipped: No image providers are configured or available.', ['post_id' => $postId]);
             return new WP_Error('no_image_providers', 'No image providers configured.');
@@ -1620,7 +1645,9 @@ class BlogForgeAI_ImageGenerator {
         if ($count <= 0 || empty($content)) {
             return $content;
         }
-        
+
+        $this->loadMediaDependencies();
+
         try {
             // Extract topic and keywords from content for image prompts
             $imagePrompts = $this->generateInlineImagePrompts($content, $count, $options);
