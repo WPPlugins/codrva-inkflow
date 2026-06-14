@@ -99,6 +99,7 @@ try {
                         <p><?php esc_html_e('Configure your AI providers to power content generation. You can enable multiple providers and set their priority order. Codrva Inkflow will automatically failover to the next provider if one becomes unavailable.', 'codrva-inkflow'); ?></p>
                     </div>
 
+                    <div class="blogforge-ai-provider-grid">
                     <!-- OpenAI -->
                     <div class="blogforge-ai-settings-section">
                         <h3><?php esc_html_e('OpenAI (GPT-4o, GPT-4o Mini)', 'codrva-inkflow'); ?></h3>
@@ -144,20 +145,23 @@ try {
                         <div class="blogforge-ai-form-row">
                             <label for="openai_model"><?php esc_html_e('Model Selection', 'codrva-inkflow'); ?></label>
                             <select id="openai_model" name="ai_providers[openai][model]">
-                                <option value="gpt-3.5-turbo" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? 'gpt-4o-mini', 'gpt-3.5-turbo'); ?>>
-                                    GPT-3.5 Turbo (<?php esc_html_e('Legacy model, cost-effective', 'codrva-inkflow'); ?>)
-                                </option>
                                 <option value="gpt-4o-mini" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? 'gpt-4o-mini', 'gpt-4o-mini'); ?>>
-                                    GPT-4o Mini (<?php esc_html_e('Recommended - Fast, affordable, high quality', 'codrva-inkflow'); ?>)
+                                    GPT-4o Mini (<?php esc_html_e('Recommended - fast, affordable, high quality', 'codrva-inkflow'); ?>)
                                 </option>
                                 <option value="gpt-4o" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? '', 'gpt-4o'); ?>>
-                                    GPT-4o (<?php esc_html_e('Latest flagship model, best quality', 'codrva-inkflow'); ?>)
+                                    GPT-4o (<?php esc_html_e('Flagship quality', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="gpt-4.1" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? '', 'gpt-4.1'); ?>>
+                                    GPT-4.1 (<?php esc_html_e('Latest, strong reasoning', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="gpt-4.1-mini" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? '', 'gpt-4.1-mini'); ?>>
+                                    GPT-4.1 Mini (<?php esc_html_e('Latest, fast & affordable', 'codrva-inkflow'); ?>)
                                 </option>
                                 <option value="gpt-4-turbo" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? '', 'gpt-4-turbo'); ?>>
-                                    GPT-4 Turbo (<?php esc_html_e('Previous generation, still excellent', 'codrva-inkflow'); ?>)
+                                    GPT-4 Turbo (<?php esc_html_e('Previous generation', 'codrva-inkflow'); ?>)
                                 </option>
-                                <option value="gpt-4" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? '', 'gpt-4'); ?>>
-                                    GPT-4 (<?php esc_html_e('Original GPT-4, higher cost', 'codrva-inkflow'); ?>)
+                                <option value="gpt-3.5-turbo" <?php selected($settings->aiProviders['openai']['settings']['model'] ?? '', 'gpt-3.5-turbo'); ?>>
+                                    GPT-3.5 Turbo (<?php esc_html_e('Legacy, lowest cost', 'codrva-inkflow'); ?>)
                                 </option>
                             </select>
                             <p class="description">
@@ -225,19 +229,19 @@ try {
                             <label for="gemini_model"><?php esc_html_e('Model Selection', 'codrva-inkflow'); ?></label>
                             <select id="gemini_model" name="ai_providers[gemini][model]">
                                 <option value="gemini-1.5-flash" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? 'gemini-1.5-flash', 'gemini-1.5-flash'); ?>>
-                                    Gemini 1.5 Flash (<?php esc_html_e('Recommended - Fast, cost-effective, high quality', 'codrva-inkflow'); ?>)
+                                    Gemini 1.5 Flash (<?php esc_html_e('Recommended - fast, cost-effective', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="gemini-2.0-flash" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? '', 'gemini-2.0-flash'); ?>>
+                                    Gemini 2.0 Flash (<?php esc_html_e('Fast, latest generation', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="gemini-2.5-flash" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? '', 'gemini-2.5-flash'); ?>>
+                                    Gemini 2.5 Flash (<?php esc_html_e('Newest, fast', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="gemini-2.5-pro" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? '', 'gemini-2.5-pro'); ?>>
+                                    Gemini 2.5 Pro (<?php esc_html_e('Newest, highest quality', 'codrva-inkflow'); ?>)
                                 </option>
                                 <option value="gemini-1.5-pro" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? '', 'gemini-1.5-pro'); ?>>
-                                    Gemini 1.5 Pro (<?php esc_html_e('Best quality, larger context window', 'codrva-inkflow'); ?>)
-                                </option>
-                                <option value="gemini-2.0-flash-exp" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? '', 'gemini-2.0-flash-exp'); ?>>
-                                    Gemini 2.0 Flash (<?php esc_html_e('Experimental - Latest generation', 'codrva-inkflow'); ?>)
-                                </option>
-                                <option value="gemini-pro" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? '', 'gemini-pro'); ?>>
-                                    Gemini Pro (<?php esc_html_e('Legacy model, still reliable', 'codrva-inkflow'); ?>)
-                                </option>
-                                <option value="gemini-pro-vision" <?php selected($settings->aiProviders['gemini']['settings']['model'] ?? '', 'gemini-pro-vision'); ?>>
-                                    Gemini Pro Vision (<?php esc_html_e('Legacy model with image support', 'codrva-inkflow'); ?>)
+                                    Gemini 1.5 Pro (<?php esc_html_e('Large context window', 'codrva-inkflow'); ?>)
                                 </option>
                             </select>
                             <p class="description">
@@ -304,20 +308,23 @@ try {
                         <div class="blogforge-ai-form-row">
                             <label for="claude_model"><?php esc_html_e('Model Selection', 'codrva-inkflow'); ?></label>
                             <select id="claude_model" name="ai_providers[claude][model]">
-                                <option value="claude-3-5-sonnet-20241022" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? 'claude-3-5-sonnet-20241022', 'claude-3-5-sonnet-20241022'); ?>>
-                                    Claude 3.5 Sonnet (<?php esc_html_e('Recommended - Latest, best quality', 'codrva-inkflow'); ?>)
+                                <option value="claude-3-5-sonnet-latest" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? 'claude-3-5-sonnet-latest', 'claude-3-5-sonnet-latest'); ?>>
+                                    Claude 3.5 Sonnet (<?php esc_html_e('Recommended - best quality long-form', 'codrva-inkflow'); ?>)
                                 </option>
-                                <option value="claude-3-5-haiku-20241022" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-3-5-haiku-20241022'); ?>>
-                                    Claude 3.5 Haiku (<?php esc_html_e('Fast, cost-effective, high quality', 'codrva-inkflow'); ?>)
+                                <option value="claude-3-7-sonnet-latest" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-3-7-sonnet-latest'); ?>>
+                                    Claude 3.7 Sonnet (<?php esc_html_e('Newer, strong reasoning', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="claude-3-5-haiku-latest" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-3-5-haiku-latest'); ?>>
+                                    Claude 3.5 Haiku (<?php esc_html_e('Fast, cost-effective', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="claude-sonnet-4-0" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-sonnet-4-0'); ?>>
+                                    Claude Sonnet 4 (<?php esc_html_e('Latest generation, balanced', 'codrva-inkflow'); ?>)
+                                </option>
+                                <option value="claude-opus-4-0" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-opus-4-0'); ?>>
+                                    Claude Opus 4 (<?php esc_html_e('Latest generation, most capable', 'codrva-inkflow'); ?>)
                                 </option>
                                 <option value="claude-3-opus-20240229" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-3-opus-20240229'); ?>>
-                                    Claude 3 Opus (<?php esc_html_e('Previous flagship, still excellent', 'codrva-inkflow'); ?>)
-                                </option>
-                                <option value="claude-3-sonnet-20240229" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-3-sonnet-20240229'); ?>>
-                                    Claude 3 Sonnet (<?php esc_html_e('Previous generation, reliable', 'codrva-inkflow'); ?>)
-                                </option>
-                                <option value="claude-3-haiku-20240307" <?php selected($settings->aiProviders['claude']['settings']['model'] ?? '', 'claude-3-haiku-20240307'); ?>>
-                                    Claude 3 Haiku (<?php esc_html_e('Legacy model, fastest', 'codrva-inkflow'); ?>)
+                                    Claude 3 Opus (<?php esc_html_e('Legacy, high capability', 'codrva-inkflow'); ?>)
                                 </option>
                             </select>
                             <p class="description">
@@ -336,6 +343,7 @@ try {
 
                         <input type="hidden" name="ai_providers[claude][name]" value="Anthropic Claude">
                     </div>
+                    </div><!-- /.blogforge-ai-provider-grid -->
                 </div>
 
                 <!-- Image Providers Tab -->

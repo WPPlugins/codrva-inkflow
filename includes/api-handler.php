@@ -184,7 +184,7 @@ class BlogForgeAI_OpenAIProvider extends BlogForgeAI_AbstractOpenAIProvider impl
     public function getProviderInfo() {
         return array(
             'name' => 'OpenAI',
-            'models' => array('gpt-5', 'gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'gpt-4', 'gpt-3.5-turbo'),
+            'models' => array('gpt-4o-mini', 'gpt-4o', 'gpt-4.1', 'gpt-4.1-mini', 'gpt-4-turbo', 'gpt-3.5-turbo'),
             'max_tokens' => 4096,
             'supports_streaming' => true
         );
@@ -196,7 +196,7 @@ class BlogForgeAI_OpenAIProvider extends BlogForgeAI_AbstractOpenAIProvider impl
  */
 class BlogForgeAI_GeminiProvider extends BlogForgeAI_AbstractProvider implements BlogForgeAI_ProviderInterface {
     
-    protected $model = 'gemini-pro';
+    protected $model = 'gemini-1.5-flash';
     protected $maxTokens = 4000;
     protected $temperature = 0.7;
     
@@ -264,7 +264,7 @@ class BlogForgeAI_GeminiProvider extends BlogForgeAI_AbstractProvider implements
     public function getProviderInfo() {
         return array(
             'name' => 'Google Gemini',
-            'models' => array('gemini-1.5-pro', 'gemini-1.5-flash', 'gemini-pro', 'gemini-pro-vision'),
+            'models' => array('gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-1.5-pro'),
             'max_tokens' => 8192,
             'supports_streaming' => true
         );
@@ -668,7 +668,7 @@ class BlogForgeAI_Handler {
  */
 class BlogForgeAI_ClaudeProvider extends BlogForgeAI_AbstractProvider implements BlogForgeAI_ProviderInterface {
     
-    protected $model = 'claude-3-sonnet-20240229';
+    protected $model = 'claude-3-5-sonnet-latest';
     protected $maxTokens = 4000;
     protected $temperature = 0.7;
     
@@ -744,7 +744,7 @@ class BlogForgeAI_ClaudeProvider extends BlogForgeAI_AbstractProvider implements
     public function getProviderInfo() {
         return array(
             'name' => 'Anthropic Claude',
-            'models' => array('claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022', 'claude-3-opus-20240229', 'claude-3-sonnet-20240229', 'claude-3-haiku-20240307'),
+            'models' => array('claude-3-5-sonnet-latest', 'claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest', 'claude-sonnet-4-0', 'claude-opus-4-0', 'claude-3-opus-20240229'),
             'max_tokens' => 4096,
             'supports_streaming' => true
         );

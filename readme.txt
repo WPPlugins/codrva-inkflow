@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,11 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 1.0.5 =
+* Fixed: admin pages' JavaScript did not initialize after the plugin rename, which broke the Settings tabs and prevented API keys/settings from saving. All admin pages now initialize correctly.
+* Updated AI model choices for OpenAI, Google Gemini, and Anthropic Claude (added current models, removed retired ones) and refreshed the default model for each provider.
+* Settings: AI provider configuration is now shown in a responsive two-column layout.
+
 = 1.0.4 =
 * Updated the plugin display name to "Codrva Inkflow - AI Content Generator" for clarity
 
@@ -251,6 +256,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Important fix: restores the Settings tabs and saving of API keys/settings (broken since the rename). Also refreshes AI model choices. Recommended for all users.
 
 = 1.0.4 =
 Display name updated to "Codrva Inkflow - AI Content Generator". No functional changes.

@@ -1297,16 +1297,20 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    // Initialize page-specific functions based on the body class
-    if ($('body').hasClass('blogforge-ai_page_blogforge-ai-settings')) {
+    // Initialize page-specific functions based on the body class.
+    // NOTE: the admin body class is "{menu-slug}_page_{submenu-slug}". The top-level menu slug
+    // was renamed (to "codrva-inkflow"), which changes the prefix, so match on the unique
+    // submenu-slug substring ("page_blogforge-ai-...") to stay rename-proof.
+    var pageBodyClass = (document.body && document.body.className) || '';
+    if (pageBodyClass.indexOf('page_blogforge-ai-settings') !== -1) {
         initSettingsPage();
-    } else if ($('body').hasClass('blogforge-ai_page_blogforge-ai-feeds')) {
+    } else if (pageBodyClass.indexOf('page_blogforge-ai-feeds') !== -1) {
         initFeedsPage();
-    } else if ($('body').hasClass('blogforge-ai_page_blogforge-ai-manual')) {
+    } else if (pageBodyClass.indexOf('page_blogforge-ai-manual') !== -1) {
         initManualGeneratorPage();
-    } else if ($('body').hasClass('blogforge-ai_page_blogforge-ai-auto')) {
+    } else if (pageBodyClass.indexOf('page_blogforge-ai-auto') !== -1) {
         initAutoPosterPage();
-    } else if ($('body').hasClass('blogforge-ai_page_blogforge-ai-logs')) {
+    } else if (pageBodyClass.indexOf('page_blogforge-ai-logs') !== -1) {
         initLogsPage();
     }
 
