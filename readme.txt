@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 1.0.7 =
+* UI: Refined the admin interface with calmer, less oversized typography (smaller headings, lighter weights, tidier spacing). No functional changes.
+
 = 1.0.6 =
 * Fixed: Feed settings appeared to save ("saved successfully") but reverted after refresh. The save now writes to the same option the form and the feed engine read, so settings persist correctly.
 * Fixed: Auto-posting engine read its settings from a separate option that the save never updated, so it ran on stale/default values. The save now keeps that option in sync.
@@ -261,6 +264,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 1.0.7 =
+Visual refinement of the admin UI (calmer typography). No functional changes.
 
 = 1.0.6 =
 Fixes feed settings not persisting after save, auto-posting using stale settings, and feed image generation now respecting your image options. Recommended.

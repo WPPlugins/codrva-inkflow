@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow - AI Content Generator
  * Plugin URI: https://codrva.com/
  * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('BLOGFORGE_AI_VERSION')) {
-    define('BLOGFORGE_AI_VERSION', '1.0.6');
+    define('BLOGFORGE_AI_VERSION', '1.0.7');
     define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
     define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));

@@ -7683,3 +7683,54 @@ verview Card Icon Styling - Final */
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================================
+   UI refinement (1.0.7): calmer, less bold/oversized typography.
+   Scoped to .blogforge-ai-admin for reliable override.
+   ============================================================ */
+.blogforge-ai-admin .blogforge-ai-header {
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+.blogforge-ai-admin .blogforge-ai-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.01em;
+}
+.blogforge-ai-admin .blogforge-ai-header h1 .dashicons {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+.blogforge-ai-admin .blogforge-ai-header p {
+    font-size: 13px;
+}
+.blogforge-ai-admin .blogforge-ai-tab-content h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+.blogforge-ai-admin .blogforge-ai-tab-content h2::before {
+    height: 16px;
+}
+.blogforge-ai-admin .blogforge-ai-settings-section h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+.blogforge-ai-admin .blogforge-ai-settings-section h3::before {
+    height: 14px;
+}
+.blogforge-ai-admin .blogforge-ai-form-row label {
+    font-weight: 500;
+}
+.blogforge-ai-admin .feature-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.blogforge-ai-admin .simple-stat .stat-number,
+.blogforge-ai-admin .stat-number {
+    font-size: 22px;
+    font-weight: 600;
+}
