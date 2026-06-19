@@ -7734,3 +7734,283 @@ verview Card Icon Styling - Final */
     font-size: 22px;
     font-weight: 600;
 }
+
+/* ============================================================
+   2.0 UI simplification — flatter, calmer dashboard cards.
+   Scoped to .blogforge-ai-admin so it overrides the heavier rules.
+   ============================================================ */
+.blogforge-ai-admin .blogforge-ai-card,
+.blogforge-ai-admin .sidebar-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.blogforge-ai-admin .blogforge-ai-card:hover {
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+/* Calm, flat card headers (no gradient, smaller icon chip) */
+.blogforge-ai-admin .card-header,
+.blogforge-ai-admin .sidebar-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid #f0f0f1;
+    border-radius: 10px 10px 0 0;
+    padding: 14px 18px;
+}
+.blogforge-ai-admin .card-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    gap: 10px;
+}
+.blogforge-ai-admin .card-header h3 .dashicons {
+    background: #f3f4f6;
+    color: #4b5563;
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+/* Stat boxes: lighter, smaller numbers */
+.blogforge-ai-admin .simple-stat {
+    background: #f9fafb;
+    border: 1px solid #f0f0f1;
+    border-radius: 8px;
+}
+.blogforge-ai-admin .simple-stat:hover { background: #f9fafb; transform: none; }
+.blogforge-ai-admin .simple-stat .stat-number { font-size: 20px; font-weight: 600; color: #111827; }
+.blogforge-ai-admin .simple-stat .stat-label { font-size: 11px; letter-spacing: 0.03em; color: #6b7280; }
+
+/* Buttons: flat solid green, no gradient/shadow/lift */
+.blogforge-ai-admin .card-actions .button,
+.blogforge-ai-admin .card-actions .button.button-primary,
+.blogforge-ai-admin .action-footer .button {
+    background: #10b981;
+    border: 1px solid #10b981;
+    color: #fff;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-weight: 600;
+    box-shadow: none;
+}
+.blogforge-ai-admin .card-actions .button:hover,
+.blogforge-ai-admin .card-actions .button.button-primary:hover,
+.blogforge-ai-admin .card-actions .button:not(.button-primary):hover,
+.blogforge-ai-admin .action-footer .button:hover {
+    background: #059669 !important;
+    border-color: #059669;
+    color: #fff !important;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Quick Action items: drop the heavy top accent + lift */
+.blogforge-ai-admin .action-item { border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: none; }
+.blogforge-ai-admin .action-item::before { display: none; }
+.blogforge-ai-admin .action-item:hover { box-shadow: 0 1px 2px rgba(16,24,40,0.06); transform: none; }
+.blogforge-ai-admin .action-item h3 { font-size: 15px; font-weight: 600; }
+
+/* Getting-started step numbers: smaller, calmer */
+.blogforge-ai-admin .step-number {
+    width: 26px; height: 26px; line-height: 26px;
+    font-size: 13px; font-weight: 600;
+}
+
+/* Remove the indigo left accent bleeding onto every card (was a feed-only intent). */
+.blogforge-ai-admin .blogforge-ai-card:not(.add-feed-card):not(.status-overview-card) {
+    border-left: 1px solid #e5e7eb !important;
+}
+
+/* ---- 2.0 lighter pass + slim header ---- */
+.blogforge-ai-admin .blogforge-ai-card,
+.blogforge-ai-admin .sidebar-card {
+    border-color: #eceef1;
+    box-shadow: none;
+}
+.blogforge-ai-admin .blogforge-ai-card:not(.add-feed-card):not(.status-overview-card) {
+    border-left: 1px solid #eceef1 !important;
+}
+.blogforge-ai-admin .card-header { border-bottom-color: #f3f4f6; }
+/* Borderless, airy stat boxes */
+.blogforge-ai-admin .simple-stat { background: #fafbfc; border: none; padding: 16px 10px; }
+.blogforge-ai-admin .simple-stat .stat-number { font-size: 18px; }
+.blogforge-ai-admin .simple-stats { gap: 12px; }
+/* Slim green page header */
+.blogforge-ai-admin .blogforge-ai-header { padding: 10px 18px; margin-bottom: 18px; }
+.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 16px; margin: 0; }
+.blogforge-ai-admin .blogforge-ai-header h1 .dashicons { font-size: 17px; width: 17px; height: 17px; }
+.blogforge-ai-admin .blogforge-ai-header p { font-size: 12px; opacity: 0.85; }
+
+/* ============================================================
+   2.0 compact density — reduce scrolling (tighter rhythm, denser grids)
+   ============================================================ */
+.blogforge-ai-admin .getting-started-row,
+.blogforge-ai-admin .stats-row { margin-bottom: 14px; gap: 14px; }
+.blogforge-ai-admin .blogforge-ai-two-column { margin-bottom: 14px; gap: 14px; }
+.blogforge-ai-admin .blogforge-ai-card,
+.blogforge-ai-admin .sidebar-card { margin-bottom: 14px; }
+
+/* Slimmer header + banner */
+.blogforge-ai-admin .blogforge-ai-header { padding: 9px 16px; margin-bottom: 12px; }
+.blogforge-ai-admin .blogforge-ai-donation-banner { padding: 9px 14px !important; margin-bottom: 12px !important; }
+
+/* Tighter cards */
+.blogforge-ai-admin .card-header { padding: 9px 16px; }
+.blogforge-ai-admin .simple-stats { padding: 12px 14px; gap: 10px; }
+.blogforge-ai-admin .simple-stat { padding: 9px 6px; }
+.blogforge-ai-admin .simple-stat .stat-number { font-size: 18px; margin-bottom: 1px; }
+.blogforge-ai-admin .card-actions { padding: 0 14px 12px; }
+.blogforge-ai-admin .card-actions .button { padding: 8px 16px; }
+
+/* Getting Started: compact two-row grid */
+.blogforge-ai-admin .getting-started-grid { gap: 10px 28px; padding: 14px 16px; }
+.blogforge-ai-admin .getting-started-item p { margin: 2px 0 4px; line-height: 1.4; }
+
+/* Put the four stat cards in one row on wide screens (saves a whole row of height) */
+@media (min-width: 1280px) {
+    .blogforge-ai-admin .stats-row { grid-template-columns: repeat(4, 1fr); }
+    .blogforge-ai-admin .stats-row .simple-stats { padding: 12px 10px; }
+    .blogforge-ai-admin .stats-row .simple-stat { padding: 8px 4px; }
+}
+
+/* ---- 2.0 tighter pass — more density + smaller type ---- */
+.blogforge-ai-admin .getting-started-row,
+.blogforge-ai-admin .stats-row,
+.blogforge-ai-admin .blogforge-ai-two-column { margin-bottom: 10px; gap: 10px; }
+.blogforge-ai-admin .blogforge-ai-card,
+.blogforge-ai-admin .sidebar-card { margin-bottom: 10px; }
+.blogforge-ai-admin .blogforge-ai-header { padding: 7px 14px; margin-bottom: 10px; }
+.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 15px; }
+.blogforge-ai-admin .blogforge-ai-header p { font-size: 11px; }
+.blogforge-ai-admin .blogforge-ai-donation-banner { padding: 7px 12px !important; margin-bottom: 10px !important; }
+
+.blogforge-ai-admin .card-header { padding: 7px 14px; }
+.blogforge-ai-admin .card-header h3 { font-size: 13px; }
+.blogforge-ai-admin .card-header h3 .dashicons { width: 22px; height: 22px; padding: 4px; font-size: 14px; }
+.blogforge-ai-admin .simple-stats { padding: 8px 12px; gap: 8px; }
+.blogforge-ai-admin .simple-stat { padding: 7px 4px; }
+.blogforge-ai-admin .simple-stat .stat-number { font-size: 16px; }
+.blogforge-ai-admin .simple-stat .stat-label { font-size: 10px; }
+.blogforge-ai-admin .card-actions { padding: 0 12px 10px; }
+.blogforge-ai-admin .card-actions .button { padding: 6px 14px; font-size: 13px; }
+
+.blogforge-ai-admin .getting-started-grid { gap: 8px 24px; padding: 12px 14px; }
+.blogforge-ai-admin .getting-started-item h4 { font-size: 13px; margin: 0 0 2px; }
+.blogforge-ai-admin .getting-started-item p { font-size: 12px; margin: 0 0 3px; line-height: 1.35; }
+.blogforge-ai-admin .step-number { width: 22px; height: 22px; line-height: 22px; font-size: 12px; }
+.blogforge-ai-admin .step-link { font-size: 12px; }
+
+/* Quick Action items denser */
+.blogforge-ai-admin .action-item h3 { font-size: 14px; }
+.blogforge-ai-admin .action-item p { font-size: 12px; line-height: 1.4; }
+
+/* ============================================================
+   2.0 rollout — calm + compact across Settings / Auto / Feed / Manual
+   ============================================================ */
+/* Hero / status header: slimmer, smaller icon, less margin */
+.blogforge-ai-admin .status-overview-card { margin-bottom: 12px; border-left: 3px solid #10b981; }
+.blogforge-ai-admin .status-overview-content { gap: 14px; padding: 14px 16px; }
+.blogforge-ai-admin .status-indicator { width: 40px; height: 40px; }
+.blogforge-ai-admin .status-indicator .dashicons { font-size: 20px; width: 20px; height: 20px; }
+.blogforge-ai-admin .status-info h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.blogforge-ai-admin .status-info p { font-size: 12px; margin: 0; }
+
+/* Feature badges / pills: subtle grey instead of solid green */
+.blogforge-ai-admin .feature-badge,
+.blogforge-ai-admin .provider-features span {
+    background: #f3f4f6;
+    color: #4b5563;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* Settings sections + provider cards: tighter */
+.blogforge-ai-admin .blogforge-ai-settings-section { padding: 14px; margin-bottom: 12px; border-radius: 10px; }
+.blogforge-ai-admin .blogforge-ai-settings-section h3 { margin: 0 0 10px; }
+.blogforge-ai-admin .provider-description { padding: 10px 12px; margin-bottom: 10px; }
+.blogforge-ai-admin .provider-description p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
+
+/* Form rows: tighter vertical rhythm + smaller labels */
+.blogforge-ai-admin .blogforge-ai-form-row { margin-bottom: 12px; }
+.blogforge-ai-admin .blogforge-ai-form-row label { font-size: 13px; margin-bottom: 4px; }
+.blogforge-ai-admin .blogforge-ai-form-row .description,
+.blogforge-ai-admin .blogforge-ai-form-row p.description { font-size: 12px; }
+
+/* Tone / format selection cards: thinner border, less padding */
+.blogforge-ai-admin .tone-card,
+.blogforge-ai-admin .format-card { padding: 9px 12px; border-width: 1px; border-radius: 8px; }
+
+/* Form-actions bar (Save/Test/etc.): tighter */
+.blogforge-ai-admin .blogforge-ai-form-actions { padding: 12px 14px; }
+
+/* ============================================================
+   2.0 tweaks — denser inputs (2), compact buttons (3),
+   subtle Ko-fi banner (4), more density on long pages (5)
+   ============================================================ */
+/* (2) Denser form inputs */
+.blogforge-ai-admin .blogforge-ai-form-row input[type="text"],
+.blogforge-ai-admin .blogforge-ai-form-row input[type="password"],
+.blogforge-ai-admin .blogforge-ai-form-row input[type="number"],
+.blogforge-ai-admin .blogforge-ai-form-row input[type="email"],
+.blogforge-ai-admin .blogforge-ai-form-row input[type="url"],
+.blogforge-ai-admin .blogforge-ai-form-row select,
+.blogforge-ai-admin .blogforge-ai-form-row textarea {
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+.blogforge-ai-admin .blogforge-ai-form-row textarea { min-height: 72px; }
+
+/* (3) Buttons: compact, auto-width (not full-width); secondary = outline */
+.blogforge-ai-admin .card-actions { display: flex; }
+.blogforge-ai-admin .card-actions .button,
+.blogforge-ai-admin .action-footer .button {
+    width: auto;
+    display: inline-flex;
+    padding: 7px 16px;
+    font-size: 13px;
+}
+.blogforge-ai-admin .blogforge-ai-btn { padding: 8px 18px; font-size: 13px; }
+.blogforge-ai-admin .card-actions .button:not(.button-primary) {
+    background: #fff !important;
+    color: #10b981 !important;
+    border: 1px solid #10b981 !important;
+}
+.blogforge-ai-admin .card-actions .button:not(.button-primary):hover {
+    background: #ecfdf5 !important;
+    color: #059669 !important;
+}
+
+/* (4) Subtle Ko-fi banner */
+.blogforge-ai-admin .blogforge-ai-donation-banner strong { font-size: 13px !important; }
+.blogforge-ai-admin .blogforge-ai-donation-banner span { font-size: 12px !important; }
+.blogforge-ai-admin .blogforge-ai-donation-banner a {
+    background: #fff !important;
+    color: #FF5E5B !important;
+    border: 1px solid #FF5E5B !important;
+    padding: 5px 12px !important;
+    font-size: 12px !important;
+}
+
+/* (5) More density on long pages */
+.blogforge-ai-admin .blogforge-ai-settings-section { margin-bottom: 10px; padding: 12px 14px; }
+.blogforge-ai-admin .blogforge-ai-two-column { gap: 12px; }
+.blogforge-ai-admin .empty-state { padding: 20px 16px; }
+.blogforge-ai-admin .empty-state .empty-icon .dashicons { font-size: 32px; width: 32px; height: 32px; }
+
+/* Header: a bit bigger per feedback (between the slim and original sizes) */
+.blogforge-ai-admin .blogforge-ai-header { padding: 14px 18px; margin-bottom: 14px; }
+.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 18px; }
+.blogforge-ai-admin .blogforge-ai-header h1 .dashicons { font-size: 20px; width: 20px; height: 20px; }
+.blogforge-ai-admin .blogforge-ai-header p { font-size: 12px; opacity: 0.9; }
+
+/* Header: bigger still */
+.blogforge-ai-admin .blogforge-ai-header { padding: 18px 20px; margin-bottom: 16px; }
+.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 21px; }
+.blogforge-ai-admin .blogforge-ai-header h1 .dashicons { font-size: 23px; width: 23px; height: 23px; }
+.blogforge-ai-admin .blogforge-ai-header p { font-size: 13px; opacity: 0.92; }

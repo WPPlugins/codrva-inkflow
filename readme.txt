@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 2.0.0 =
+* Redesigned admin interface: a calmer, more compact, and consistent UI across all pages (Dashboard, Settings, Manual, Feeds, Auto, Diagnostics, Logs). Flatter cards, a refined header, subtle badges, compact buttons and forms, denser layouts (less scrolling). Visual-only update — no change to functionality, settings, or data.
+
 = 1.2.0 =
 * New: Manual Generator can now let you choose exactly which sections get inline images. Select "Let me choose which sections get images" for placement, generate the article, then tick the headings you want and generate images for just those sections.
 
@@ -282,6 +285,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+Redesigned, cleaner and more compact admin interface. Visual-only — no functional changes.
 
 = 1.2.0 =
 New: choose exactly which article sections get inline images in the Manual Generator.
