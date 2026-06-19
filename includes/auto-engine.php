@@ -156,6 +156,16 @@ class BlogForgeAI_AutoEngine {
             // Mark as auto-generated
             update_post_meta($postId, '_blogforge_ai_auto_generated', '1');
             update_post_meta($postId, '_blogforge_ai_auto_keyword', $contentRequest['primary_keyword']);
+
+            // Apply the user-configured tags (appended to any AI-generated tags).
+            if (!empty($this->settings['tags']) && function_exists('wp_set_post_tags')) {
+                $userTags = is_array($this->settings['tags'])
+                    ? $this->settings['tags']
+                    : array_filter(array_map('trim', explode(',', (string) $this->settings['tags'])));
+                if (!empty($userTags)) {
+                    wp_set_post_tags($postId, $userTags, true);
+                }
+            }
             
             $results['generated']++;
             $results['details'][] = array(
@@ -217,11 +227,20 @@ class BlogForgeAI_AutoEngine {
         // Generate title
         $title = $this->generateAutoTitle($keyword, $format);
         
+        // Random word length / language from their configured pools.
+        $wordLengthPool = !empty($this->settings['word_length_pool']) ? (array) $this->settings['word_length_pool'] : array('medium');
+        $wordLength = $wordLengthPool[array_rand($wordLengthPool)];
+        $languagePool = !empty($this->settings['language_pool']) ? (array) $this->settings['language_pool'] : array('en');
+        $language = $languagePool[array_rand($languagePool)];
+
         // Let the ContentRequest data model handle word count mapping for consistency.
-        $wordLength = $this->settings['word_length'] ?? 'medium';
         $tempRequest = new BlogForgeAI_ContentRequest(['word_length' => $wordLength]);
         $wordCount = $tempRequest->wordCount;
-        
+
+        // Random image style from the pool (used when image generation is enabled).
+        $stylePool = !empty($this->settings['image_style_pool']) ? (array) $this->settings['image_style_pool'] : array('photorealistic');
+        $imageStyle = $stylePool[array_rand($stylePool)];
+
         // Build request
         $request = array(
             'title' => $title,
@@ -231,10 +250,23 @@ class BlogForgeAI_AutoEngine {
             'word_count' => $wordCount,
             'word_length' => $wordLength,
             'format' => $format,
-            'language' => $this->settings['language'] ?? 'en',
-            'custom_prompt' => $this->buildAutoCustomPrompt($keyword, $format)
+            'language' => $language,
+            'custom_prompt' => $this->buildAutoCustomPrompt($keyword, $format),
+            'image_style' => $imageStyle,
+            'image_provider' => 'auto',
+            'image_count' => isset($this->settings['auto_inline_image_count']) ? intval($this->settings['auto_inline_image_count']) : 2,
+            'image_placement' => 'headings',
         );
-        
+
+        // IMPORTANT: ContentRequest enables these via isset(), so only add the key when the
+        // toggle is on — adding it with a false value would still enable image generation.
+        if (!empty($this->settings['generate_featured_images'])) {
+            $request['generate_featured_image'] = true;
+        }
+        if (!empty($this->settings['generate_inline_images'])) {
+            $request['generate_inline_images'] = true;
+        }
+
         return $request;
     }
 

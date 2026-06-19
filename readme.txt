@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,12 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 1.1.0 =
+* Auto Posting now fully honors its configuration: it generates featured and inline images (per the toggles, count, and image-style pool), varies word length and language from their pools, and applies your configured tags.
+* Frontend form now enforces the "Max Requests per Hour" rate limit and the "Allowed User Roles" restriction from Settings > Security.
+* AI API calls now honor the "Request Timeout" setting.
+* Removed settings controls that had no effect (CAPTCHA, admin-approval toggle, max concurrent requests, content compression, keyword density target, meta description length, and the API/user-action log toggles) so the UI only shows options that actually work.
+
 = 1.0.9 =
 * Improved image generation options: the selected Image Style is now applied to every image prompt (including feed featured images); added an Image Quality control (auto/low/medium/high); featured/thumbnail images are now generated in landscape for better headers while inline images keep their configured size.
 
@@ -273,6 +279,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Auto Posting now generates images and honors its pools/tags; frontend rate limit and user-role restriction now enforced; request timeout applied; non-functional settings removed.
 
 = 1.0.9 =
 Better image options: style applied to all prompts, image quality control, and landscape featured images.

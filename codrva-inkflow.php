@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow - AI Content Generator
  * Plugin URI: https://codrva.com/
  * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
- * Version: 1.0.9
+ * Version: 1.1.0
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('BLOGFORGE_AI_VERSION')) {
-    define('BLOGFORGE_AI_VERSION', '1.0.9');
+    define('BLOGFORGE_AI_VERSION', '1.1.0');
     define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
     define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -903,10 +903,8 @@ class BlogForgeAI_Plugin
                 $seo_settings = map_deep( wp_unslash( $_POST['seo_settings'] ), 'sanitize_text_field' );
                 $sanitized_seo = array(
                     'enable_lsi' => isset($seo_settings['enable_lsi']) && $seo_settings['enable_lsi'] === '1',
-                    'keyword_density_target' => isset($seo_settings['keyword_density_target']) ? floatval($seo_settings['keyword_density_target']) : 1.5,
                     'enable_internal_linking' => isset($seo_settings['enable_internal_linking']) && $seo_settings['enable_internal_linking'] === '1',
                     'max_internal_links' => isset($seo_settings['max_internal_links']) ? intval($seo_settings['max_internal_links']) : 5,
-                    'meta_description_length' => isset($seo_settings['meta_description_length']) ? intval($seo_settings['meta_description_length']) : 155,
                     'enable_schema_markup' => isset($seo_settings['enable_schema_markup']) && $seo_settings['enable_schema_markup'] === '1',
                 );
 
@@ -938,8 +936,6 @@ class BlogForgeAI_Plugin
                 $sanitized_security = array(
                     'enable_frontend_form' => isset($security_settings['enable_frontend_form']) && $security_settings['enable_frontend_form'] === '1',
                     'allow_public_submissions' => isset($security_settings['allow_public_submissions']) && $security_settings['allow_public_submissions'] === '1',
-                    'require_captcha' => isset($security_settings['require_captcha']) && $security_settings['require_captcha'] === '1',
-                    'admin_approval_required' => isset($security_settings['admin_approval_required']) && $security_settings['admin_approval_required'] === '1',
                     'rate_limit_requests' => isset($security_settings['rate_limit_requests']) ? intval($security_settings['rate_limit_requests']) : 10,
                     'allowed_user_roles' => isset($security_settings['allowed_user_roles']) && is_array($security_settings['allowed_user_roles']) 
                         ? array_map('sanitize_text_field', array_filter($security_settings['allowed_user_roles'], 'is_scalar')) 
@@ -954,8 +950,6 @@ class BlogForgeAI_Plugin
                 $performance_settings = map_deep( wp_unslash( $_POST['performance_settings'] ), 'sanitize_text_field' );
                 $sanitized_performance = array(
                     'cache_duration' => isset($performance_settings['cache_duration']) ? intval($performance_settings['cache_duration']) : 3600,
-                    'enable_compression' => isset($performance_settings['enable_compression']) && $performance_settings['enable_compression'] === '1',
-                    'max_concurrent_requests' => isset($performance_settings['max_concurrent_requests']) ? intval($performance_settings['max_concurrent_requests']) : 3,
                     'request_timeout' => isset($performance_settings['request_timeout']) ? intval($performance_settings['request_timeout']) : 120,
                 );
                 $currentSettings['performance'] = array_merge($currentSettings['performance'] ?? array(), $sanitized_performance);
@@ -967,8 +961,6 @@ class BlogForgeAI_Plugin
                 $logging_settings = map_deep( wp_unslash( $_POST['logging_settings'] ), 'sanitize_text_field' );
                 $sanitized_logging = array(
                     'log_level' => isset($logging_settings['log_level']) && is_scalar($logging_settings['log_level']) ? sanitize_text_field($logging_settings['log_level']) : 'info',
-                    'log_api_requests' => isset($logging_settings['log_api_requests']) && $logging_settings['log_api_requests'] === '1',
-                    'log_user_actions' => isset($logging_settings['log_user_actions']) && $logging_settings['log_user_actions'] === '1',
                     'max_log_size' => isset($logging_settings['max_log_size']) ? (intval($logging_settings['max_log_size']) * 1048576) : 10485760, // Convert MB to Bytes
                     'log_retention_days' => isset($logging_settings['log_retention_days']) ? intval($logging_settings['log_retention_days']) : 30,
                 );
@@ -2883,20 +2875,38 @@ class BlogForgeAI_Plugin
             return;
         }
 
-        // Authorization: logged-in users with edit_posts always allowed; otherwise the public
-        // submission setting must be enabled.
-        $settings = get_option('blogforge_ai_settings', array());
-        $allow_public = !empty($settings['security']['allow_public_submissions']);
-        if (!current_user_can('edit_posts')) {
+        // Authorization, honoring the Security settings.
+        $settings      = get_option('blogforge_ai_settings', array());
+        $security      = (isset($settings['security']) && is_array($settings['security'])) ? $settings['security'] : array();
+        $allow_public  = !empty($security['allow_public_submissions']);
+        $rate_limit    = isset($security['rate_limit_requests']) ? max(1, intval($security['rate_limit_requests'])) : 10;
+        $allowed_roles = (isset($security['allowed_user_roles']) && is_array($security['allowed_user_roles'])) ? $security['allowed_user_roles'] : array();
+
+        if (is_user_logged_in()) {
+            // Logged-in users must be able to edit posts and, when roles are restricted, hold an
+            // allowed role (administrators are always permitted).
+            if (!current_user_can('edit_posts')) {
+                wp_send_json_error(array('message' => __('You do not have permission to submit requests.', 'codrva-inkflow')));
+                return;
+            }
+            if (!empty($allowed_roles) && !current_user_can('manage_options')) {
+                $user = wp_get_current_user();
+                if (empty(array_intersect((array) $user->roles, $allowed_roles))) {
+                    wp_send_json_error(array('message' => __('Your user role is not allowed to submit requests.', 'codrva-inkflow')));
+                    return;
+                }
+            }
+        } else {
+            // Logged-out: only when public submissions are enabled, with a per-IP hourly rate
+            // limit using the configured "Max Requests per Hour" value.
             if (!$allow_public) {
                 wp_send_json_error(array('message' => __('Submissions are not open to the public.', 'codrva-inkflow')));
                 return;
             }
-            // Per-IP rate limit for anonymous submissions (max 5/hour).
             $ip  = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
             $key = 'blogforge_ai_sub_' . md5($ip);
             $count = (int) get_transient($key);
-            if ($count >= 5) {
+            if ($count >= $rate_limit) {
                 wp_send_json_error(array('message' => __('Too many submissions. Please try again later.', 'codrva-inkflow')));
                 return;
             }

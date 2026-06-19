@@ -60,11 +60,15 @@ abstract class BlogForgeAI_AbstractProvider {
         }
 
         $headers = $this->getHeaders();
-        
+
+        // Honor the configured request timeout (Settings > Performance), with a sane floor.
+        $perf = function_exists('get_option') ? (get_option('blogforge_ai_settings', array())['performance'] ?? array()) : array();
+        $timeout = isset($perf['request_timeout']) ? max(10, intval($perf['request_timeout'])) : 120;
+
         $args = array(
             'method' => $method,
             'headers' => $headers,
-            'timeout' => 120,
+            'timeout' => $timeout,
             'sslverify' => true
         );
         

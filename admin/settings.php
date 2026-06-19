@@ -640,16 +640,6 @@ try {
                             <p class="description"><?php esc_html_e('Automatically identify and include semantically related keywords in your content. This helps search engines understand your topic better and can improve rankings for related search terms.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
-                            <label for="keyword_density_target"><?php esc_html_e('Target Keyword Density (%)', 'codrva-inkflow'); ?></label>
-                            <input type="number" id="keyword_density_target" name="seo_settings[keyword_density_target]"
-                                value="<?php echo esc_attr($settings->seoSettings['keyword_density_target'] ?? 1.5); ?>"
-                                min="0.5" max="5" step="0.1">
-                            <p class="description">
-                                <?php esc_html_e('The target percentage of your primary keyword in the content. Recommended: 1-2% for natural, non-spammy keyword usage. Higher values may trigger over-optimization penalties.', 'codrva-inkflow'); ?>
-                                <br><strong><?php esc_html_e('Best Practice:', 'codrva-inkflow'); ?></strong> <?php esc_html_e('1.5% provides optimal balance between SEO benefit and readability.', 'codrva-inkflow'); ?>
-                            </p>
-                        </div>
 
                         <div class="blogforge-ai-form-row">
                             <label for="lsi_api_provider"><?php esc_html_e('LSI Keyword Provider', 'codrva-inkflow'); ?></label>
@@ -716,17 +706,6 @@ try {
                         </div>
 
                         <div class="blogforge-ai-form-row">
-                            <label for="meta_description_length"><?php esc_html_e('Meta Description Length', 'codrva-inkflow'); ?></label>
-                            <input type="number" id="meta_description_length" name="seo_settings[meta_description_length]"
-                                value="<?php echo esc_attr($settings->seoSettings['meta_description_length'] ?? 155); ?>"
-                                min="120" max="160">
-                            <p class="description">
-                                <?php esc_html_e('Target character count for auto-generated meta descriptions. Google typically displays 150-160 characters in search results.', 'codrva-inkflow'); ?>
-                                <br><strong><?php esc_html_e('Pro Tip:', 'codrva-inkflow'); ?></strong> <?php esc_html_e('155 characters ensures your description won\'t be cut off on most devices.', 'codrva-inkflow'); ?>
-                            </p>
-                        </div>
-
-                        <div class="blogforge-ai-form-row">
                             <label>
                                 <input type="checkbox" name="seo_settings[enable_schema_markup]" value="1" <?php checked($settings->seoSettings['enable_schema_markup'] ?? true, true); ?>>
                                 <?php esc_html_e('Enable Schema markup for articles', 'codrva-inkflow'); ?>
@@ -768,21 +747,7 @@ try {
                             <p class="description"><?php esc_html_e('When enabled, anonymous visitors can submit content requests (saved as Pending Review posts, never generated automatically). When disabled, only logged-in users with editing permissions can submit. A honeypot and per-IP rate limit always apply to public submissions.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
-                            <label>
-                                <input type="checkbox" name="security_settings[require_captcha]" value="1" <?php checked($settings->securitySettings['require_captcha'] ?? true, true); ?>>
-                                <?php esc_html_e('Require CAPTCHA for frontend forms', 'codrva-inkflow'); ?>
-                            </label>
-                            <p class="description"><?php esc_html_e('Add CAPTCHA verification to prevent automated spam and bot abuse. Highly recommended when frontend forms are enabled to protect your API usage and server resources.', 'codrva-inkflow'); ?></p>
-                        </div>
-
-                        <div class="blogforge-ai-form-row">
-                            <label> 
-                                <input type="checkbox" name="security_settings[admin_approval_required]" value="1" <?php checked($settings->securitySettings['admin_approval_required'] ?? true, true); ?>>
-                                <?php esc_html_e('Require admin approval for frontend requests', 'codrva-inkflow'); ?>
-                            </label>
-                            <p class="description"><?php esc_html_e('All frontend content requests must be reviewed and approved by an administrator before processing. This provides maximum control but requires manual intervention for each request.', 'codrva-inkflow'); ?></p>
-                        </div>
+                        <p class="description" style="margin-top:8px;"><?php esc_html_e('Note: public form submissions are always saved as Pending Review for an editor to approve before publishing.', 'codrva-inkflow'); ?></p>
                     </div>
 
                     <div class="blogforge-ai-settings-section">
@@ -846,23 +811,10 @@ try {
                             <p class="description"><?php esc_html_e('How long to cache API responses and generated content.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
-                            <label>
-                                <input type="checkbox" name="performance_settings[enable_compression]" value="1" <?php checked($settings->performanceSettings['enable_compression'] ?? true, true); ?>>
-                                <?php esc_html_e('Enable content compression', 'codrva-inkflow'); ?>
-                            </label>
-                        </div>
                     </div>
 
                     <div class="blogforge-ai-settings-section">
                         <h3><?php esc_html_e('API Requests', 'codrva-inkflow'); ?></h3>
-
-                        <div class="blogforge-ai-form-row">
-                            <label for="max_concurrent_requests"><?php esc_html_e('Max Concurrent Requests', 'codrva-inkflow'); ?></label>
-                            <input type="number" id="max_concurrent_requests" name="performance_settings[max_concurrent_requests]"
-                                value="<?php echo esc_attr($settings->performanceSettings['max_concurrent_requests'] ?? 3); ?>"
-                                min="1" max="10">
-                        </div>
 
                         <div class="blogforge-ai-form-row">
                             <label for="request_timeout"><?php esc_html_e('Request Timeout (seconds)', 'codrva-inkflow'); ?></label>
@@ -890,19 +842,6 @@ try {
                             </select>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
-                            <label>
-                                <input type="checkbox" name="logging_settings[log_api_requests]" value="1" <?php checked($settings->loggingSettings['log_api_requests'] ?? true, true); ?>>
-                                <?php esc_html_e('Log API requests and responses', 'codrva-inkflow'); ?>
-                            </label>
-                        </div>
-
-                        <div class="blogforge-ai-form-row">
-                            <label> 
-                                <input type="checkbox" name="logging_settings[log_user_actions]" value="1" <?php checked($settings->loggingSettings['log_user_actions'] ?? true, true); ?>>
-                                <?php esc_html_e('Log user actions', 'codrva-inkflow'); ?>
-                            </label>
-                        </div>
                     </div>
 
                     <div class="blogforge-ai-settings-section">
