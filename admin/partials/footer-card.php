@@ -9,7 +9,9 @@ if (!defined('ABSPATH')) {
 ?>
 <div style="margin-top: 30px;">
     <div class="blogforge-ai-support-card" style="padding:20px 24px;background:linear-gradient(135deg,#f8f9fa 0%,#fff 100%);border:1px solid #e2e8f0;border-radius:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-        <span style="font-size:28px;">&#9749;</span>
+        <span style="display:inline-flex;color:#b45309;" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg>
+        </span>
         <div style="flex:1;min-width:200px;">
             <p style="margin:0 0 4px;font-size:14px;font-weight:600;color:#1a202c;">
                 <?php esc_html_e('Enjoying Codrva Inkflow?', 'codrva-inkflow'); ?>

@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 2.0.1 =
+* Refreshed all admin icons with a clean, modern line-icon style and replaced the emoji in the support banners with a proper icon. Visual-only.
+
 = 2.0.0 =
 * Redesigned admin interface: a calmer, more compact, and consistent UI across all pages (Dashboard, Settings, Manual, Feeds, Auto, Diagnostics, Logs). Flatter cards, a refined header, subtle badges, compact buttons and forms, denser layouts (less scrolling). Visual-only update — no change to functionality, settings, or data.
 
@@ -285,6 +288,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Modernized admin icons and removed emoji from the support banners. Visual-only.
 
 = 2.0.0 =
 Redesigned, cleaner and more compact admin interface. Visual-only — no functional changes.

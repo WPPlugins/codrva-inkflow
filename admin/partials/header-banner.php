@@ -10,7 +10,9 @@ if (!defined('ABSPATH')) {
 
 <div class="blogforge-ai-donation-banner" id="blogforge-donation-banner" style="display:flex;background:#fff;border-left:4px solid #FF5E5B;padding:16px 20px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.05);margin-bottom:24px;justify-content:space-between;align-items:center;">
     <div style="display:flex;align-items:center;gap:16px;">
-        <span style="font-size:24px;">&#9749;</span>
+        <span style="display:inline-flex;color:#b45309;" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg>
+        </span>
         <div>
             <strong style="display:block;font-size:14px;color:#1a202c;margin-bottom:2px;"><?php esc_html_e('Love Codrva Inkflow?', 'codrva-inkflow'); ?></strong>
             <span style="font-size:13px;color:#718096;"><?php esc_html_e('Please consider supporting our continued development with a coffee.', 'codrva-inkflow'); ?></span>
