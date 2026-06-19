@@ -656,8 +656,14 @@ jQuery(document).ready(function ($) {
                 success: function (response) {
                     if (response.success) {
                         showManualNotice(response.data.message, 'success');
-                        $form[0].reset();
-                        $('#generate_inline_images').trigger('change');
+                        // If the user chose to pick sections manually, show the section picker
+                        // instead of resetting; otherwise reset the form as usual.
+                        if (response.data.headings && response.data.headings.length) {
+                            renderSectionPicker(response.data);
+                        } else {
+                            $form[0].reset();
+                            $('#generate_inline_images').trigger('change');
+                        }
                     } else {
                         var errorMessage = response.data.message || 'Content generation failed';
                         if (response.data.redirect_url) {
@@ -750,6 +756,75 @@ jQuery(document).ready(function ($) {
                 }, 8000);
             }
         }
+
+        // Render the "choose sections for images" picker after a manual_select generation.
+        function renderSectionPicker(data) {
+            var $picker = $('#bfa-section-picker');
+            var $list = $('#bfa-section-list');
+            if (!$picker.length) { return; }
+            $list.empty();
+
+            $picker.data('postId', data.post_id);
+            $picker.data('imageStyle', data.image_style || '');
+            $picker.data('imageProvider', data.image_provider || 'auto');
+
+            $.each(data.headings, function (i, h) {
+                var $label = $('<label>').addClass('bfa-section-item').css('display', 'block');
+                var $cb = $('<input>', { type: 'checkbox', 'class': 'bfa-section-cb', value: h.index });
+                $label.append($cb).append(' ').append($('<span>').text(h.text)); // .text() prevents XSS
+                $list.append($label);
+            });
+
+            $('#bfa-generate-section-images').prop('disabled', false);
+            $picker.show();
+            $('html, body').animate({ scrollTop: $picker.offset().top - 40 }, 400);
+        }
+
+        // Step 2: generate images for the ticked sections.
+        $('#bfa-generate-section-images').on('click', function () {
+            var $btn = $(this);
+            var $picker = $('#bfa-section-picker');
+            var indices = $('.bfa-section-cb:checked').map(function () { return $(this).val(); }).get();
+            if (!indices.length) {
+                showManualNotice('Please select at least one section.', 'error');
+                return;
+            }
+            var originalHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Generating images...');
+            showManualNotice('Generating images for the selected sections. Please wait...', 'info', false);
+
+            var formData = new FormData();
+            formData.append('action', 'blogforge_generate_section_images');
+            formData.append('nonce', blogforgeAjax.nonce);
+            formData.append('post_id', $picker.data('postId'));
+            formData.append('image_style', $picker.data('imageStyle'));
+            formData.append('image_provider', $picker.data('imageProvider'));
+            indices.forEach(function (idx) { formData.append('heading_indices[]', idx); });
+
+            $.ajax({
+                url: blogforgeAjax.ajaxUrl,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                timeout: 300000,
+                success: function (response) {
+                    if (response.success) {
+                        showManualNotice(response.data.message, 'success');
+                        $picker.hide();
+                        $('#bfa-section-list').empty();
+                    } else {
+                        showManualNotice((response.data && response.data.message) || 'Image generation failed.', 'error');
+                    }
+                },
+                error: function () {
+                    showManualNotice('A network error occurred while generating images.', 'error');
+                },
+                complete: function () {
+                    $btn.prop('disabled', false).html(originalHtml);
+                }
+            });
+        });
 
         // Debug buttons
         $('#debug-providers, #test-ai-handler').on('click', function () {

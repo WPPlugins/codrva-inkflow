@@ -585,8 +585,9 @@ class BlogForgeAI_ManualEngine {
                 BlogForgeAI_Logger::info('Skipping featured image generation as per content response.', ['post_id' => $postId]);
             }
 
-            // Generate and embed inline images if requested
-            if (!empty($contentResponse->generateInlineImages)) {
+            // Generate and embed inline images if requested. When the user chose to pick sections
+            // manually, skip auto-insertion here — images are added in a second step from the UI.
+            if (!empty($contentResponse->generateInlineImages) && ($contentResponse->imagePlacement ?? 'headings') !== 'manual_select') {
                 try {
                     $imageCount = intval($contentResponse->imageCount ?? 2);
                     if ($imageCount > 0 && $imageCount <= 10) {

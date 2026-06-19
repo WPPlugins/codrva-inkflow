@@ -2027,6 +2027,90 @@ class BlogForgeAI_ImageGenerator {
     }
 
     /**
+     * Generate one image per selected H2/H3 heading and insert it right after that heading.
+     * Used by the Manual Generator's "let me choose which sections get images" flow.
+     *
+     * @param string $content        Post content (unmodified since headings were listed).
+     * @param int    $postId         Target post.
+     * @param array  $headingIndices Zero-based indices into the document-order list of H2/H3.
+     * @param array  $options        Image options (style, provider, quality, size).
+     * @return array { content: string, inserted: int }
+     */
+    public function generateImagesForHeadings($content, $postId, $headingIndices, $options = array()) {
+        $this->loadMediaDependencies();
+
+        if (empty($headingIndices) || empty($content)) {
+            return array('content' => $content, 'inserted' => 0);
+        }
+
+        // Offsets right after each heading close tag, in document order.
+        preg_match_all('/<\/h[2-3]>/i', $content, $closeMatches, PREG_OFFSET_CAPTURE);
+        if (empty($closeMatches[0])) {
+            return array('content' => $content, 'inserted' => 0);
+        }
+        $offsets = array();
+        foreach ($closeMatches[0] as $match) {
+            $offsets[] = $match[1] + strlen($match[0]);
+        }
+
+        // Heading texts (document order) for building per-section prompts.
+        preg_match_all('/<h[2-3][^>]*>(.*?)<\/h[2-3]>/i', $content, $headingMatches);
+        $texts = isset($headingMatches[1]) ? $headingMatches[1] : array();
+
+        $style = isset($options['style']) ? $options['style'] : 'photorealistic';
+        $styleDesc = class_exists('BlogForgeAI_PromptBuilder')
+            ? BlogForgeAI_PromptBuilder::getImageStyleDescription($style)
+            : 'photorealistic, high-resolution photography style';
+
+        // Build the insertion jobs for the requested indices.
+        $jobs = array();
+        foreach ($headingIndices as $idx) {
+            $idx = intval($idx);
+            if (!isset($offsets[$idx])) {
+                continue;
+            }
+            $topic = isset($texts[$idx]) ? trim(wp_strip_all_tags($texts[$idx])) : '';
+            $prompt = 'Professional blog inline image illustrating "' . $topic . '". '
+                . 'Style: ' . $styleDesc . '. Wide landscape format (16:9), no text overlays, '
+                . 'no watermarks, suitable for embedding in a professional blog article.';
+            $jobs[$idx] = array('offset' => $offsets[$idx], 'prompt' => $prompt);
+        }
+
+        // Insert in DESCENDING offset order so earlier insertions don't shift later offsets.
+        uasort($jobs, function ($a, $b) {
+            return $b['offset'] - $a['offset'];
+        });
+
+        $inserted = 0;
+        foreach ($jobs as $job) {
+            $imageResult = $this->generateImage($job['prompt'], $options);
+            if (is_wp_error($imageResult)) {
+                continue;
+            }
+            $imagePath = $this->processImageResult($imageResult, $options);
+            if (is_wp_error($imagePath) || empty($imagePath)) {
+                continue;
+            }
+            $filename = $this->generateImageFilename($postId, 'section-' . ($inserted + 1), $options);
+            $attachmentId = $this->uploadImageToMediaLibrary($imagePath, $filename, $postId, $job['prompt']);
+            if (file_exists($imagePath)) {
+                wp_delete_file($imagePath);
+            }
+            if (is_wp_error($attachmentId)) {
+                continue;
+            }
+            $html = $this->generateImageHTML($attachmentId, $options);
+            if (empty($html)) {
+                continue;
+            }
+            $content = substr_replace($content, "\n\n" . $html . "\n\n", $job['offset'], 0);
+            $inserted++;
+        }
+
+        return array('content' => $content, 'inserted' => $inserted);
+    }
+
+    /**
      * Compute byte offsets (right after a closing tag) where inline images should be inserted,
      * honoring the chosen placement mode. Offsets are relative to the unmodified $content.
      */

@@ -275,8 +275,9 @@ if (!defined('ABSPATH')) {
                                 <option value="headings" selected><?php esc_html_e('After each section heading', 'codrva-inkflow'); ?></option>
                                 <option value="top_headings"><?php esc_html_e('After the first few headings', 'codrva-inkflow'); ?></option>
                                 <option value="evenly"><?php esc_html_e('Evenly throughout the article', 'codrva-inkflow'); ?></option>
+                                <option value="manual_select"><?php esc_html_e('Let me choose which sections get images', 'codrva-inkflow'); ?></option>
                             </select>
-                            <p class="description"><?php esc_html_e('Where to place the in-between images. Heading-based placement matches each image to a section.', 'codrva-inkflow'); ?></p>
+                            <p class="description"><?php esc_html_e('Where to place the in-between images. Choose "Let me choose which sections get images" to pick specific sections after the article is generated.', 'codrva-inkflow'); ?></p>
                         </div>
                     </div>
                 </div>
@@ -284,6 +285,19 @@ if (!defined('ABSPATH')) {
 
             <!-- Message container for form actions -->
             <div id="form-messages" class="blogforge-ai-form-messages">
+            </div>
+
+            <!-- Section picker (shown after generation when "Let me choose sections" is selected) -->
+            <div id="bfa-section-picker" class="blogforge-ai-section-picker" style="display:none;">
+                <h3><?php esc_html_e('Choose sections for inline images', 'codrva-inkflow'); ?></h3>
+                <p class="description"><?php esc_html_e('Tick the sections you want an image generated for, then click the button below.', 'codrva-inkflow'); ?></p>
+                <div id="bfa-section-list" class="blogforge-ai-section-list"></div>
+                <p>
+                    <button type="button" id="bfa-generate-section-images" class="blogforge-ai-btn primary">
+                        <span class="dashicons dashicons-format-image"></span>
+                        <?php esc_html_e('Generate images for selected sections', 'codrva-inkflow'); ?>
+                    </button>
+                </p>
             </div>
             <div class="blogforge-ai-form-row">
                 <button type="submit" class="blogforge-ai-btn primary">

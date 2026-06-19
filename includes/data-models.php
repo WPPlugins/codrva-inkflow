@@ -183,7 +183,7 @@ class BlogForgeAI_ContentRequest {
         }
 
         // Image placement validation
-        $validPlacements = array('headings', 'evenly', 'top_headings');
+        $validPlacements = array('headings', 'evenly', 'top_headings', 'manual_select');
         if (!empty($this->imagePlacement) && !in_array($this->imagePlacement, $validPlacements, true)) {
             $errors[] = __('Invalid image placement selected', 'codrva-inkflow');
         }

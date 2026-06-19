@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow - AI Content Generator
  * Plugin URI: https://codrva.com/
  * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('BLOGFORGE_AI_VERSION')) {
-    define('BLOGFORGE_AI_VERSION', '1.1.0');
+    define('BLOGFORGE_AI_VERSION', '1.2.0');
     define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
     define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -266,6 +266,8 @@ class BlogForgeAI_Plugin
             'wp_ajax_blogforge_ajax_test' => 'ajaxTest',
             // Gutenberg block: live generation, logged-in editors only (no nopriv).
             'wp_ajax_blogforge_block_generate' => 'ajaxBlockGenerate',
+            // Manual generator: generate images for user-selected sections (step 2).
+            'wp_ajax_blogforge_generate_section_images' => 'ajaxGenerateSectionImages',
             // Frontend form: stores a submission for review (logged-in + optional public).
             'wp_ajax_blogforge_frontend_generate' => 'ajaxFrontendGenerate',
             'wp_ajax_nopriv_blogforge_frontend_generate' => 'ajaxFrontendGenerate',
@@ -390,6 +392,21 @@ class BlogForgeAI_Plugin
 
             BlogForgeAI_Logger::info('Synchronous generation finished successfully.', ['post_id' => $postId]);
 
+            // When the user chose to pick sections manually, return the article's H2/H3 headings
+            // so the UI can show a checkbox picker (images are generated in a second step).
+            $headings = array();
+            if (($requestData['image_placement'] ?? 'headings') === 'manual_select' && !empty($requestData['generate_inline_images'])) {
+                $generatedPost = get_post($postId);
+                if ($generatedPost && preg_match_all('/<h([2-3])[^>]*>(.*?)<\/h[2-3]>/i', (string) $generatedPost->post_content, $m, PREG_SET_ORDER)) {
+                    foreach ($m as $i => $hit) {
+                        $text = trim(wp_strip_all_tags($hit[2]));
+                        if ($text !== '') {
+                            $headings[] = array('index' => $i, 'level' => (int) $hit[1], 'text' => $text);
+                        }
+                    }
+                }
+            }
+
             // Prepare success response
             $edit_url = admin_url('post.php?post=' . $postId . '&action=edit');
             $response_data = array(
@@ -401,7 +418,10 @@ class BlogForgeAI_Plugin
 
                     'message' => 'Content for "<strong>' . esc_html($contentResponse->title) . '</strong>" has been generated successfully! <a href="' . esc_url($edit_url) . '" class="button button-primary" target="_blank">Edit Post</a>',
                     'post_id' => $postId,
-                    'edit_url' => $edit_url
+                    'edit_url' => $edit_url,
+                    'headings' => $headings,
+                    'image_style' => $requestData['image_style'] ?? '',
+                    'image_provider' => $requestData['image_provider'] ?? 'auto'
                 )
             );
 
@@ -3018,6 +3038,89 @@ class BlogForgeAI_Plugin
             wp_send_json_error(array('message' => $e->getMessage()));
         } catch (Error $e) {
             wp_send_json_error(array('message' => __('A fatal error occurred during generation.', 'codrva-inkflow')));
+        }
+    }
+
+    /**
+     * AJAX handler: generate inline images for user-selected sections of an existing post
+     * (Manual Generator "let me choose sections" step 2).
+     */
+    public function ajaxGenerateSectionImages()
+    {
+        $this->loadIncludes();
+
+        // Verify nonce (CSRF protection).
+        $nonce = isset($_POST['nonce']) && is_scalar($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'blogforge_ai_nonce')) {
+            wp_send_json_error(array('message' => __('Security check failed', 'codrva-inkflow')));
+            return;
+        }
+
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error(array('message' => __('Insufficient permissions', 'codrva-inkflow')));
+            return;
+        }
+
+        $postId = absint($_POST['post_id'] ?? 0);
+        if (!$postId || !current_user_can('edit_post', $postId)) {
+            wp_send_json_error(array('message' => __('Invalid post.', 'codrva-inkflow')));
+            return;
+        }
+
+        $indices = array();
+        if (isset($_POST['heading_indices']) && is_array($_POST['heading_indices'])) {
+            $indices = array_map('absint', wp_unslash($_POST['heading_indices']));
+        }
+        if (empty($indices)) {
+            wp_send_json_error(array('message' => __('Please select at least one section.', 'codrva-inkflow')));
+            return;
+        }
+
+        $post = get_post($postId);
+        if (!$post) {
+            wp_send_json_error(array('message' => __('Post not found.', 'codrva-inkflow')));
+            return;
+        }
+
+        if (function_exists('set_time_limit')) {
+            set_time_limit(300); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Necessary for AI image generation, scoped to this function only
+        }
+
+        try {
+            if (!class_exists('BlogForgeAI_ImageGenerator')) {
+                throw new Exception(__('Image generator unavailable.', 'codrva-inkflow'));
+            }
+            $options = array(
+                'style'    => sanitize_text_field(wp_unslash($_POST['image_style'] ?? 'photorealistic')),
+                'provider' => sanitize_text_field(wp_unslash($_POST['image_provider'] ?? 'auto')),
+            );
+
+            $imageGenerator = new BlogForgeAI_ImageGenerator();
+            $result = $imageGenerator->generateImagesForHeadings($post->post_content, $postId, $indices, $options);
+
+            if (!is_array($result) || empty($result['inserted'])) {
+                wp_send_json_error(array('message' => __('No images could be generated. Check that an image provider is configured with a valid API key.', 'codrva-inkflow')));
+                return;
+            }
+
+            $updated = wp_update_post(array('ID' => $postId, 'post_content' => $result['content']), true);
+            if (is_wp_error($updated)) {
+                wp_send_json_error(array('message' => $updated->get_error_message()));
+                return;
+            }
+
+            wp_send_json_success(array(
+                'inserted' => (int) $result['inserted'],
+                'message'  => sprintf(
+                    /* translators: %d: number of images inserted */
+                    _n('%d image added to the selected section.', '%d images added to the selected sections.', (int) $result['inserted'], 'codrva-inkflow'),
+                    (int) $result['inserted']
+                ),
+            ));
+        } catch (Exception $e) {
+            wp_send_json_error(array('message' => $e->getMessage()));
+        } catch (Error $e) {
+            wp_send_json_error(array('message' => __('A fatal error occurred while generating images.', 'codrva-inkflow')));
         }
     }
 

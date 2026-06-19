@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 1.2.0 =
+* New: Manual Generator can now let you choose exactly which sections get inline images. Select "Let me choose which sections get images" for placement, generate the article, then tick the headings you want and generate images for just those sections.
+
 = 1.1.0 =
 * Auto Posting now fully honors its configuration: it generates featured and inline images (per the toggles, count, and image-style pool), varies word length and language from their pools, and applies your configured tags.
 * Frontend form now enforces the "Max Requests per Hour" rate limit and the "Allowed User Roles" restriction from Settings > Security.
@@ -279,6 +282,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New: choose exactly which article sections get inline images in the Manual Generator.
 
 = 1.1.0 =
 Auto Posting now generates images and honors its pools/tags; frontend rate limit and user-role restriction now enforced; request timeout applied; non-functional settings removed.
