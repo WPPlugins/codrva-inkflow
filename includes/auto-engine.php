@@ -428,27 +428,35 @@ class BlogForgeAI_AutoEngine {
         
         $usedSlots = $this->getUsedTimeSlotsForToday();
         $currentTime = function_exists('current_time') ? current_time('H:i') : gmdate('H:i');
-        $tolerance = 15; // 15 minutes tolerance on either side
-        
-        foreach ($postingTimes as $postingTime) {
+        $earlyLead = 15; // allow firing up to 15 minutes before the scheduled minute
+
+        // Post the earliest unused slot first so a late cron run catches up oldest-first.
+        $sortedTimes = $postingTimes;
+        sort($sortedTimes);
+
+        $currentTimestamp = strtotime($currentTime);
+
+        foreach ($sortedTimes as $postingTime) {
             if (empty($postingTime)) continue;
 
             // Skip if this time slot has already been used today
             if (in_array($postingTime, $usedSlots)) {
                 continue;
             }
-            
+
             $postingTimestamp = strtotime($postingTime);
-            $currentTimestamp = strtotime($currentTime);
-            
-            $diff = abs($currentTimestamp - $postingTimestamp) / 60; // Difference in minutes
-            
-            if ($diff <= $tolerance) {
-                return $postingTime; // Return the matched time slot
+
+            // The slot becomes eligible once its time has effectively arrived. We deliberately
+            // do NOT cap how late it may fire: WP-Cron is traffic-dependent and frequently runs
+            // well after the target minute on low-traffic sites, so a tight upper bound would
+            // skip the whole day. The daily limit, per-slot "used" marker, and anti-duplicate
+            // lock keep this from over-posting.
+            if ($currentTimestamp >= ($postingTimestamp - $earlyLead * 60)) {
+                return $postingTime;
             }
         }
-        
-        return null; // No valid, unused time slot found
+
+        return null; // No slot whose time has arrived yet
     }
 
     /**

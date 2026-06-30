@@ -390,11 +390,17 @@ class BlogForgeAI_ManualEngine {
                 continue; // Skip empty rows
             }
             
+            // Cap rows per upload to avoid request timeouts during synchronous generation.
+            if (($results['successful'] + $results['failed']) >= 25) {
+                $results['errors'][] = __('Only the first 25 rows were processed in this upload to avoid timeouts. Please re-upload the remaining rows in a smaller batch.', 'codrva-inkflow');
+                break;
+            }
+
             $results['total']++;
-            
+
             // Map row data to request format
             $request = $this->mapCSVRowToRequest($headers, $row);
-            
+
             if (is_wp_error($request)) {
                 $results['failed']++;
                 $results['errors'][] = sprintf(
@@ -405,19 +411,36 @@ class BlogForgeAI_ManualEngine {
                 );
                 continue;
             }
-            
-            // Add to generation queue
-            $queueId = BlogForgeAI_Database::addToQueue($request);
-            if ($queueId) {
-                $results['successful']++;
-            } else {
-                $results['failed']++;
-                $results['errors'][] = sprintf(
-                    /* translators: %d: row number */
-                    __('Row %d: Failed to add to queue', 'codrva-inkflow'),
-                    $rowNumber
-                );
+
+            // Generate the post synchronously. (The background queue processor is not active, so
+            // queuing would leave rows stuck as "pending" forever — generate here instead.)
+            if (function_exists('set_time_limit')) {
+                set_time_limit(120); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- per-row AI generation
             }
+
+            $validationErrors = method_exists($request, 'validate') ? $request->validate() : array();
+            if (!empty($validationErrors)) {
+                $results['failed']++;
+                $results['errors'][] = sprintf(__('Row %1$d: %2$s', 'codrva-inkflow'), $rowNumber, implode(' ', $validationErrors));
+                continue;
+            }
+
+            $contentResponse = $this->generateContent($request);
+            if (is_wp_error($contentResponse)) {
+                $results['failed']++;
+                $results['errors'][] = sprintf(__('Row %1$d: %2$s', 'codrva-inkflow'), $rowNumber, $contentResponse->get_error_message());
+                continue;
+            }
+
+            $postId = $this->createPost($contentResponse, array('post_status' => 'draft', 'author_id' => get_current_user_id()));
+            if (is_wp_error($postId) || !$postId) {
+                $results['failed']++;
+                $msg = is_wp_error($postId) ? $postId->get_error_message() : __('Failed to create post', 'codrva-inkflow');
+                $results['errors'][] = sprintf(__('Row %1$d: %2$s', 'codrva-inkflow'), $rowNumber, $msg);
+                continue;
+            }
+
+            $results['successful']++;
         }
         
         // CSV processing completed
@@ -508,7 +531,13 @@ class BlogForgeAI_ManualEngine {
                 BlogForgeAI_Logger::error('Post creation failed: wp_insert_post returned false.', ['title' => $contentResponse->title]);
                 return new WP_Error('post_creation_failed', 'Failed to create WordPress post.');
             }
-        
+
+            // Publish Immediately safeguard: during cron (Auto mode) there is no logged-in user,
+            // so wp_insert_post downgrades a 'publish' status to 'pending'. Force-publish here.
+            if (($options['post_status'] ?? 'draft') === 'publish' && get_post_status($postId) !== 'publish') {
+                wp_publish_post($postId);
+            }
+
         // **FIX**: Moved logging to after post creation to ensure $postId is defined.
         BlogForgeAI_Logger::info('Post created. Checking image flags before generation.', [
             'post_id' => $postId,
@@ -734,10 +763,9 @@ class BlogForgeAI_ManualEngine {
             }
         }
 
-        // Inject LSI keywords if enabled
-        // TEMPORARILY DISABLED: LSI engine strips HTML formatting (issue identified)
-        // LSI engine needs to be rebuilt to preserve HTML structure before re-enabling in a future patch.
-        if (false && ($settings['enable_lsi'] ?? true)) {
+        // Inject LSI keywords if enabled. The injector is now HTML-safe (DOM-based), so it no
+        // longer strips formatting.
+        if ($settings['enable_lsi'] ?? true) {
             $injectedContent = $this->lsiEngine->injectKeywords($processedContent, $request['lsi_keywords'] ?? []);
             if (!empty($injectedContent) && is_string($injectedContent)) {
                 $processedContent = $injectedContent;
@@ -746,7 +774,7 @@ class BlogForgeAI_ManualEngine {
                 BlogForgeAI_Logger::warning('LSI keyword injection returned empty content. Skipping this step.');
             }
         } else {
-            BlogForgeAI_Logger::info('LSI keyword injection disabled to preserve HTML formatting.');
+            BlogForgeAI_Logger::info('LSI keyword injection skipped (disabled in settings).');
         }
 
         // Generate meta description from the final processed content

@@ -464,12 +464,26 @@ class BlogForgeAI_FeedEngine {
      * Create draft post
      */
     private function createDraftPost($processedContent, $item, $feed) {
+        // Honor the configured "Generated Post Status" (draft/publish/pending) instead of always draft.
+        $settings = BlogForgeAI_Helpers::getOption('feed_settings', array());
+        $postStatus = !empty($settings['post_status']) ? sanitize_text_field($settings['post_status']) : 'draft';
+        if (!in_array($postStatus, array('draft', 'publish', 'pending', 'private'), true)) {
+            $postStatus = 'draft';
+        }
+
+        // Feeds run via cron (no logged-in user), so fall back to a site admin as the author.
+        $authorId = get_current_user_id();
+        if (!$authorId) {
+            $admins = get_users(array('role' => 'administrator', 'number' => 1, 'fields' => 'ID'));
+            $authorId = !empty($admins) ? (int) $admins[0] : 1;
+        }
+
         $postData = array(
             'post_title' => $processedContent['title'],
             'post_content' => $processedContent['content'],
-            'post_status' => 'draft',
+            'post_status' => $postStatus,
             'post_type' => 'post',
-            'post_author' => get_current_user_id(),
+            'post_author' => $authorId,
             'meta_input' => array(
                 '_blogforge_ai_generated' => '1',
                 '_blogforge_ai_source' => 'feed',
@@ -481,11 +495,17 @@ class BlogForgeAI_FeedEngine {
         );
         
         $postId = function_exists('wp_insert_post') ? wp_insert_post($postData) : false;
-        
+
         if (!$postId || (class_exists('WP_Error') && is_a($postId, 'WP_Error'))) {
             return $postId ?: false;
         }
-        
+
+        // Publish Immediately safeguard: feeds run via cron with no logged-in user, so
+        // wp_insert_post downgrades a 'publish' status to 'pending'. Force-publish here.
+        if ($postStatus === 'publish' && get_post_status($postId) !== 'publish') {
+            wp_publish_post($postId);
+        }
+
         // Set tags
         if (!empty($processedContent['keywords']) && function_exists('wp_set_post_tags')) {
             wp_set_post_tags($postId, $processedContent['keywords']);

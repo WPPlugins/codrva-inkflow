@@ -359,27 +359,91 @@ class BlogForgeAI_LSIEngine {
      * Inject keywords naturally into content
      */
     public function injectKeywords($content, $keywords, $targetDensity = 1.5) {
-        if (empty($keywords)) {
+        if (empty($keywords) || !is_string($content) || $content === '') {
             return $content;
         }
-        
+
+        // HTML-safe injection: operate on the DOM so existing markup/formatting is preserved.
+        // (The previous sentence-based approach stripped all HTML.) If DOM isn't available,
+        // leave the content untouched rather than risk breaking it.
+        if (!class_exists('DOMDocument')) {
+            return $content;
+        }
+
         $currentDensities = $this->calculateKeywordDensity($content, $keywords);
-        $sentences = $this->splitIntoSentences($content);
-        $injectedContent = $content;
-        
+
+        $dom  = new DOMDocument();
+        $prev = libxml_use_internal_errors(true);
+        $loaded = $dom->loadHTML(
+            '<?xml encoding="utf-8" ?><div id="bf-lsi-root">' . $content . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+
+        if (!$loaded) {
+            return $content;
+        }
+
+        // The wrapper div is the first element node.
+        $root = null;
+        foreach ($dom->childNodes as $node) {
+            if ($node->nodeType === XML_ELEMENT_NODE) {
+                $root = $node;
+                break;
+            }
+        }
+        if (!$root) {
+            return $content;
+        }
+
+        // Candidate paragraphs (enough text to inject into), in document order.
+        $paragraphs = array();
+        foreach ($root->getElementsByTagName('p') as $p) {
+            if (str_word_count(trim($p->textContent)) >= 12) {
+                $paragraphs[] = $p;
+            }
+        }
+        if (empty($paragraphs)) {
+            return $content;
+        }
+
+        $pIndex = 0;
+        $count  = count($paragraphs);
         foreach ($keywords as $keyword) {
-            $currentDensity = $currentDensities[$keyword]['density'] ?? 0;
-            
-            if ($currentDensity < $targetDensity) {
-                $neededInjections = $this->calculateNeededInjections($content, $keyword, $targetDensity);
-                
-                if ($neededInjections > 0) {
-                    $injectedContent = $this->injectKeywordNaturally($injectedContent, $keyword, $neededInjections);
+            $keyword = trim((string) $keyword);
+            if ($keyword === '') {
+                continue;
+            }
+            $density = $currentDensities[$keyword]['density'] ?? 0;
+            if ($density >= $targetDensity) {
+                continue;
+            }
+
+            // Restrained: inject the keyword into at most one paragraph that doesn't already use it.
+            for ($scan = 0; $scan < $count; $scan++) {
+                $target = $paragraphs[($pIndex + $scan) % $count];
+                if (stripos($target->textContent, $keyword) === false) {
+                    $variations = array(
+                        ' This is particularly relevant when considering ' . $keyword . '.',
+                        ' In this context, ' . $keyword . ' is an important factor.',
+                        ' Understanding ' . $keyword . ' adds useful perspective here.',
+                    );
+                    $clause = $variations[array_rand($variations)];
+                    $target->appendChild($dom->createTextNode($clause));
+                    $pIndex = ($pIndex + $scan + 1) % $count;
+                    break;
                 }
             }
         }
-        
-        return $injectedContent;
+
+        // Serialize the inner HTML of the wrapper (preserving all original markup).
+        $html = '';
+        foreach ($root->childNodes as $child) {
+            $html .= $dom->saveHTML($child);
+        }
+
+        return $html !== '' ? $html : $content;
     }
     
     /**

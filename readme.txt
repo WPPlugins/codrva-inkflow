@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 5.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,15 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 
 == Changelog ==
 
+= 2.0.2 =
+* Fixed: Feed posts now honor the "Generated Post Status" setting (e.g. Publish Immediately) instead of always saving as draft.
+* Fixed: Feed posts generated during scheduled (cron) runs are now assigned a valid author instead of having no author.
+* Fixed: Posts set to "Publish" are no longer silently downgraded to draft during scheduled (cron) runs.
+* Fixed: Feed "Check Frequency" setting now actually reschedules the background check (including a new 15-minute interval) instead of being ignored.
+* Fixed: Bulk CSV upload now generates the posts immediately instead of queuing them to a processor that never ran (up to 25 rows per upload).
+* Fixed: LSI / semantic keyword enrichment now inserts keywords without breaking the article's HTML, and is enabled again.
+* Fixed: Auto-posting no longer silently skips the whole day when WP-Cron fires a few minutes late on low-traffic sites; a scheduled time now posts as soon as its slot has arrived (catch-up), still capped by the daily post limit.
+
 = 2.0.1 =
 * Refreshed all admin icons with a clean, modern line-icon style and replaced the emoji in the support banners with a proper icon. Visual-only.
 
@@ -288,6 +297,9 @@ The plugin supports optional AI image generation via Stability AI, Midjourney, a
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 2.0.2 =
+Feed posts now respect the Publish Immediately setting and get a valid author on scheduled runs.
 
 = 2.0.1 =
 Modernized admin icons and removed emoji from the support banners. Visual-only.

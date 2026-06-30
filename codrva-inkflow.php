@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow - AI Content Generator
  * Plugin URI: https://codrva.com/
  * Description: A powerful free WordPress plugin to auto-generate fully SEO-optimized blog posts using AI — featuring three modes (Manual, Feed, Auto), multilingual support, LSI keyword injection, internal linking, Gutenberg block, frontend form, and a professional-grade prompt builder.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('BLOGFORGE_AI_VERSION')) {
-    define('BLOGFORGE_AI_VERSION', '2.0.1');
+    define('BLOGFORGE_AI_VERSION', '2.0.2');
     define('BLOGFORGE_AI_PLUGIN_FILE', __FILE__);
     define('BLOGFORGE_AI_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('BLOGFORGE_AI_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -1277,6 +1277,9 @@ class BlogForgeAI_Plugin
             $currentSettings['feeds']         = $feedSettings;
             $settingsManager->updateSettings($currentSettings);
 
+            // Reschedule the feed-check cron to honor the chosen Check Frequency.
+            $this->rescheduleFeedCron($feedSettings['check_frequency']);
+
             wp_send_json_success(array(
                 'message' => __('Feed settings saved successfully!', 'codrva-inkflow')
             ));
@@ -1951,6 +1954,29 @@ class BlogForgeAI_Plugin
         // Schedule auto posting
         if (!wp_next_scheduled('blogforge_auto_post_cron')) {
             wp_schedule_event(time(), 'daily', 'blogforge_auto_post_cron');
+        }
+    }
+
+    /**
+     * Map the feed "Check Frequency" setting to a WP-Cron recurrence and (re)schedule
+     * the feed-check cron, so changing the frequency actually takes effect.
+     */
+    private function rescheduleFeedCron($frequency)
+    {
+        $map = array(
+            '15min'      => 'blogforge_15min',
+            '30min'      => 'blogforge_30min',
+            'hourly'     => 'hourly',
+            'twicedaily' => 'twicedaily',
+            'daily'      => 'daily',
+        );
+        $recurrence = isset($map[$frequency]) ? $map[$frequency] : 'hourly';
+
+        if (function_exists('wp_clear_scheduled_hook')) {
+            wp_clear_scheduled_hook('blogforge_feed_check_cron');
+        }
+        if (function_exists('wp_schedule_event')) {
+            wp_schedule_event(time() + 60, $recurrence, 'blogforge_feed_check_cron');
         }
     }
 
@@ -2657,8 +2683,15 @@ class BlogForgeAI_Plugin
                 return;
             }
 
+            $generated = isset($result['successful']) ? intval($result['successful']) : 0;
+            $failed    = isset($result['failed']) ? intval($result['failed']) : 0;
             wp_send_json_success(array(
-                'message' => esc_html__('CSV processed successfully!', 'codrva-inkflow'),
+                'message' => sprintf(
+                    /* translators: 1: number of generated posts, 2: number of failed rows */
+                    esc_html__('%1$d post(s) generated from CSV as drafts. %2$d failed.', 'codrva-inkflow'),
+                    $generated,
+                    $failed
+                ),
                 'details' => $result
             ));
         } catch (Exception $e) {
@@ -3226,11 +3259,15 @@ class BlogForgeAI_Plugin
 
 
 
-// Add custom cron schedule
+// Add custom cron schedules
 add_filter('cron_schedules', function ($schedules) {
+    $schedules['blogforge_15min'] = array(
+        'interval' => 900, // 15 minutes
+        'display'  => __('Every 15 Minutes', 'codrva-inkflow')
+    );
     $schedules['blogforge_30min'] = array(
         'interval' => 1800, // 30 minutes
-        'display' => __('Every 30 Minutes', 'codrva-inkflow')
+        'display'  => __('Every 30 Minutes', 'codrva-inkflow')
     );
     return $schedules;
 });
