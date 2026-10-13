@@ -145,7 +145,9 @@ class CodrvaInkflow_Compliance {
     public static function robots($robots) {
         if (is_singular() && get_post_meta(get_queried_object_id(), self::META_NOINDEX, true) === '1' && self::settings()['feed_noindex']) {
             $robots['noindex'] = true;
-            $robots['follow'] = true;
+            if (empty($robots['nofollow'])) {
+                $robots['follow'] = true; // keep links followed, unless the site already says nofollow
+            }
         }
         return $robots;
     }

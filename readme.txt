@@ -4,7 +4,7 @@ Tags: ai, seo, content, blog, automation
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -216,6 +216,9 @@ On WordPress 6.9+ Inkflow registers two abilities: "Generate a blog post draft" 
 
 == Changelog ==
 
+= 2.2.1 =
+* Fixed: On sites set to discourage search engines, posts made from feeds got a contradictory robots tag ("noindex, nofollow, follow"). Feed posts now add "follow" only when the site has not already set "nofollow".
+
 = 2.2.0 =
 * New: Settings > AI Disclosure. Posts published without human review always show an AI label (optional label for reviewed posts); a post counts as reviewed when an editor publishes, schedules or updates it.
 * New: Daily limit for posts created without a person starting them (Feed, Auto and AI agents together, default 10).
@@ -323,6 +326,9 @@ On WordPress 6.9+ Inkflow registers two abilities: "Generate a blog post draft" 
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 2.2.1 =
+Small fix to the robots tag on feed-based posts.
 
 = 2.2.0 =
 Important: Claude and Gemini work again (retired models replaced). Adds AI disclosure labels, review tracking and a daily posting limit, the WordPress AI connection, Abilities and a rebuilt editor block, and tightens security. Settings and data move to the new codrva_inkflow names automatically; back up your site before updating.
