@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "codrva-inkflow/content-generator",
+	"title": "Inkflow AI Writer",
+	"category": "text",
+	"icon": "edit-page",
+	"description": "Write a first draft with AI, then edit it as normal blocks. The draft is reviewed by you before it is published.",
+	"keywords": [ "ai", "write", "draft", "inkflow" ],
+	"textdomain": "codrva-inkflow",
+	"attributes": {
+		"title": { "type": "string", "default": "" },
+		"keywords": { "type": "string", "default": "" },
+		"tone": { "type": "string", "default": "professional" },
+		"wordCount": { "type": "number", "default": 800 }
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js"
+}

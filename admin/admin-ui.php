@@ -21,13 +21,13 @@ if (!function_exists('current_user_can') || !current_user_can('manage_options'))
 }
 
 // Ensure database tables exist
-if (!BlogForgeAI_Database::tablesExist()) {
-    BlogForgeAI_Database::createTables();
+if (!CodrvaInkflow_Database::tablesExist()) {
+    CodrvaInkflow_Database::createTables();
 }
 
 // Get dashboard statistics with error handling
 try {
-    $stats = BlogForgeAI_Database::getStats();
+    $stats = CodrvaInkflow_Database::getStats();
 } catch (Exception $e) {
     $stats = array(
         'queue' => array('pending' => 0, 'completed' => 0, 'failed' => 0),
@@ -40,7 +40,7 @@ try {
 $providers = array();
 $providerStatus = array();
 try {
-    $providerRegistry = BlogForgeAI_ProviderRegistry::getInstance();
+    $providerRegistry = CodrvaInkflow_ProviderRegistry::getInstance();
     $enabledProviders = $providerRegistry->getAvailableAIProviders();
     
     foreach ($enabledProviders as $key => $config) {
@@ -52,23 +52,23 @@ try {
     }
     
     // Get provider status indicators
-    if (class_exists('BlogForgeAI_Diagnostics')) {
-        $providerStatus = BlogForgeAI_Diagnostics::getProviderStatusIndicators();
+    if (class_exists('CodrvaInkflow_Diagnostics')) {
+        $providerStatus = CodrvaInkflow_Diagnostics::getProviderStatusIndicators();
     }
 } catch (Exception $e) {
     $providers = array();
     
     // Debug: Check if settings exist at all
-    $raw_settings = get_option('blogforge_ai_settings', null);
+    $raw_settings = get_option('codrva_inkflow_settings', null);
     if ($raw_settings === null) {
     } else {
     }
 }
 ?>
 
-<div class="blogforge-ai-admin">
+<div class="codrva-inkflow-admin">
     <!-- Header -->
-    <div class="blogforge-ai-header">
+    <div class="codrva-inkflow-header">
         <h1>
             <span class="dashicons dashicons-admin-generic"></span>
             <?php esc_html_e('Codrva Inkflow', 'codrva-inkflow'); ?>
@@ -76,11 +76,11 @@ try {
         <p><?php esc_html_e('AI-powered content generation for WordPress', 'codrva-inkflow'); ?></p>
     </div>
 
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/header-banner.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/header-banner.php'; ?>
 
     <!-- Getting Started Row -->
     <div class="getting-started-row">
-        <div class="blogforge-ai-card">
+        <div class="codrva-inkflow-card">
             <div class="card-header">
                 <h3><span class="dashicons dashicons-lightbulb"></span><?php esc_html_e('Getting Started', 'codrva-inkflow'); ?></h3>
             </div>
@@ -91,7 +91,7 @@ try {
                     <div class="step-content">
                         <h4><?php esc_html_e('Configure AI Providers', 'codrva-inkflow'); ?></h4>
                         <p><?php esc_html_e('Add your API keys for OpenAI, Google Gemini, or Anthropic Claude.', 'codrva-inkflow'); ?></p>
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-settings')); ?>" class="step-link">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-settings')); ?>" class="step-link">
                             <?php esc_html_e('Go to Settings', 'codrva-inkflow'); ?> <span class="dashicons dashicons-arrow-right-alt"></span>
                         </a>
                     </div>
@@ -102,7 +102,7 @@ try {
                     <div class="step-content">
                         <h4><?php esc_html_e('Choose Your Mode', 'codrva-inkflow'); ?></h4>
                         <p><?php esc_html_e('Select Manual for full control, Feed for RSS monitoring, or Auto for scheduled publishing.', 'codrva-inkflow'); ?></p>
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-manual')); ?>" class="step-link">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-manual')); ?>" class="step-link">
                             <?php esc_html_e('Start Manual Generation', 'codrva-inkflow'); ?> <span class="dashicons dashicons-arrow-right-alt"></span>
                         </a>
                     </div>
@@ -113,7 +113,7 @@ try {
                     <div class="step-content">
                         <h4><?php esc_html_e('Optimize for SEO', 'codrva-inkflow'); ?></h4>
                         <p><?php esc_html_e('Enable LSI keywords and internal linking for better search engine optimization.', 'codrva-inkflow'); ?></p>
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-settings&tab=seo')); ?>" class="step-link">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-settings&tab=seo')); ?>" class="step-link">
                             <?php esc_html_e('SEO Settings', 'codrva-inkflow'); ?> <span class="dashicons dashicons-arrow-right-alt"></span>
                         </a>
                     </div>
@@ -124,7 +124,7 @@ try {
                     <div class="step-content">
                         <h4><?php esc_html_e('Monitor Performance', 'codrva-inkflow'); ?></h4>
                         <p><?php esc_html_e('Track API usage, costs, and content generation statistics.', 'codrva-inkflow'); ?></p>
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-logs')); ?>" class="step-link">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-logs')); ?>" class="step-link">
                             <?php esc_html_e('View Analytics', 'codrva-inkflow'); ?> <span class="dashicons dashicons-arrow-right-alt"></span>
                         </a>
                     </div>
@@ -135,7 +135,7 @@ try {
 
     <!-- Stats Overview -->
     <div class="stats-row">
-        <div class="blogforge-ai-card">
+        <div class="codrva-inkflow-card">
             <div class="card-header">
                 <h3><span class="dashicons dashicons-list-view"></span><?php esc_html_e('Content Queue', 'codrva-inkflow'); ?></h3>
             </div>
@@ -154,13 +154,13 @@ try {
                 </div>
             </div>
             <div class="card-actions">
-                <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-manual')); ?>" class="button button-primary">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-manual')); ?>" class="button button-primary">
                     <?php esc_html_e('Generate Content', 'codrva-inkflow'); ?>
                 </a>
             </div>
         </div>
 
-        <div class="blogforge-ai-card">
+        <div class="codrva-inkflow-card">
             <div class="card-header">
                 <h3><span class="dashicons dashicons-cloud"></span><?php esc_html_e('API Usage', 'codrva-inkflow'); ?></h3>
             </div>
@@ -179,13 +179,13 @@ try {
                 </div>
             </div>
             <div class="card-actions">
-                <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-settings')); ?>" class="button button-primary">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-settings')); ?>" class="button button-primary">
                     <?php esc_html_e('Manage APIs', 'codrva-inkflow'); ?>
                 </a>
             </div>
         </div>
 
-        <div class="blogforge-ai-card">
+        <div class="codrva-inkflow-card">
             <div class="card-header">
                 <h3><span class="dashicons dashicons-rss"></span><?php esc_html_e('RSS Feeds', 'codrva-inkflow'); ?></h3>
             </div>
@@ -204,13 +204,13 @@ try {
                 </div>
             </div>
             <div class="card-actions">
-                <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-feeds')); ?>" class="button">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-feeds')); ?>" class="button">
                     <?php esc_html_e('Manage Feeds', 'codrva-inkflow'); ?>
                 </a>
             </div>
         </div>
 
-        <div class="blogforge-ai-card">
+        <div class="codrva-inkflow-card">
             <div class="card-header">
                 <h3><span class="dashicons dashicons-admin-post"></span><?php esc_html_e('Blog Generated', 'codrva-inkflow'); ?></h3>
             </div>
@@ -229,7 +229,7 @@ try {
                 </div>
             </div>
             <div class="card-actions">
-                <a href="<?php echo esc_url(admin_url('edit.php?meta_key=_blogforge_ai_generated&meta_value=1')); ?>" class="button button-primary">
+                <a href="<?php echo esc_url(admin_url('edit.php?meta_key=_codrva_inkflow_generated&meta_value=1')); ?>" class="button button-primary">
                     <?php esc_html_e('View Generated Posts', 'codrva-inkflow'); ?>
                 </a>
             </div>
@@ -237,9 +237,9 @@ try {
     </div>
 
     <!-- Quick Actions -->
-    <div class="blogforge-ai-two-column">
-        <div class="blogforge-ai-main-content">
-            <div class="blogforge-ai-card">
+    <div class="codrva-inkflow-two-column">
+        <div class="codrva-inkflow-main-content">
+            <div class="codrva-inkflow-card">
                 <div class="card-header">
                     <h3><span class="dashicons dashicons-admin-tools"></span><?php esc_html_e('Quick Actions', 'codrva-inkflow'); ?></h3>
                 </div>
@@ -264,7 +264,7 @@ try {
                         </div>
                     </div>
                     <div class="action-footer">
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-manual')); ?>" class="button button-primary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-manual')); ?>" class="button button-primary">
                             <?php esc_html_e('Start Manual Generation', 'codrva-inkflow'); ?>
                         </a>
                     </div>
@@ -289,7 +289,7 @@ try {
                         </div>
                     </div>
                     <div class="action-footer">
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-feeds')); ?>" class="button button-primary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-feeds')); ?>" class="button button-primary">
                             <?php esc_html_e('Manage Feeds', 'codrva-inkflow'); ?>
                         </a>
                     </div>
@@ -314,7 +314,7 @@ try {
                         </div>
                     </div>
                     <div class="action-footer">
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-auto')); ?>" class="button button-primary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-auto')); ?>" class="button button-primary">
                             <?php esc_html_e('Configure Auto Posting', 'codrva-inkflow'); ?>
                         </a>
                     </div>
@@ -339,7 +339,7 @@ try {
                         </div>
                     </div>
                     <div class="action-footer">
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-settings')); ?>" class="button button-primary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-settings')); ?>" class="button button-primary">
                             <?php esc_html_e('Open Settings', 'codrva-inkflow'); ?>
                         </a>
                     </div>
@@ -348,7 +348,7 @@ try {
             </div>
         </div>
 
-        <div class="blogforge-ai-sidebar">
+        <div class="codrva-inkflow-sidebar">
             <div class="sidebar-card">
                 <div class="card-header">
                     <h3><span class="dashicons dashicons-admin-network"></span><?php esc_html_e('AI Providers', 'codrva-inkflow'); ?></h3>
@@ -360,7 +360,7 @@ try {
                             <span class="dashicons dashicons-admin-network"></span>
                         </div>
                         <p><?php esc_html_e('No AI providers configured', 'codrva-inkflow'); ?></p>
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-settings')); ?>" class="button button-primary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-settings')); ?>" class="button button-primary">
                             <?php esc_html_e('Configure Providers', 'codrva-inkflow'); ?>
                         </a>
                     </div>
@@ -409,7 +409,7 @@ try {
                                     <?php endif; ?>
                                 </div>
                                 <div class="provider-status">
-                                    <span class="blogforge-ai-status <?php echo esc_attr($statusClass); ?>">
+                                    <span class="codrva-inkflow-status <?php echo esc_attr($statusClass); ?>">
                                         <?php echo esc_html($statusText); ?>
                                     </span>
                                 </div>
@@ -417,7 +417,7 @@ try {
                         <?php endforeach; ?>
                     </div>
                     <div class="card-actions">
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-settings')); ?>" class="button">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-settings')); ?>" class="button">
                             <?php esc_html_e('Manage Providers', 'codrva-inkflow'); ?>
                         </a>
                     </div>
@@ -428,7 +428,7 @@ try {
                 <div class="card-header" style="padding:15px 20px;">
                     <h3><span class="dashicons dashicons-clock"></span><?php esc_html_e('Recent Activity', 'codrva-inkflow'); ?></h3>
                     <div class="header-actions">
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-logs')); ?>" class="view-all-link" style="font-size:12px;"><?php esc_html_e('View Logs', 'codrva-inkflow'); ?></a>
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-logs')); ?>" class="view-all-link" style="font-size:12px;"><?php esc_html_e('View Logs', 'codrva-inkflow'); ?></a>
                     </div>
                 </div>
                 
@@ -437,8 +437,8 @@ try {
                     $mixedActivities = array();
 
                     // Get recent generated blogs
-                    if (class_exists('BlogForgeAI_Database') && method_exists('BlogForgeAI_Database', 'getRecentGeneratedPosts')) {
-                        $recentPosts = BlogForgeAI_Database::getRecentGeneratedPosts(5);
+                    if (class_exists('CodrvaInkflow_Database') && method_exists('CodrvaInkflow_Database', 'getRecentGeneratedPosts')) {
+                        $recentPosts = CodrvaInkflow_Database::getRecentGeneratedPosts(5);
                         if (!empty($recentPosts)) {
                             foreach ($recentPosts as $postData) {
                                 $ts = strtotime($postData['post_date']);
@@ -458,8 +458,8 @@ try {
                     }
 
                     // Get recent logs
-                    if (class_exists('BlogForgeAI_Logger')) {
-                        $recentLogs = BlogForgeAI_Logger::getRecentLogs(15);
+                    if (class_exists('CodrvaInkflow_Logger')) {
+                        $recentLogs = CodrvaInkflow_Logger::getRecentLogs(15);
                         if (!empty($recentLogs)) {
                             foreach ($recentLogs as $log) {
                                 $logMsg = is_array($log) ? ($log['message'] ?? ($log['raw'] ?? '')) : (string)$log;
@@ -479,7 +479,7 @@ try {
                                     'display_time' => !empty($logTimeString) ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $ts) : gmdate('M j, g:i A'),
                                     'title' => $logMsg,
                                     'desc' => __('System Event', 'codrva-inkflow'),
-                                    'url' => admin_url('admin.php?page=blogforge-ai-logs'),
+                                    'url' => admin_url('admin.php?page=codrva-inkflow-logs'),
                                     'icon' => 'dashicons-admin-generic',
                                     'status_dot' => 'neutral'
                                 );
@@ -537,5 +537,5 @@ try {
         </div>
     </div>
     
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/footer-card.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/footer-card.php'; ?>
 </div>

@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Prompt Builder
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Prompt Builder Class
  */
-class BlogForgeAI_PromptBuilder {
+class CodrvaInkflow_PromptBuilder {
     
     private $templates = array();
     
@@ -25,41 +25,54 @@ class BlogForgeAI_PromptBuilder {
      * Load prompt templates
      */
     private function loadTemplates() {
-        // Simple base prompt without heredoc
-        $base_prompt = 'You are an expert WordPress & SEO content writer. Your task is to generate a high-quality, engaging, and SEO-optimized blog post.' . "\n\n" .
+        // Base prompt. The accuracy rules follow Google's guidance on generative AI content (people-first,
+        // no invented facts) and the FTC rule on fake reviews: the model must not fabricate experience or data.
+        $base_prompt = 'Write a helpful, accurate blog post for human readers on the topic below.' . "\n\n" .
             'Article Details:' . "\n" .
             '- Title: {title}' . "\n" .
             '- Format: {format_name}' . "\n" .
             '- Primary Keyword: {primary_keyword}' . "\n" .
             '- Secondary Keywords: {secondary_keywords}' . "\n" .
-            '- LSI Keywords: {lsi_keywords}' . "\n" .
+            '- Related terms (use only where they fit naturally): {lsi_keywords}' . "\n" .
             '- Tone: {tone}' . "\n" .
-            '- Target Word Count: EXACTLY {word_count} words' . "\n" .
+            '- Target length: about {word_count} words (cover the topic fully; do not pad to reach the number)' . "\n" .
             '- Language: {language}' . "\n\n" .
             'Instructions:' . "\n" .
             '1. Structure: {structure_instruction}' . "\n" .
-            '2. SEO: Naturally integrate keywords throughout the content' . "\n" .
-            '3. Formatting: Use Markdown formatting with ## for main sections' . "\n" .
-            '4. Content: Must be original, well-researched, and valuable' . "\n" .
+            '2. Keywords: use the primary keyword in the title, the introduction and one heading; elsewhere write naturally. Never repeat keywords for their own sake.' . "\n" .
+            '3. Formatting: Use Markdown with ## for main sections and ### for subsections' . "\n" .
+            '4. Value: answer the questions a reader searching this topic actually has, with practical, specific guidance.' . "\n" .
             '5. Custom Instructions: {custom_instructions}' . "\n\n" .
-            'CRITICAL REQUIREMENTS:' . "\n" .
-            '- Write exactly {word_count} words' . "\n" .
-            '- Use proper paragraph structure' . "\n" .
-            '- Include compelling introduction and conclusion' . "\n" .
-            '- Integrate internal and external links naturally';
+            'ACCURACY RULES (follow strictly):' . "\n" .
+            '- Do not invent statistics, percentages, prices, dates, studies, surveys, quotes, experts, companies or customer stories.' . "\n" .
+            '- Only state a specific figure if it is widely established general knowledge; otherwise describe it in general terms.' . "\n" .
+            '- Do not claim personal or hands-on experience (no "we tested", "in my experience", "I tried").' . "\n" .
+            '- Do not add links or URLs; the site adds its own internal links.' . "\n" .
+            '- Where facts may change or vary by location, say so and suggest the reader check an official source.' . "\n" .
+            '- Write a clear introduction and a useful conclusion; use proper paragraphs.';
 
         $this->templates = array(
             'base' => $base_prompt,
             'article' => $base_prompt,
             'how-to' => $base_prompt . "\n" . 'Focus on step-by-step instructions and actionable advice.',
             'listicle' => $base_prompt . "\n" . 'Format as a numbered list with detailed explanations for each item.',
-            'review' => $base_prompt . "\n" . 'Include pros, cons, and detailed analysis.',
-            'news' => $base_prompt . "\n" . 'Focus on recent developments and current events.',
+            'review' => $base_prompt . "\n" . 'Write a buyer\'s guide style overview: what it is for, who it suits, commonly reported strengths and limitations, and what to check before buying. Do not present it as a hands-on test and do not state prices.',
+            'news' => $base_prompt . "\n" . 'Explain the background and why it matters. Do not invent events, dates or statements; if details are unknown, say they are not yet confirmed.',
             'tutorial' => $base_prompt . "\n" . 'Provide comprehensive learning material with examples.',
             'comparison' => $base_prompt . "\n" . 'Compare different options with clear analysis.'
         );
     }
     
+    /**
+     * System instruction sent with every text request, whatever the provider.
+     */
+    public static function systemPrompt() {
+        $prompt = 'You are a careful editorial writer producing articles that a human editor will review before publishing. '
+            . 'Write for readers first: clear, specific and accurate. Never fabricate facts, figures, quotes, sources, reviews or personal experience. '
+            . 'If you are unsure about a fact, leave it out or state it generally.';
+        return function_exists('apply_filters') ? apply_filters('codrva_inkflow_system_prompt', $prompt) : $prompt;
+    }
+
     /**
      * Build prompt for content generation
      */
@@ -110,7 +123,7 @@ class BlogForgeAI_PromptBuilder {
             'article' => 'Use clear sections with descriptive headings',
             'how-to' => 'Structure as step-by-step guide with numbered sections',
             'listicle' => 'Format as numbered list with detailed explanations',
-            'review' => 'Include introduction, features, pros/cons, and conclusion',
+            'review' => 'Include introduction, key features, who it suits, strengths and limitations, what to check before buying, and conclusion',
             'news' => 'Follow inverted pyramid structure with key facts first',
             'tutorial' => 'Organize as comprehensive learning guide with examples',
             'comparison' => 'Use side-by-side analysis with clear comparisons'
@@ -243,10 +256,6 @@ class BlogForgeAI_PromptBuilder {
                 . "Style: {$styleDesc}. "
                 . "Suitable for a modern professional website, no watermarks, leave clear negative space for the "
                 . "headline, wide landscape format (16:9), high quality.";
-
-        if ($platform === 'midjourney') {
-            $prompt .= ' --ar 16:9 --v 6.0 --q 2';
-        }
 
         return $prompt;
     }

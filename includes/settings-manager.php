@@ -4,7 +4,7 @@
  * 
  * Unified settings management with robust error handling and fallback mechanisms
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -15,11 +15,11 @@ if (!defined('ABSPATH')) {
 /**
  * Enhanced Settings Manager Class
  */
-class BlogForgeAI_SettingsManager {
+class CodrvaInkflow_SettingsManager {
     
     private static $instance = null;
     private $settings = null;
-    private $settingsKey = 'blogforge_ai_settings';
+    private $settingsKey = 'codrva_inkflow_settings';
     private $encryptionKey = null;
     
     /**
@@ -35,6 +35,9 @@ class BlogForgeAI_SettingsManager {
     /**
      * Constructor
      */
+    /** @var string Key for v2 (authenticated) encryption of API keys. */
+    private $wrappingKey = '';
+
     private function __construct() {
         $this->initializeEncryption();
         $this->migrateSettings(); // Run migration if needed
@@ -48,10 +51,12 @@ class BlogForgeAI_SettingsManager {
     private function initializeEncryption() {
         // PERMANENT FIX: Use a stored key in the database.
         // This eliminates ALL dependency on file paths, server constants, or context (AJAX vs Admin).
-        $storedKey = get_option('blogforge_ai_encryption_key');
+        $storedKey = get_option('codrva_inkflow_encryption_key');
         
         if (!empty($storedKey)) {
             $this->encryptionKey = $storedKey;
+            $this->wrappingKey = self::wrappingKey($storedKey);
+            return;
         } else {
             // Generate a one-time stable key
             $seed = array();
@@ -63,9 +68,24 @@ class BlogForgeAI_SettingsManager {
             $newKey = hash('sha256', implode('|', $seed));
             
             // Store it permanently (autoload=no to keep it strictly where needed, though auto is fine)
-            update_option('blogforge_ai_encryption_key', $newKey);
+            update_option('codrva_inkflow_encryption_key', $newKey, false);
             $this->encryptionKey = $newKey;
+            $this->wrappingKey = self::wrappingKey($newKey);
         }
+    }
+
+    /**
+     * Key used for stored API keys: the random key in the database combined with a secret that lives in
+     * wp-config.php, so a copy of the database alone cannot decrypt the API keys. Define
+     * CODRVA_INKFLOW_ENCRYPTION_KEY in wp-config.php to use your own secret (and keep it if you change salts).
+     */
+    private static function wrappingKey($storedKey) {
+        if (defined('CODRVA_INKFLOW_ENCRYPTION_KEY') && CODRVA_INKFLOW_ENCRYPTION_KEY !== '') {
+            $secret = (string) CODRVA_INKFLOW_ENCRYPTION_KEY;
+        } else {
+            $secret = function_exists('wp_salt') ? wp_salt('secure_auth') : '';
+        }
+        return hash_hmac('sha256', (string) $storedKey, $secret);
     }
     
     /**
@@ -358,9 +378,14 @@ class BlogForgeAI_SettingsManager {
             return '';
         }
 
-        // Use the more secure encryption from helpers
-        if (class_exists('BlogForgeAI_Helpers') && method_exists('BlogForgeAI_Helpers', 'encryptData')) {
-            return BlogForgeAI_Helpers::encryptData($apiKey, $this->encryptionKey);
+        // Authenticated encryption with a key that needs both the database and wp-config.php
+        $v2 = CodrvaInkflow_Helpers::encryptDataV2($apiKey, $this->wrappingKey);
+        if ($v2 !== null) {
+            return $v2;
+        }
+        // Servers without AES-GCM: previous format
+        if (class_exists('CodrvaInkflow_Helpers') && method_exists('CodrvaInkflow_Helpers', 'encryptData')) {
+            return CodrvaInkflow_Helpers::encryptData($apiKey, $this->encryptionKey);
         }
         // Fallback to simple base64 if helper is not available
         return base64_encode($apiKey);
@@ -374,11 +399,16 @@ class BlogForgeAI_SettingsManager {
             return '';
         }
         
+        if (is_string($encryptedKey) && strpos($encryptedKey, 'v2:') === 0) {
+            $v2 = CodrvaInkflow_Helpers::decryptDataV2($encryptedKey, $this->wrappingKey);
+            return is_string($v2) ? $v2 : ''; // wrong secret (salts changed) or tampered: the key must be entered again
+        }
+
         try {
-            // Method 1: AES-256-CBC via BlogForgeAI_Helpers (primary encryption method)
-            if (class_exists('BlogForgeAI_Helpers') && method_exists('BlogForgeAI_Helpers', 'decryptData')) {
+            // Method 1: AES-256-CBC via CodrvaInkflow_Helpers (format used up to 2.0.2)
+            if (class_exists('CodrvaInkflow_Helpers') && method_exists('CodrvaInkflow_Helpers', 'decryptData')) {
                 try {
-                    $decrypted = BlogForgeAI_Helpers::decryptData($encryptedKey, $this->encryptionKey);
+                    $decrypted = CodrvaInkflow_Helpers::decryptData($encryptedKey, $this->encryptionKey);
                     if (!empty($decrypted) && is_string($decrypted)) {
                         return $decrypted;
                     }
@@ -429,10 +459,6 @@ class BlogForgeAI_SettingsManager {
                 return preg_match('/^sk-(?:proj-)?[\w-]{40,}$/', $apiKey);
             case 'stability':
                 return preg_match('/^sk-[a-zA-Z0-9]{64}$/', $apiKey);
-            case 'midjourney':
-                return strlen($apiKey) >= 20; // Generic validation
-            case 'leonardo':
-                return strlen($apiKey) >= 20; // Generic validation
             default:
                 return strlen($apiKey) >= 10; // Generic minimum length
         }
@@ -471,7 +497,7 @@ class BlogForgeAI_SettingsManager {
             'image_providers_count' => count($imageProviders),
             'ai_providers' => array_keys($aiProviders),
             'image_providers' => array_keys($imageProviders),
-            'has_ai_providers' => !empty($aiProviders),
+            'has_ai_providers' => !empty($aiProviders) || (class_exists('CodrvaInkflow_WordPressAI') && CodrvaInkflow_WordPressAI::usable()),
             'has_image_providers' => !empty($imageProviders),
             'total_ai_configured' => $configuredCount,
             'total_ai_enabled' => $enabledCount,
@@ -624,7 +650,7 @@ class BlogForgeAI_SettingsManager {
                             
                             // Re-encrypt only if the stored value is plain text (not already encrypted)
                             // Detect plain text: decrypted value equals the stored value (no encryption was applied)
-                            if ($decrypted === $config['api_key']) {
+                            if ($decrypted === $config['api_key'] || strpos((string) $config['api_key'], 'v2:') !== 0) {
                                 $config['api_key'] = $this->encryptApiKey($decrypted);
                                 $fixed = true;
                             }
@@ -653,7 +679,7 @@ class BlogForgeAI_SettingsManager {
                             }
                             
                             // Re-encrypt only if stored as plain text
-                            if ($decrypted === $config['api_key']) {
+                            if ($decrypted === $config['api_key'] || strpos((string) $config['api_key'], 'v2:') !== 0) {
                                 $config['api_key'] = $this->encryptApiKey($decrypted);
                                 $fixed = true;
                             }

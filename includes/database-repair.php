@@ -2,7 +2,7 @@
 /**
  * Database repair and maintenance utilities for Codrva AI Blog Generator
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  * @since 1.0.0
  */
 
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 /**
  * Database repair and maintenance class
  */
-class BlogForgeAI_DatabaseRepair {
+class CodrvaInkflow_DatabaseRepair {
     
     /**
      * Repair corrupted database tables
@@ -23,10 +23,10 @@ class BlogForgeAI_DatabaseRepair {
         global $wpdb;
         
         $tables = array(
-            'blogforge_ai_content_queue',
-            'blogforge_ai_feed_sources',
-            'blogforge_ai_generated_content',
-            'blogforge_ai_error_logs'
+            'codrva_inkflow_content_queue',
+            'codrva_inkflow_feed_sources',
+            'codrva_inkflow_generated_content',
+            'codrva_inkflow_error_logs'
         );
         
         $results = array();
@@ -60,10 +60,10 @@ class BlogForgeAI_DatabaseRepair {
         global $wpdb;
         
         $tables = array(
-            'blogforge_ai_content_queue',
-            'blogforge_ai_feed_sources', 
-            'blogforge_ai_generated_content',
-            'blogforge_ai_error_logs'
+            'codrva_inkflow_content_queue',
+            'codrva_inkflow_feed_sources', 
+            'codrva_inkflow_generated_content',
+            'codrva_inkflow_error_logs'
         );
         
         $results = array();
@@ -99,14 +99,14 @@ class BlogForgeAI_DatabaseRepair {
         $cutoffDate = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         // Clean old queue items
-        $queueTable = $wpdb->prefix . 'blogforge_ai_content_queue';
+        $queueTable = $wpdb->prefix . 'codrva_inkflow_content_queue';
         $wpdb->query($wpdb->prepare(
             "DELETE FROM {$queueTable} WHERE status = 'completed' AND created_at < %s",
             $cutoffDate
         ));
         
         // Clean old error logs
-        $errorTable = $wpdb->prefix . 'blogforge_ai_error_logs';
+        $errorTable = $wpdb->prefix . 'codrva_inkflow_error_logs';
         $wpdb->query($wpdb->prepare(
             "DELETE FROM {$errorTable} WHERE created_at < %s",
             $cutoffDate
@@ -125,10 +125,10 @@ class BlogForgeAI_DatabaseRepair {
         
         // Check for required tables
         $requiredTables = array(
-            'blogforge_ai_content_queue',
-            'blogforge_ai_feed_sources',
-            'blogforge_ai_generated_content', 
-            'blogforge_ai_error_logs'
+            'codrva_inkflow_content_queue',
+            'codrva_inkflow_feed_sources',
+            'codrva_inkflow_generated_content', 
+            'codrva_inkflow_error_logs'
         );
         
         foreach ($requiredTables as $table) {
@@ -173,4 +173,4 @@ class BlogForgeAI_DatabaseRepair {
 }
 
 // Initialize repair handler
-add_action('admin_init', array('BlogForgeAI_DatabaseRepair', 'handleRepairRequest'));
+add_action('admin_init', array('CodrvaInkflow_DatabaseRepair', 'handleRepairRequest'));

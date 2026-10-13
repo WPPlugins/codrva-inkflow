@@ -1,8 +1,8 @@
 /**
- * BlogForge AI Frontend Styles
+ * Codrva Inkflow Frontend Styles
  */
 
-.blogforge-ai-frontend-form {
+.codrva-inkflow-frontend-form {
     max-width: 600px;
     margin: 20px auto;
     padding: 30px;
@@ -11,27 +11,27 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-.blogforge-ai-frontend-form h3 {
+.codrva-inkflow-frontend-form h3 {
     margin-top: 0;
     color: #333;
     text-align: center;
     margin-bottom: 20px;
 }
 
-.blogforge-ai-form-group {
+.codrva-inkflow-form-group {
     margin-bottom: 20px;
 }
 
-.blogforge-ai-form-group label {
+.codrva-inkflow-form-group label {
     display: block;
     margin-bottom: 5px;
     font-weight: 600;
     color: #555;
 }
 
-.blogforge-ai-form-group input,
-.blogforge-ai-form-group select,
-.blogforge-ai-form-group textarea {
+.codrva-inkflow-form-group input,
+.codrva-inkflow-form-group select,
+.codrva-inkflow-form-group textarea {
     width: 100%;
     padding: 12px;
     border: 2px solid #ddd;
@@ -40,26 +40,26 @@
     transition: border-color 0.3s ease;
 }
 
-.blogforge-ai-form-group input:focus,
-.blogforge-ai-form-group select:focus,
-.blogforge-ai-form-group textarea:focus {
+.codrva-inkflow-form-group input:focus,
+.codrva-inkflow-form-group select:focus,
+.codrva-inkflow-form-group textarea:focus {
     outline: none;
     border-color: #0073aa;
 }
 
-.blogforge-ai-form-group textarea {
+.codrva-inkflow-form-group textarea {
     min-height: 100px;
     resize: vertical;
 }
 
-.blogforge-ai-form-group .description {
+.codrva-inkflow-form-group .description {
     margin-top: 5px;
     font-size: 12px;
     color: #666;
     font-style: italic;
 }
 
-.blogforge-ai-submit-btn {
+.codrva-inkflow-submit-btn {
     width: 100%;
     padding: 15px;
     background: #0073aa;
@@ -72,85 +72,85 @@
     transition: background-color 0.3s ease;
 }
 
-.blogforge-ai-submit-btn:hover {
+.codrva-inkflow-submit-btn:hover {
     background: #005a87;
 }
 
-.blogforge-ai-submit-btn:disabled {
+.codrva-inkflow-submit-btn:disabled {
     background: #ccc;
     cursor: not-allowed;
 }
 
-.blogforge-ai-notice {
+.codrva-inkflow-notice {
     padding: 12px 15px;
     margin: 15px 0;
     border-radius: 4px;
     border-left: 4px solid;
 }
 
-.blogforge-ai-notice.success {
+.codrva-inkflow-notice.success {
     background: #d4edda;
     border-color: #28a745;
     color: #155724;
 }
 
-.blogforge-ai-notice.error {
+.codrva-inkflow-notice.error {
     background: #f8d7da;
     border-color: #dc3545;
     color: #721c24;
 }
 
-.blogforge-ai-notice.info {
+.codrva-inkflow-notice.info {
     background: #d1ecf1;
     border-color: #17a2b8;
     color: #0c5460;
 }
 
-.blogforge-ai-loading {
+.codrva-inkflow-loading {
     display: inline-block;
     width: 20px;
     height: 20px;
     border: 3px solid #f3f3f3;
     border-top: 3px solid #0073aa;
     border-radius: 50%;
-    animation: blogforge-spin 1s linear infinite;
+    animation: codrva-inkflow-spin 1s linear infinite;
     margin-right: 10px;
 }
 
-@keyframes blogforge-spin {
+@keyframes codrva-inkflow-spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .blogforge-ai-frontend-form {
+    .codrva-inkflow-frontend-form {
         margin: 10px;
         padding: 20px;
     }
 }
 
 /* Gutenberg Block Styles */
-.wp-block-blogforge-ai-content-generator {
+.wp-block-codrva-inkflow-content-generator {
     border: 2px dashed #ddd;
     padding: 20px;
     text-align: center;
     background: #f9f9f9;
 }
 
-.wp-block-blogforge-ai-content-generator .block-controls {
+.wp-block-codrva-inkflow-content-generator .block-controls {
     margin-bottom: 15px;
 }
 
-.wp-block-blogforge-ai-content-generator .block-controls input,
-.wp-block-blogforge-ai-content-generator .block-controls select {
+.wp-block-codrva-inkflow-content-generator .block-controls input,
+.wp-block-codrva-inkflow-content-generator .block-controls select {
     margin: 5px;
     padding: 8px;
     border: 1px solid #ddd;
     border-radius: 3px;
 }
 
-.wp-block-blogforge-ai-content-generator .generate-btn {
+.wp-block-codrva-inkflow-content-generator .generate-btn {
     background: #0073aa;
     color: white;
     border: none;
@@ -160,11 +160,11 @@
     font-size: 14px;
 }
 
-.wp-block-blogforge-ai-content-generator .generate-btn:hover {
+.wp-block-codrva-inkflow-content-generator .generate-btn:hover {
     background: #005a87;
 }
 
-.wp-block-blogforge-ai-content-generator .generated-content {
+.wp-block-codrva-inkflow-content-generator .generated-content {
     margin-top: 20px;
     padding: 15px;
     background: white;
@@ -174,7 +174,7 @@
 }
 
 /* Content Preview Styles */
-.blogforge-preview {
+.codrva-inkflow-preview {
     max-width: 800px;
     margin: 20px auto;
     padding: 30px;
@@ -183,7 +183,7 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-.blogforge-preview h1 {
+.codrva-inkflow-preview h1 {
     color: #333;
     margin-bottom: 15px;
     font-size: 28px;

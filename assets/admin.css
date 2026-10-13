@@ -1,10 +1,10 @@
 /**
- * BlogForge AI Modern Admin Styles
+ * Codrva Inkflow Modern Admin Styles
  * Enhanced with Two-Column Form Layout
  */
 
 /* Modern Dashboard Styles */
-.blogforge-ai-admin {
+.codrva-inkflow-admin {
     max-width: 1200px;
     margin: 20px;
     padding: 20px;
@@ -14,7 +14,7 @@
 }
 
 /* Modern Header */
-.blogforge-ai-header {
+.codrva-inkflow-header {
     margin-bottom: 20px;
     padding: 20px 0;
     text-align: center;
@@ -24,7 +24,7 @@
     overflow: hidden;
 }
 
-.blogforge-ai-header::before {
+.codrva-inkflow-header::before {
     content: '';
     position: absolute;
     top: 0;
@@ -35,7 +35,7 @@
     backdrop-filter: blur(10px);
 }
 
-.blogforge-ai-header h1 {
+.codrva-inkflow-header h1 {
     font-size: 32px;
     font-weight: 700;
     margin: 0 0 12px 0;
@@ -47,7 +47,7 @@
     z-index: 1;
 }
 
-.blogforge-ai-header h1 .dashicons {
+.codrva-inkflow-header h1 .dashicons {
     font-size: 32px;
     opacity: 0.9;
     line-height: 1;
@@ -59,7 +59,7 @@
     justify-content: center;
 }
 
-.blogforge-ai-header p {
+.codrva-inkflow-header p {
     margin: 0;
     font-size: 16px;
     opacity: 0.9;
@@ -68,7 +68,7 @@
     z-index: 1;
 }
 
-.blogforge-kofi-btn {
+.codrva-inkflow-kofi-btn {
     position: absolute;
     top: 16px;
     right: 20px;
@@ -88,21 +88,21 @@
     box-shadow: 0 2px 8px rgba(255, 94, 91, 0.3);
 }
 
-.blogforge-kofi-btn:hover {
+.codrva-inkflow-kofi-btn:hover {
     background: #e54542;
     color: #fff !important;
     box-shadow: 0 4px 12px rgba(255, 94, 91, 0.45);
 }
 
 @media (max-width: 600px) {
-    .blogforge-kofi-btn {
+    .codrva-inkflow-kofi-btn {
         position: static;
         margin-top: 12px;
     }
 }
 
 /* Modern Card Enhancements */
-.blogforge-ai-card {
+.codrva-inkflow-card {
     background: white;
     border-radius: 16px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -112,7 +112,7 @@
     margin-bottom: 20px;
 }
 
-.blogforge-ai-card:hover {
+.codrva-inkflow-card:hover {
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
@@ -186,7 +186,7 @@
     margin-bottom: 24px;
 }
 
-.providers-row .blogforge-ai-card {
+.providers-row .codrva-inkflow-card {
     width: 100%;
 }
 
@@ -411,7 +411,7 @@
     color: #666;
 }
 
-.provider-status .blogforge-ai-status {
+.provider-status .codrva-inkflow-status {
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 11px;
@@ -419,12 +419,12 @@
     text-transform: uppercase;
 }
 
-.blogforge-ai-status.active {
+.codrva-inkflow-status.active {
     background: #d4edda;
     color: #155724;
 }
 
-.blogforge-ai-status.inactive {
+.codrva-inkflow-status.inactive {
     background: #f8d7da;
     color: #721c24;
 }
@@ -667,23 +667,23 @@
 }
 
 /* Two Column Layout */
-.blogforge-ai-two-column {
+.codrva-inkflow-two-column {
     display: flex;
     gap: 32px;
     margin-top: 24px;
     align-items: flex-start;
 }
 
-.blogforge-ai-main-content {
+.codrva-inkflow-main-content {
     flex: 2;
 }
 
 /* Quick Actions card styling - now matches AI Providers */
-.blogforge-ai-main-content .blogforge-ai-card {
+.codrva-inkflow-main-content .codrva-inkflow-card {
     margin-bottom: 0;
 }
 
-.blogforge-ai-sidebar {
+.codrva-inkflow-sidebar {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -971,7 +971,7 @@
 
 /* Large tablets and small desktops */
 @media (max-width: 1200px) {
-    .blogforge-ai-admin {
+    .codrva-inkflow-admin {
         max-width: 100%;
         margin: 16px;
         padding: 16px;
@@ -985,12 +985,12 @@
 
 /* Tablets */
 @media (max-width: 1024px) {
-    .blogforge-ai-admin {
+    .codrva-inkflow-admin {
         margin: 12px;
         padding: 12px;
     }
 
-    .blogforge-ai-two-column {
+    .codrva-inkflow-two-column {
         flex-direction: column;
         gap: 24px;
     }
@@ -1000,12 +1000,12 @@
         gap: 20px;
     }
 
-    .blogforge-ai-header {
+    .codrva-inkflow-header {
         padding: 32px 20px;
         margin-bottom: 32px;
     }
 
-    .blogforge-ai-header h1 {
+    .codrva-inkflow-header h1 {
         font-size: 28px;
     }
 
@@ -1022,34 +1022,34 @@
 
 /* Mobile landscape and small tablets */
 @media (max-width: 768px) {
-    .blogforge-ai-admin {
+    .codrva-inkflow-admin {
         padding: 8px;
         margin: 8px;
         background: #f8fafc;
     }
 
-    .blogforge-ai-header {
+    .codrva-inkflow-header {
         margin-bottom: 24px;
         padding: 24px 16px;
         border-radius: 12px;
     }
 
-    .blogforge-ai-header h1 {
+    .codrva-inkflow-header h1 {
         font-size: 24px;
         gap: 8px;
     }
 
-    .blogforge-ai-header p {
+    .codrva-inkflow-header p {
         font-size: 14px;
     }
 
-    .blogforge-ai-two-column {
+    .codrva-inkflow-two-column {
         flex-direction: column;
         gap: 20px;
     }
 
-    .blogforge-ai-main-content,
-    .blogforge-ai-sidebar {
+    .codrva-inkflow-main-content,
+    .codrva-inkflow-sidebar {
         width: 100%;
     }
 
@@ -1103,12 +1103,12 @@
         gap: 16px;
     }
 
-    .blogforge-ai-card {
+    .codrva-inkflow-card {
         margin-bottom: 20px;
         border-radius: 12px;
     }
 
-    .blogforge-ai-card h3 {
+    .codrva-inkflow-card h3 {
         padding: 20px 20px 0;
         font-size: 18px;
     }
@@ -1134,28 +1134,28 @@
 
 /* Mobile portrait */
 @media (max-width: 480px) {
-    .blogforge-ai-admin {
+    .codrva-inkflow-admin {
         padding: 4px;
         margin: 4px;
     }
 
-    .blogforge-ai-header {
+    .codrva-inkflow-header {
         padding: 20px 12px;
         margin-bottom: 20px;
         border-radius: 8px;
     }
 
-    .blogforge-ai-header h1 {
+    .codrva-inkflow-header h1 {
         font-size: 20px;
         flex-direction: column;
         gap: 6px;
     }
 
-    .blogforge-ai-header h1 .dashicons {
+    .codrva-inkflow-header h1 .dashicons {
         font-size: 24px;
     }
 
-    .blogforge-ai-header p {
+    .codrva-inkflow-header p {
         font-size: 13px;
         margin-top: 8px;
     }
@@ -1183,12 +1183,12 @@
         font-size: 12px;
     }
 
-    .blogforge-ai-card {
+    .codrva-inkflow-card {
         margin-bottom: 16px;
         border-radius: 8px;
     }
 
-    .blogforge-ai-card h3 {
+    .codrva-inkflow-card h3 {
         padding: 16px 16px 0;
         font-size: 16px;
     }
@@ -1249,20 +1249,20 @@
 
 /* Extra small screens */
 @media (max-width: 360px) {
-    .blogforge-ai-admin {
+    .codrva-inkflow-admin {
         padding: 2px;
         margin: 2px;
     }
 
-    .blogforge-ai-header {
+    .codrva-inkflow-header {
         padding: 16px 8px;
     }
 
-    .blogforge-ai-header h1 {
+    .codrva-inkflow-header h1 {
         font-size: 18px;
     }
 
-    .blogforge-ai-header h1 .dashicons {
+    .codrva-inkflow-header h1 .dashicons {
         font-size: 20px;
     }
 
@@ -1278,7 +1278,7 @@
         font-size: 11px;
     }
 
-    .blogforge-ai-card h3 {
+    .codrva-inkflow-card h3 {
         font-size: 15px;
         padding: 12px 12px 0;
     }
@@ -1363,7 +1363,7 @@ etting Started Row */
     margin-bottom: 24px;
 }
 
-.getting-started-row .blogforge-ai-card {
+.getting-started-row .codrva-inkflow-card {
     width: 100%;
 }
 
@@ -1420,11 +1420,11 @@ n Form Styling for Sub-menus */
     padding: 24px;
 }
 
-.blogforge-ai-form-row {
+.codrva-inkflow-form-row {
     margin-bottom: 20px;
 }
 
-.blogforge-ai-form-row label {
+.codrva-inkflow-form-row label {
     display: block;
     font-weight: 600;
     color: #1f2937;
@@ -1432,13 +1432,13 @@ n Form Styling for Sub-menus */
     font-size: 14px;
 }
 
-.blogforge-ai-form-row input[type="text"],
-.blogforge-ai-form-row input[type="password"],
-.blogforge-ai-form-row input[type="number"],
-.blogforge-ai-form-row input[type="email"],
-.blogforge-ai-form-row input[type="url"],
-.blogforge-ai-form-row select,
-.blogforge-ai-form-row textarea {
+.codrva-inkflow-form-row input[type="text"],
+.codrva-inkflow-form-row input[type="password"],
+.codrva-inkflow-form-row input[type="number"],
+.codrva-inkflow-form-row input[type="email"],
+.codrva-inkflow-form-row input[type="url"],
+.codrva-inkflow-form-row select,
+.codrva-inkflow-form-row textarea {
     width: 100%;
     padding: 12px 16px;
     border: 1px solid #d1d5db;
@@ -1448,27 +1448,27 @@ n Form Styling for Sub-menus */
     background: white;
 }
 
-.blogforge-ai-form-row input:focus,
-.blogforge-ai-form-row select:focus,
-.blogforge-ai-form-row textarea:focus {
+.codrva-inkflow-form-row input:focus,
+.codrva-inkflow-form-row select:focus,
+.codrva-inkflow-form-row textarea:focus {
     outline: none;
     border-color: #10b981;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
 }
 
-.blogforge-ai-form-row textarea {
+.codrva-inkflow-form-row textarea {
     min-height: 100px;
     resize: vertical;
 }
 
-.blogforge-ai-form-row .description {
+.codrva-inkflow-form-row .description {
     font-size: 12px;
     color: #6b7280;
     margin-top: 4px;
     line-height: 1.4;
 }
 
-.blogforge-ai-form-row .button {
+.codrva-inkflow-form-row .button {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     border: none;
     color: white;
@@ -1482,27 +1482,27 @@ n Form Styling for Sub-menus */
     cursor: pointer;
 }
 
-.blogforge-ai-form-row .button:hover {
+.codrva-inkflow-form-row .button:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 8px -2px rgba(16, 185, 129, 0.3);
     color: white;
 }
 
-.blogforge-ai-form-row .button:not(.button-primary) {
+.codrva-inkflow-form-row .button:not(.button-primary) {
     background: #f3f4f6;
     color: #374151;
 }
 
-.blogforge-ai-form-row .button:not(.button-primary):hover {
+.codrva-inkflow-form-row .button:not(.button-primary):hover {
     background: #e5e7eb;
     color: #374151;
     box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
 }
 
 /* Form Validation Styles */
-.blogforge-ai-form-row input.error,
-.blogforge-ai-form-row select.error,
-.blogforge-ai-form-row textarea.error {
+.codrva-inkflow-form-row input.error,
+.codrva-inkflow-form-row select.error,
+.codrva-inkflow-form-row textarea.error {
     border-color: #dc3232;
     box-shadow: 0 0 0 3px rgba(220, 50, 50, 0.1);
 }
@@ -1736,7 +1736,7 @@ n Form Styling for Sub-menus */
 }
 
 /* Enhanced Status Indicators */
-.blogforge-ai-status {
+.codrva-inkflow-status {
     display: inline-flex;
     align-items: center;
     padding: 4px 10px;
@@ -1747,25 +1747,25 @@ n Form Styling for Sub-menus */
     letter-spacing: 0.05em;
 }
 
-.blogforge-ai-status.active {
+.codrva-inkflow-status.active {
     background: #d1fae5;
     color: #065f46;
     border: 1px solid #a7f3d0;
 }
 
-.blogforge-ai-status.inactive {
+.codrva-inkflow-status.inactive {
     background: #fee2e2;
     color: #991b1b;
     border: 1px solid #fca5a5;
 }
 
-.blogforge-ai-status.error {
+.codrva-inkflow-status.error {
     background: #fef2f2;
     color: #dc2626;
     border: 1px solid #fecaca;
 }
 
-.blogforge-ai-status.processing {
+.codrva-inkflow-status.processing {
     background: #fef3c7;
     color: #92400e;
     border: 1px solid #fde68a;
@@ -1988,32 +1988,32 @@ n Form Styling for Sub-menus */
     justify-content: flex-end;
 }
 
-.feed-actions .blogforge-ai-btn {
+.feed-actions .codrva-inkflow-btn {
     padding: 12px 20px;
     font-weight: 600;
     border-radius: 8px;
     transition: all 0.2s ease;
 }
 
-.feed-actions .blogforge-ai-btn.secondary {
+.feed-actions .codrva-inkflow-btn.secondary {
     background: #f3f4f6;
     color: #374151;
     border: 1px solid #d1d5db;
 }
 
-.feed-actions .blogforge-ai-btn.secondary:hover {
+.feed-actions .codrva-inkflow-btn.secondary:hover {
     background: #e5e7eb;
     border-color: #9ca3af;
 }
 
-.feed-actions .blogforge-ai-btn.primary {
+.feed-actions .codrva-inkflow-btn.primary {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     border: none;
     box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
 }
 
-.feed-actions .blogforge-ai-btn.primary:hover {
+.feed-actions .codrva-inkflow-btn.primary:hover {
     transform: translateY(-1px);
     box-shadow: 0 8px 15px -3px rgba(16, 185, 129, 0.4);
 }
@@ -2184,7 +2184,7 @@ n Form Styling for Sub-menus */
 }
 
 /* Modern Tabs Styling */
-.blogforge-ai-tabs {
+.codrva-inkflow-tabs {
     background: white;
     border-radius: 16px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -2193,7 +2193,7 @@ n Form Styling for Sub-menus */
     margin-bottom: 24px;
 }
 
-.blogforge-ai-tab-nav {
+.codrva-inkflow-tab-nav {
     display: flex;
     background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
     border-bottom: 1px solid #f3f4f6;
@@ -2202,11 +2202,11 @@ n Form Styling for Sub-menus */
     -ms-overflow-style: none;
 }
 
-.blogforge-ai-tab-nav::-webkit-scrollbar {
+.codrva-inkflow-tab-nav::-webkit-scrollbar {
     display: none;
 }
 
-.blogforge-ai-tab-nav button {
+.codrva-inkflow-tab-nav button {
     flex: 1;
     min-width: 120px;
     padding: 16px 20px;
@@ -2221,18 +2221,18 @@ n Form Styling for Sub-menus */
     white-space: nowrap;
 }
 
-.blogforge-ai-tab-nav button:hover {
+.codrva-inkflow-tab-nav button:hover {
     color: #10b981;
     background: rgba(16, 185, 129, 0.05);
 }
 
-.blogforge-ai-tab-nav button.active {
+.codrva-inkflow-tab-nav button.active {
     color: #10b981 !important;
     font-weight: 600;
     background: rgba(16, 185, 129, 0.05) !important;
 }
 
-.blogforge-ai-tab-nav button.active::after {
+.codrva-inkflow-tab-nav button.active::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -2242,15 +2242,15 @@ n Form Styling for Sub-menus */
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
 }
 
-.blogforge-ai-tab-container {
+.codrva-inkflow-tab-container {
     padding: 24px 32px 16px;
 }
 
-.blogforge-ai-tab-content {
+.codrva-inkflow-tab-content {
     display: none;
 }
 
-.blogforge-ai-tab-content.active {
+.codrva-inkflow-tab-content.active {
     display: block !important;
 }
 
@@ -2266,7 +2266,7 @@ n Form Styling for Sub-menus */
     }
 }
 
-.blogforge-ai-tab-content h2 {
+.codrva-inkflow-tab-content h2 {
     margin: 0 0 24px 0;
     font-size: 20px;
     font-weight: 700;
@@ -2277,7 +2277,7 @@ n Form Styling for Sub-menus */
     gap: 12px;
 }
 
-.blogforge-ai-tab-content h2::before {
+.codrva-inkflow-tab-content h2::before {
     content: '';
     width: 4px;
     height: 24px;
@@ -2286,7 +2286,7 @@ n Form Styling for Sub-menus */
 }
 
 /* Settings Sections */
-.blogforge-ai-settings-section {
+.codrva-inkflow-settings-section {
     background: #f8fafc;
     border-radius: 12px;
     padding: 20px;
@@ -2294,7 +2294,7 @@ n Form Styling for Sub-menus */
     border: 1px solid #f1f5f9;
 }
 
-.blogforge-ai-settings-section h3 {
+.codrva-inkflow-settings-section h3 {
     margin: 0 0 16px 0;
     font-size: 16px;
     font-weight: 600;
@@ -2304,7 +2304,7 @@ n Form Styling for Sub-menus */
     gap: 8px;
 }
 
-.blogforge-ai-settings-section h3::before {
+.codrva-inkflow-settings-section h3::before {
     content: '';
     width: 4px;
     height: 16px;
@@ -2313,17 +2313,17 @@ n Form Styling for Sub-menus */
 }
 
 /* API Key Input Styling */
-.blogforge-ai-api-key {
+.codrva-inkflow-api-key {
     position: relative;
     display: flex;
     align-items: center;
 }
 
-.blogforge-ai-api-key input {
+.codrva-inkflow-api-key input {
     padding-right: 50px;
 }
 
-.blogforge-ai-api-key .toggle-visibility {
+.codrva-inkflow-api-key .toggle-visibility {
     position: absolute;
     right: 12px;
     background: none;
@@ -2335,18 +2335,18 @@ n Form Styling for Sub-menus */
     transition: color 0.2s ease;
 }
 
-.blogforge-ai-api-key .toggle-visibility:hover {
+.codrva-inkflow-api-key .toggle-visibility:hover {
     color: #10b981;
 }
 
 /* Checkbox Styling */
-.blogforge-ai-form-row input[type="checkbox"] {
+.codrva-inkflow-form-row input[type="checkbox"] {
     width: auto;
     margin-right: 8px;
     accent-color: #10b981;
 }
 
-.blogforge-ai-form-row label:has(input[type="checkbox"]) {
+.codrva-inkflow-form-row label:has(input[type="checkbox"]) {
     display: flex;
     align-items: center;
     font-weight: 500;
@@ -2354,7 +2354,7 @@ n Form Styling for Sub-menus */
 }
 
 /* Notice Styling */
-.blogforge-ai-notice {
+.codrva-inkflow-notice {
     padding: 12px 16px;
     border-radius: 8px;
     margin-bottom: 20px;
@@ -2365,45 +2365,45 @@ n Form Styling for Sub-menus */
     animation: slideInDown 0.3s ease-out;
 }
 
-.blogforge-ai-notice .dashicons {
+.codrva-inkflow-notice .dashicons {
     font-size: 16px;
     width: 16px;
     height: 16px;
     flex-shrink: 0;
 }
 
-.blogforge-ai-notice.success {
+.codrva-inkflow-notice.success {
     background: #d1fae5;
     color: #065f46;
     border: 1px solid #a7f3d0;
 }
 
-.blogforge-ai-notice.success .dashicons {
+.codrva-inkflow-notice.success .dashicons {
     color: #10b981;
 }
 
-.blogforge-ai-notice.error {
+.codrva-inkflow-notice.error {
     background: #fee2e2;
     color: #991b1b;
     border: 1px solid #fca5a5;
 }
 
-.blogforge-ai-notice.error .dashicons {
+.codrva-inkflow-notice.error .dashicons {
     color: #ef4444;
 }
 
 /* Form Messages Container */
-.blogforge-ai-form-messages {
+.codrva-inkflow-form-messages {
     margin-top: 20px;
     min-height: 20px;
 }
 
-.blogforge-ai-form-messages .blogforge-ai-notice {
+.codrva-inkflow-form-messages .codrva-inkflow-notice {
     margin-bottom: 0;
 }
 
-/* BlogForge AI Button Styles */
-.blogforge-ai-btn {
+/* Codrva Inkflow Button Styles */
+.codrva-inkflow-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -2419,48 +2419,48 @@ n Form Styling for Sub-menus */
     justify-content: center;
 }
 
-.blogforge-ai-btn.primary {
+.codrva-inkflow-btn.primary {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
 }
 
-.blogforge-ai-btn.primary:hover {
+.codrva-inkflow-btn.primary:hover {
     transform: translateY(-1px);
     box-shadow: 0 8px 15px -3px rgba(16, 185, 129, 0.4);
     color: white;
 }
 
-.blogforge-ai-btn.secondary {
+.codrva-inkflow-btn.secondary {
     background: #f8fafc;
     color: #374151;
     border: 1px solid #d1d5db;
 }
 
-.blogforge-ai-btn.secondary:hover {
+.codrva-inkflow-btn.secondary:hover {
     background: #f1f5f9;
     border-color: #10b981;
     color: #10b981;
 }
 
-.blogforge-ai-btn.danger {
+.codrva-inkflow-btn.danger {
     background: #fee2e2;
     color: #991b1b;
     border: 1px solid #fca5a5;
 }
 
-.blogforge-ai-btn.danger:hover {
+.codrva-inkflow-btn.danger:hover {
     background: #fecaca;
     border-color: #f87171;
 }
 
-.blogforge-ai-btn:disabled {
+.codrva-inkflow-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
     transform: none !important;
 }
 
-.blogforge-ai-btn .dashicons {
+.codrva-inkflow-btn .dashicons {
     font-size: 16px;
     width: 16px;
     height: 16px;
@@ -2526,7 +2526,7 @@ n Form Styling for Sub-menus */
 }
 
 /* Loading states */
-.blogforge-ai-loading-overlay {
+.codrva-inkflow-loading-overlay {
     position: absolute;
     top: 0;
     left: 0;
@@ -2540,7 +2540,7 @@ n Form Styling for Sub-menus */
     backdrop-filter: blur(2px);
 }
 
-.blogforge-ai-loading {
+.codrva-inkflow-loading {
     width: 32px;
     height: 32px;
     border: 3px solid #f3f4f6;
@@ -2560,7 +2560,7 @@ n Form Styling for Sub-menus */
 }
 
 /* Progress bar */
-.blogforge-ai-progress {
+.codrva-inkflow-progress {
     width: 100%;
     height: 4px;
     background: #f3f4f6;
@@ -2569,7 +2569,7 @@ n Form Styling for Sub-menus */
     margin-bottom: 20px;
 }
 
-.blogforge-ai-progress-bar {
+.codrva-inkflow-progress-bar {
     height: 100%;
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     border-radius: 2px;
@@ -2591,24 +2591,24 @@ n Form Styling for Sub-menus */
 
 /* Responsive Design for Forms */
 @media (max-width: 768px) {
-    .blogforge-ai-tab-nav {
+    .codrva-inkflow-tab-nav {
         flex-direction: column;
     }
 
-    .blogforge-ai-tab-nav button {
+    .codrva-inkflow-tab-nav button {
         text-align: left;
         border-bottom: 1px solid #f3f4f6;
     }
 
-    .blogforge-ai-tab-nav button:last-child {
+    .codrva-inkflow-tab-nav button:last-child {
         border-bottom: none;
     }
 
-    .blogforge-ai-tab-container {
+    .codrva-inkflow-tab-container {
         padding: 20px;
     }
 
-    .blogforge-ai-settings-section {
+    .codrva-inkflow-settings-section {
         padding: 16px;
     }
 
@@ -2815,7 +2815,7 @@ n System Logs Styling */
 }
 
 /* Modern Log Entries */
-.blogforge-ai-log-viewer {
+.codrva-inkflow-log-viewer {
     max-height: 600px;
     overflow-y: auto;
     padding: 8px;
@@ -3330,7 +3330,7 @@ n System Logs Styling */
 }
 
 @media (max-width: 480px) {
-    .blogforge-ai-log-viewer {
+    .codrva-inkflow-log-viewer {
         padding: 12px;
         max-height: 400px;
     }
@@ -3354,49 +3354,49 @@ n System Logs Styling */
 
 /*
  Additional Tab Fixes */
-.blogforge-ai-tab-nav button:focus {
+.codrva-inkflow-tab-nav button:focus {
     outline: 2px solid #10b981;
     outline-offset: -2px;
 }
 
 /* Ensure tab content is visible when active */
-.blogforge-ai-tab-content.active * {
+.codrva-inkflow-tab-content.active * {
     visibility: visible;
 }
 
 /* Force display for active tabs */
-.blogforge-ai-tabs .blogforge-ai-tab-content.active {
+.codrva-inkflow-tabs .codrva-inkflow-tab-content.active {
     display: block !important;
     visibility: visible !important;
 }
 
 /* Debug styles for tab functionality */
-.blogforge-ai-tab-content {
+.codrva-inkflow-tab-content {
     min-height: 200px;
     position: relative;
 }
 
-.blogforge-ai-tab-content.active {
+.codrva-inkflow-tab-content.active {
     border-left: 3px solid #10b981;
     padding-left: 29px;
 }
 
 /* Ensure form elements are visible in active tabs */
-.blogforge-ai-tab-content.active input,
-.blogforge-ai-tab-content.active select,
-.blogforge-ai-tab-content.active textarea,
-.blogforge-ai-tab-content.active button {
+.codrva-inkflow-tab-content.active input,
+.codrva-inkflow-tab-content.active select,
+.codrva-inkflow-tab-content.active textarea,
+.codrva-inkflow-tab-content.active button {
     visibility: visible !important;
     display: initial !important;
 }
 
 /* Tab button active state enhancement */
-.blogforge-ai-tab-nav button.active {
+.codrva-inkflow-tab-nav button.active {
     position: relative;
     z-index: 1;
 }
 
-.blogforge-ai-tab-nav button.active::before {
+.codrva-inkflow-tab-nav button.active::before {
     content: '';
     position: absolute;
     top: 0;
@@ -3408,8 +3408,8 @@ n System Logs Styling */
 }
 
 /*
- Modern BlogForge AI Button Styles */
-.blogforge-ai-form-actions {
+ Modern Codrva Inkflow Button Styles */
+.codrva-inkflow-form-actions {
     display: flex;
     gap: 12px;
     align-items: center;
@@ -3420,7 +3420,7 @@ n System Logs Styling */
     justify-content: flex-start;
 }
 
-.blogforge-ai-btn {
+.codrva-inkflow-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -3438,41 +3438,41 @@ n System Logs Styling */
     box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
 }
 
-.blogforge-ai-btn .dashicons {
+.codrva-inkflow-btn .dashicons {
     font-size: 16px;
     line-height: 1;
 }
 
-.blogforge-ai-btn:disabled {
+.codrva-inkflow-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
     transform: none !important;
 }
 
 /* Primary Button - Green Gradient */
-.blogforge-ai-btn.primary {
+.codrva-inkflow-btn.primary {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
 }
 
-.blogforge-ai-btn.primary:hover:not(:disabled) {
+.codrva-inkflow-btn.primary:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 8px 15px -3px rgba(16, 185, 129, 0.4);
 }
 
-.blogforge-ai-btn.primary:active {
+.codrva-inkflow-btn.primary:active {
     transform: translateY(0);
 }
 
 /* Secondary Button - Light with Border */
-.blogforge-ai-btn.secondary {
+.codrva-inkflow-btn.secondary {
     background: white;
     color: #374151;
     border: 2px solid #d1d5db;
 }
 
-.blogforge-ai-btn.secondary:hover:not(:disabled) {
+.codrva-inkflow-btn.secondary:hover:not(:disabled) {
     background: #f9fafb;
     border-color: #10b981;
     color: #10b981;
@@ -3481,19 +3481,19 @@ n System Logs Styling */
 }
 
 /* Danger Button - Red Gradient */
-.blogforge-ai-btn.danger {
+.codrva-inkflow-btn.danger {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: white;
     box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.3);
 }
 
-.blogforge-ai-btn.danger:hover:not(:disabled) {
+.codrva-inkflow-btn.danger:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 8px 15px -3px rgba(239, 68, 68, 0.4);
 }
 
 /* Button Loading State */
-.blogforge-ai-btn .rotating {
+.codrva-inkflow-btn .rotating {
     animation: rotate 1s linear infinite;
 }
 
@@ -3508,7 +3508,7 @@ n System Logs Styling */
 }
 
 /* Button Ripple Effect */
-.blogforge-ai-btn::before {
+.codrva-inkflow-btn::before {
     content: '';
     position: absolute;
     top: 50%;
@@ -3521,61 +3521,61 @@ n System Logs Styling */
     transition: width 0.3s ease, height 0.3s ease;
 }
 
-.blogforge-ai-btn:active::before {
+.codrva-inkflow-btn:active::before {
     width: 300px;
     height: 300px;
 }
 
 /* Success State */
-.blogforge-ai-btn.success {
+.codrva-inkflow-btn.success {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
 }
 
-.blogforge-ai-btn.success .dashicons {
+.codrva-inkflow-btn.success .dashicons {
     color: #d1fae5;
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .blogforge-ai-form-actions {
+    .codrva-inkflow-form-actions {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .blogforge-ai-btn {
+    .codrva-inkflow-btn {
         width: 100%;
         justify-content: center;
     }
 }
 
 @media (max-width: 480px) {
-    .blogforge-ai-btn {
+    .codrva-inkflow-btn {
         padding: 14px 20px;
         font-size: 16px;
         min-height: 48px;
     }
 
-    .blogforge-ai-btn .dashicons {
+    .codrva-inkflow-btn .dashicons {
         font-size: 18px;
     }
 }
 
 /* Form Row Improvements */
-.blogforge-ai-form-row {
+.codrva-inkflow-form-row {
     margin-bottom: 18px;
 }
 
-.blogforge-ai-form-row:last-child {
+.codrva-inkflow-form-row:last-child {
     margin-bottom: 0;
 }
 
 /* Enhanced Form Styling */
-.blogforge-ai-form {
+.codrva-inkflow-form {
     position: relative;
 }
 
-.blogforge-ai-form::after {
+.codrva-inkflow-form::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -3652,19 +3652,19 @@ tings Tab Descriptions and Guides */
 }
 
 /* Enhanced descriptions */
-.blogforge-ai-form-row .description {
+.codrva-inkflow-form-row .description {
     font-size: 12px;
     color: #6b7280;
     margin-top: 6px;
     line-height: 1.5;
 }
 
-.blogforge-ai-form-row .description strong {
+.codrva-inkflow-form-row .description strong {
     color: #374151;
     font-weight: 600;
 }
 
-.blogforge-ai-form-row .description br+strong {
+.codrva-inkflow-form-row .description br+strong {
     color: #10b981;
 }
 
@@ -4073,7 +4073,7 @@ tings Tab Descriptions and Guides */
     transform: scaleX(1);
 }
 
-.blogforge-ai-settings-section {
+.codrva-inkflow-settings-section {
     padding: 20px;
     border: 1px solid #f1f5f9;
 }
@@ -4405,18 +4405,18 @@ tings Tab Descriptions and Guides */
 }
 
 /* Form Field Spacing and Styles */
-.blogforge-ai-form-row {
+.codrva-inkflow-form-row {
     margin-bottom: 30px;
     padding-bottom: 20px;
     border-bottom: 1px solid rgba(52, 152, 219, 0.1);
 }
 
-.blogforge-ai-form-row:last-child {
+.codrva-inkflow-form-row:last-child {
     border-bottom: none;
     margin-bottom: 20px;
 }
 
-.blogforge-ai-form-row label {
+.codrva-inkflow-form-row label {
     display: block;
     margin-bottom: 12px;
     font-weight: 600;
@@ -4424,9 +4424,9 @@ tings Tab Descriptions and Guides */
     font-size: 14px;
 }
 
-.blogforge-ai-form-row input,
-.blogforge-ai-form-row textarea,
-.blogforge-ai-form-row select {
+.codrva-inkflow-form-row input,
+.codrva-inkflow-form-row textarea,
+.codrva-inkflow-form-row select {
     width: 100%;
     padding: 12px 16px;
     border: 2px solid #e1e8ed;
@@ -4437,15 +4437,15 @@ tings Tab Descriptions and Guides */
     box-sizing: border-box;
 }
 
-.blogforge-ai-form-row input:focus,
-.blogforge-ai-form-row textarea:focus,
-.blogforge-ai-form-row select:focus {
+.codrva-inkflow-form-row input:focus,
+.codrva-inkflow-form-row textarea:focus,
+.codrva-inkflow-form-row select:focus {
     outline: none;
     border-color: #10b981;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
 }
 
-.blogforge-ai-form-row .description {
+.codrva-inkflow-form-row .description {
     margin-top: 8px;
     font-size: 13px;
     color: #6b7280;
@@ -4542,7 +4542,7 @@ tings Tab Descriptions and Guides */
 }
 
 /* Form Actions Spacing */
-.blogforge-ai-form-actions {
+.codrva-inkflow-form-actions {
     margin-top: 40px;
     padding-top: 30px;
     border-top: 2px solid #f0f0f0;
@@ -4552,7 +4552,7 @@ tings Tab Descriptions and Guides */
 }
 
 /* Button Styles */
-.blogforge-ai-btn {
+.codrva-inkflow-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -4567,30 +4567,30 @@ tings Tab Descriptions and Guides */
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.blogforge-ai-btn.primary {
+.codrva-inkflow-btn.primary {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
 }
 
-.blogforge-ai-btn.primary:hover {
+.codrva-inkflow-btn.primary:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
-.blogforge-ai-btn.secondary {
+.codrva-inkflow-btn.secondary {
     background: white;
     color: #374151;
     border: 2px solid #e5e7eb;
 }
 
-.blogforge-ai-btn.secondary:hover {
+.codrva-inkflow-btn.secondary:hover {
     background: #f9fafb;
     border-color: #d1d5db;
 }
 
 /* Responsive Form Spacing */
 @media (max-width: 768px) {
-    .blogforge-ai-form-row {
+    .codrva-inkflow-form-row {
         margin-bottom: 24px;
         padding-bottom: 16px;
     }
@@ -4611,13 +4611,13 @@ tings Tab Descriptions and Guides */
         gap: 8px;
     }
 
-    .blogforge-ai-form-actions {
+    .codrva-inkflow-form-actions {
         margin-top: 30px;
         padding-top: 24px;
         flex-direction: column;
     }
 
-    .blogforge-ai-btn {
+    .codrva-inkflow-btn {
         width: 100%;
         justify-content: center;
     }
@@ -4625,11 +4625,11 @@ tings Tab Descriptions and Guides */
 
 /* En
 hanced Card Spacing for Form Sections */
-.blogforge-ai-form .blogforge-ai-card {
+.codrva-inkflow-form .codrva-inkflow-card {
     margin-bottom: 50px;
 }
 
-.blogforge-ai-form .blogforge-ai-card:last-child {
+.codrva-inkflow-form .codrva-inkflow-card:last-child {
     margin-bottom: 30px;
 }
 
@@ -4679,12 +4679,12 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Major Section Cards Enhanced Spacing */
-.blogforge-ai-card:has(.card-header h3:contains("Master Control")),
-.blogforge-ai-card:has(.card-header h3:contains("Content Configuration")),
-.blogforge-ai-card:has(.card-header h3:contains("Content Variety")),
-.blogforge-ai-card:has(.card-header h3:contains("Content Settings")),
-.blogforge-ai-card:has(.card-header h3:contains("Publishing Schedule")),
-.blogforge-ai-card:has(.card-header h3:contains("Post Organization")) {
+.codrva-inkflow-card:has(.card-header h3:contains("Master Control")),
+.codrva-inkflow-card:has(.card-header h3:contains("Content Configuration")),
+.codrva-inkflow-card:has(.card-header h3:contains("Content Variety")),
+.codrva-inkflow-card:has(.card-header h3:contains("Content Settings")),
+.codrva-inkflow-card:has(.card-header h3:contains("Publishing Schedule")),
+.codrva-inkflow-card:has(.card-header h3:contains("Post Organization")) {
     margin-bottom: 50px;
     position: relative;
 }
@@ -4692,13 +4692,13 @@ hanced Card Spacing for Form Sections */
 /* Card separators removed — using margin-bottom spacing instead */
 
 /* Enhanced spacing for two-column layout */
-.blogforge-ai-two-column {
+.codrva-inkflow-two-column {
     margin-top: 40px;
 }
 
 /* Responsive spacing adjustments */
 @media (max-width: 768px) {
-    .blogforge-ai-form .blogforge-ai-card {
+    .codrva-inkflow-form .codrva-inkflow-card {
         margin-bottom: 40px;
     }
 }
@@ -4873,7 +4873,7 @@ hanced Card Spacing for Form Sections */
     gap: 8px;
 }
 
-.blogforge-ai-btn.small {
+.codrva-inkflow-btn.small {
     padding: 8px 16px;
     font-size: 13px;
 }
@@ -4985,13 +4985,13 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Button Loading States */
-.blogforge-ai-btn:disabled {
+.codrva-inkflow-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
     transform: none !important;
 }
 
-.blogforge-ai-btn:disabled:hover {
+.codrva-inkflow-btn:disabled:hover {
     transform: none !important;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
 }
@@ -5132,7 +5132,7 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Notification Enhancements */
-.blogforge-ai-notice {
+.codrva-inkflow-notice {
     position: fixed;
     top: 32px;
     right: 32px;
@@ -5159,19 +5159,19 @@ hanced Card Spacing for Form Sections */
     }
 }
 
-.blogforge-ai-notice.success {
+.codrva-inkflow-notice.success {
     background: rgba(16, 185, 129, 0.95);
     color: white;
     border: 1px solid rgba(16, 185, 129, 0.2);
 }
 
-.blogforge-ai-notice.error {
+.codrva-inkflow-notice.error {
     background: rgba(239, 68, 68, 0.95);
     color: white;
     border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
-.blogforge-ai-notice.info {
+.codrva-inkflow-notice.info {
     background: rgba(59, 130, 246, 0.95);
     color: white;
     border: 1px solid rgba(59, 130, 246, 0.2);
@@ -5188,7 +5188,7 @@ hanced Card Spacing for Form Sections */
         max-height: calc(100vh - 40px);
     }
 
-    .blogforge-ai-notice {
+    .codrva-inkflow-notice {
         top: 20px;
         right: 20px;
         left: 20px;
@@ -5207,7 +5207,7 @@ hanced Card Spacing for Form Sections */
     }
 }
 
-.blogforge-ai-btn .dashicons-update {
+.codrva-inkflow-btn .dashicons-update {
     animation: spin 1s linear infinite;
 }
 
@@ -5217,7 +5217,7 @@ hanced Card Spacing for Form Sections */
    ======================================== */
 
 /* Main form grid container */
-.blogforge-form-grid {
+.codrva-inkflow-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 30px;
@@ -5226,15 +5226,15 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Individual form columns */
-.blogforge-form-column-1,
-.blogforge-form-column-2 {
+.codrva-inkflow-form-column-1,
+.codrva-inkflow-form-column-2 {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
 /* Full width sections (like Image Generation Settings) */
-.blogforge-form-full-width {
+.codrva-inkflow-form-full-width {
     grid-column: 1 / -1;
     margin-top: 20px;
     padding-top: 20px;
@@ -5242,14 +5242,14 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Enhanced form row styles for two-column layout */
-.blogforge-form-grid .blogforge-ai-form-row {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row {
     margin-bottom: 0;
     /* Remove default margin since we use gap */
     display: flex;
     flex-direction: column;
 }
 
-.blogforge-form-grid .blogforge-ai-form-row label {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row label {
     font-weight: 600;
     color: #374151;
     margin-bottom: 8px;
@@ -5259,10 +5259,10 @@ hanced Card Spacing for Form Sections */
     gap: 5px;
 }
 
-.blogforge-form-grid .blogforge-ai-form-row input[type="text"],
-.blogforge-form-grid .blogforge-ai-form-row input[type="number"],
-.blogforge-form-grid .blogforge-ai-form-row select,
-.blogforge-form-grid .blogforge-ai-form-row textarea {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="text"],
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"],
+.codrva-inkflow-form-grid .codrva-inkflow-form-row select,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row textarea {
     width: 100%;
     padding: 12px 16px;
     border: 2px solid #e2e8f0;
@@ -5273,17 +5273,17 @@ hanced Card Spacing for Form Sections */
     box-sizing: border-box;
 }
 
-.blogforge-form-grid .blogforge-ai-form-row input[type="text"]:focus,
-.blogforge-form-grid .blogforge-ai-form-row input[type="number"]:focus,
-.blogforge-form-grid .blogforge-ai-form-row select:focus,
-.blogforge-form-grid .blogforge-ai-form-row textarea:focus {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="text"]:focus,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"]:focus,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row select:focus,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row textarea:focus {
     outline: none;
     border-color: #26BA8A;
     box-shadow: 0 0 0 3px rgba(38, 186, 138, 0.1);
 }
 
 /* Textarea specific styling */
-.blogforge-form-grid .blogforge-ai-form-row textarea {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row textarea {
     resize: vertical;
     min-height: 100px;
     font-family: inherit;
@@ -5291,19 +5291,19 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Number input specific styling */
-.blogforge-form-grid .blogforge-ai-form-row input[type="number"] {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"] {
     appearance: textfield;
     -moz-appearance: textfield;
 }
 
-.blogforge-form-grid .blogforge-ai-form-row input[type="number"]::-webkit-outer-spin-button,
-.blogforge-form-grid .blogforge-ai-form-row input[type="number"]::-webkit-inner-spin-button {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"]::-webkit-outer-spin-button,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
 /* Description text styling */
-.blogforge-form-grid .blogforge-ai-form-row .description {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row .description {
     font-size: 12px;
     color: #6b7280;
     margin-top: 6px;
@@ -5312,36 +5312,36 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Required field indicator */
-.blogforge-form-grid .blogforge-ai-form-row label::after {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row label::after {
     content: '';
 }
 
-.blogforge-form-grid .blogforge-ai-form-row label[for="title"]::after,
-.blogforge-form-grid .blogforge-ai-form-row label[for="primary_keyword"]::after {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row label[for="title"]::after,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row label[for="primary_keyword"]::after {
     content: ' *';
     color: #ef4444;
     font-weight: bold;
 }
 
 /* FAQ Count field special styling */
-.blogforge-form-grid .blogforge-ai-form-row input[name="faq_count"] {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[name="faq_count"] {
     max-width: 120px;
 }
 
 /* Enhanced hover effects */
-.blogforge-form-grid .blogforge-ai-form-row input[type="text"]:hover,
-.blogforge-form-grid .blogforge-ai-form-row input[type="number"]:hover,
-.blogforge-form-grid .blogforge-ai-form-row select:hover,
-.blogforge-form-grid .blogforge-ai-form-row textarea:hover {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="text"]:hover,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"]:hover,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row select:hover,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row textarea:hover {
     border-color: #cbd5e1;
 }
 
 /* Form validation styles */
-.blogforge-form-grid .blogforge-ai-form-row input:invalid {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input:invalid {
     border-color: #ef4444;
 }
 
-.blogforge-form-grid .blogforge-ai-form-row input:valid {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input:valid {
     border-color: #10b981;
 }
 
@@ -5351,11 +5351,11 @@ hanced Card Spacing for Form Sections */
 
 /* Tablet breakpoint */
 @media (max-width: 1024px) {
-    .blogforge-form-grid {
+    .codrva-inkflow-form-grid {
         gap: 25px;
     }
 
-    .blogforge-ai-admin {
+    .codrva-inkflow-admin {
         margin: 15px;
         padding: 15px;
     }
@@ -5363,51 +5363,51 @@ hanced Card Spacing for Form Sections */
 
 /* Mobile breakpoint - Stack to single column */
 @media (max-width: 768px) {
-    .blogforge-form-grid {
+    .codrva-inkflow-form-grid {
         grid-template-columns: 1fr;
         gap: 20px;
     }
 
-    .blogforge-form-full-width {
+    .codrva-inkflow-form-full-width {
         grid-column: 1;
         margin-top: 15px;
         padding-top: 15px;
     }
 
-    .blogforge-ai-admin {
+    .codrva-inkflow-admin {
         margin: 10px;
         padding: 10px;
     }
 
-    .blogforge-ai-header h1 {
+    .codrva-inkflow-header h1 {
         font-size: 24px;
     }
 
-    .blogforge-form-grid .blogforge-ai-form-row textarea {
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row textarea {
         min-height: 80px;
     }
 }
 
 /* Small mobile breakpoint */
 @media (max-width: 480px) {
-    .blogforge-form-grid {
+    .codrva-inkflow-form-grid {
         gap: 15px;
     }
 
-    .blogforge-form-grid .blogforge-ai-form-row input[type="text"],
-    .blogforge-form-grid .blogforge-ai-form-row input[type="number"],
-    .blogforge-form-grid .blogforge-ai-form-row select,
-    .blogforge-form-grid .blogforge-ai-form-row textarea {
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="text"],
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"],
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row select,
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row textarea {
         padding: 10px 12px;
         font-size: 16px;
         /* Prevent zoom on iOS */
     }
 
-    .blogforge-ai-header {
+    .codrva-inkflow-header {
         padding: 20px 0;
     }
 
-    .blogforge-ai-header h1 {
+    .codrva-inkflow-header h1 {
         font-size: 20px;
     }
 }
@@ -5417,14 +5417,14 @@ hanced Card Spacing for Form Sections */
    ======================================== */
 
 /* Image Generation Settings section styling */
-.blogforge-ai-form-section.blogforge-form-full-width {
+.codrva-inkflow-form-section.codrva-inkflow-form-full-width {
     background: #f8fafc;
     padding: 25px;
     border-radius: 12px;
     border: 1px solid #e2e8f0;
 }
 
-.blogforge-ai-form-section.blogforge-form-full-width h3 {
+.codrva-inkflow-form-section.codrva-inkflow-form-full-width h3 {
     margin: 0 0 20px 0;
     color: #1f2937;
     font-size: 18px;
@@ -5434,7 +5434,7 @@ hanced Card Spacing for Form Sections */
     gap: 8px;
 }
 
-.blogforge-ai-form-section.blogforge-form-full-width h3 .dashicons {
+.codrva-inkflow-form-section.codrva-inkflow-form-full-width h3 .dashicons {
     color: #26BA8A;
 }
 
@@ -5443,9 +5443,9 @@ hanced Card Spacing for Form Sections */
    ======================================== */
 
 /* Focus indicators for keyboard navigation */
-.blogforge-form-grid .blogforge-ai-form-row input:focus-visible,
-.blogforge-form-grid .blogforge-ai-form-row select:focus-visible,
-.blogforge-form-grid .blogforge-ai-form-row textarea:focus-visible {
+.codrva-inkflow-form-grid .codrva-inkflow-form-row input:focus-visible,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row select:focus-visible,
+.codrva-inkflow-form-grid .codrva-inkflow-form-row textarea:focus-visible {
     outline: 2px solid #26BA8A;
     outline-offset: 2px;
 }
@@ -5453,10 +5453,10 @@ hanced Card Spacing for Form Sections */
 /* High contrast mode support */
 @media (prefers-contrast: high) {
 
-    .blogforge-form-grid .blogforge-ai-form-row input[type="text"],
-    .blogforge-form-grid .blogforge-ai-form-row input[type="number"],
-    .blogforge-form-grid .blogforge-ai-form-row select,
-    .blogforge-form-grid .blogforge-ai-form-row textarea {
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="text"],
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"],
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row select,
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row textarea {
         border-width: 3px;
     }
 }
@@ -5464,10 +5464,10 @@ hanced Card Spacing for Form Sections */
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
 
-    .blogforge-form-grid .blogforge-ai-form-row input[type="text"],
-    .blogforge-form-grid .blogforge-ai-form-row input[type="number"],
-    .blogforge-form-grid .blogforge-ai-form-row select,
-    .blogforge-form-grid .blogforge-ai-form-row textarea {
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="text"],
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row input[type="number"],
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row select,
+    .codrva-inkflow-form-grid .codrva-inkflow-form-row textarea {
         transition: none;
     }
 }
@@ -5476,14 +5476,14 @@ hanced Card Spacing for Form Sections */
    Form Loading States
    ======================================== */
 
-.blogforge-form-grid.loading {
+.codrva-inkflow-form-grid.loading {
     opacity: 0.7;
     pointer-events: none;
 }
 
-.blogforge-form-grid.loading .blogforge-ai-form-row input,
-.blogforge-form-grid.loading .blogforge-ai-form-row select,
-.blogforge-form-grid.loading .blogforge-ai-form-row textarea {
+.codrva-inkflow-form-grid.loading .codrva-inkflow-form-row input,
+.codrva-inkflow-form-grid.loading .codrva-inkflow-form-row select,
+.codrva-inkflow-form-grid.loading .codrva-inkflow-form-row textarea {
     background-color: #f3f4f6;
 }
 
@@ -5492,17 +5492,17 @@ hanced Card Spacing for Form Sections */
    ======================================== */
 
 @media print {
-    .blogforge-form-grid {
+    .codrva-inkflow-form-grid {
         display: block;
     }
 
-    .blogforge-form-column-1,
-    .blogforge-form-column-2 {
+    .codrva-inkflow-form-column-1,
+    .codrva-inkflow-form-column-2 {
         break-inside: avoid;
         margin-bottom: 20px;
     }
 
-    .blogforge-ai-form-row {
+    .codrva-inkflow-form-row {
         break-inside: avoid;
         margin-bottom: 15px;
     }
@@ -5514,7 +5514,7 @@ hanced Card Spacing for Form Sections */
    ======================================== */
 
 /* Help tooltip styling */
-.blogforge-help-tooltip {
+.codrva-inkflow-help-tooltip {
     display: inline-block;
     width: 16px;
     height: 16px;
@@ -5529,12 +5529,12 @@ hanced Card Spacing for Form Sections */
     position: relative;
 }
 
-.blogforge-help-tooltip:hover {
+.codrva-inkflow-help-tooltip:hover {
     background: #1e8a66;
 }
 
 /* Tooltip content */
-.blogforge-help-tooltip::after {
+.codrva-inkflow-help-tooltip::after {
     content: attr(title);
     position: absolute;
     bottom: 125%;
@@ -5557,7 +5557,7 @@ hanced Card Spacing for Form Sections */
     pointer-events: none;
 }
 
-.blogforge-help-tooltip::before {
+.codrva-inkflow-help-tooltip::before {
     content: '';
     position: absolute;
     bottom: 115%;
@@ -5570,20 +5570,20 @@ hanced Card Spacing for Form Sections */
     transition: opacity 0.3s, visibility 0.3s;
 }
 
-.blogforge-help-tooltip:hover::after,
-.blogforge-help-tooltip:hover::before {
+.codrva-inkflow-help-tooltip:hover::after,
+.codrva-inkflow-help-tooltip:hover::before {
     opacity: 1;
     visibility: visible;
 }
 
 /* Enhanced form section headers */
-.blogforge-ai-form-section h3 {
+.codrva-inkflow-form-section h3 {
     position: relative;
     padding-bottom: 10px;
     margin-bottom: 20px;
 }
 
-.blogforge-ai-form-section h3::after {
+.codrva-inkflow-form-section h3::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -5595,17 +5595,17 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Enhanced success/error notifications */
-.blogforge-notification {
+.codrva-inkflow-notification {
     border-left: 4px solid #26BA8A;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     border-radius: 0 6px 6px 0;
 }
 
-.blogforge-notification.notice-error {
+.codrva-inkflow-notification.notice-error {
     border-left-color: #dc3545;
 }
 
-.blogforge-notification p {
+.codrva-inkflow-notification p {
     margin: 0.5em 0;
     line-height: 1.5;
 }
@@ -5656,7 +5656,7 @@ hanced Card Spacing for Form Sections */
 }
 
 /* Enhanced card styling */
-.blogforge-ai-card {
+.codrva-inkflow-card {
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
@@ -5665,17 +5665,17 @@ hanced Card Spacing for Form Sections */
     transition: box-shadow 0.3s ease;
 }
 
-.blogforge-ai-card:hover {
+.codrva-inkflow-card:hover {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
 }
 
-.blogforge-ai-card .card-header {
+.codrva-inkflow-card .card-header {
     background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
     padding: 20px 25px;
     border-bottom: 1px solid #e2e8f0;
 }
 
-.blogforge-ai-card .card-content {
+.codrva-inkflow-card .card-content {
     padding: 25px;
 }
 
@@ -5683,13 +5683,13 @@ hanced Card Spacing for Form Sections */
 
 /* Enhanced mobile responsiveness */
 @media (max-width: 480px) {
-    .blogforge-help-tooltip::after {
+    .codrva-inkflow-help-tooltip::after {
         max-width: 200px;
         font-size: 11px;
     }
 
-    .blogforge-ai-card .card-header,
-    .blogforge-ai-card .card-content {
+    .codrva-inkflow-card .card-header,
+    .codrva-inkflow-card .card-content {
         padding: 15px;
     }
 
@@ -5701,12 +5701,12 @@ hanced Card Spacing for Form Sections */
 
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
-    .blogforge-help-tooltip::after {
+    .codrva-inkflow-help-tooltip::after {
         background: #1f2937;
         color: #f9fafb;
     }
 
-    .blogforge-help-tooltip::before {
+    .codrva-inkflow-help-tooltip::before {
         border-top-color: #1f2937;
     }
 }
@@ -5714,9 +5714,9 @@ hanced Card Spacing for Form Sections */
 /* Print styles */
 @media print {
 
-    .blogforge-help-tooltip,
+    .codrva-inkflow-help-tooltip,
     .generation-progress,
-    .blogforge-notification {
+    .codrva-inkflow-notification {
         display: none !important;
     }
 }
@@ -7105,7 +7105,7 @@ verview Card Icon Styling - Final */
 }
 
 /* Enhanced notice styles for feeds */
-.blogforge-ai-notice {
+.codrva-inkflow-notice {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -7115,25 +7115,25 @@ verview Card Icon Styling - Final */
     font-weight: 500;
 }
 
-.blogforge-ai-notice.success {
+.codrva-inkflow-notice.success {
     background: #ecfdf5;
     color: #065f46;
     border: 1px solid #a7f3d0;
 }
 
-.blogforge-ai-notice.error {
+.codrva-inkflow-notice.error {
     background: #fef2f2;
     color: #991b1b;
     border: 1px solid #fecaca;
 }
 
-.blogforge-ai-notice.warning {
+.codrva-inkflow-notice.warning {
     background: #fffbeb;
     color: #92400e;
     border: 1px solid #fed7aa;
 }
 
-.blogforge-ai-notice .dashicons {
+.codrva-inkflow-notice .dashicons {
     font-size: 16px;
     width: 16px;
     height: 16px;
@@ -7150,12 +7150,12 @@ verview Card Icon Styling - Final */
 }
 
 /* Improved button states */
-.blogforge-ai-btn:disabled {
+.codrva-inkflow-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-.blogforge-ai-btn:disabled:hover {
+.codrva-inkflow-btn:disabled:hover {
     transform: none;
     box-shadow: none;
 }
@@ -7196,12 +7196,12 @@ verview Card Icon Styling - Final */
 }
 
 /* Feed Settings Section Visual Separation */
-.blogforge-ai-card:not(.add-feed-card):not(.status-overview-card) {
+.codrva-inkflow-card:not(.add-feed-card):not(.status-overview-card) {
     border-left: 4px solid #6366f1 !important;
 }
 
 /* Form Actions Styling */
-.blogforge-ai-form-actions {
+.codrva-inkflow-form-actions {
     background: #f8fafc;
     padding: 20px;
     border-radius: 8px;
@@ -7212,7 +7212,7 @@ verview Card Icon Styling - Final */
     align-items: center;
 }
 
-.blogforge-ai-form-actions .blogforge-ai-btn {
+.codrva-inkflow-form-actions .codrva-inkflow-btn {
     margin: 0;
 }
 
@@ -7668,102 +7668,102 @@ verview Card Icon Styling - Final */
     transition: transform 0.25s ease;
 }
 /* AI provider settings: two-column grid (added 1.0.5) */
-.blogforge-ai-provider-grid {
+.codrva-inkflow-provider-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     align-items: start;
 }
-.blogforge-ai-provider-grid > .blogforge-ai-settings-section {
+.codrva-inkflow-provider-grid > .codrva-inkflow-settings-section {
     margin: 0;
     height: 100%;
 }
 @media (max-width: 1100px) {
-    .blogforge-ai-provider-grid {
+    .codrva-inkflow-provider-grid {
         grid-template-columns: 1fr;
     }
 }
 
 /* ============================================================
    UI refinement (1.0.7): calmer, less bold/oversized typography.
-   Scoped to .blogforge-ai-admin for reliable override.
+   Scoped to .codrva-inkflow-admin for reliable override.
    ============================================================ */
-.blogforge-ai-admin .blogforge-ai-header {
+.codrva-inkflow-admin .codrva-inkflow-header {
     padding: 16px 20px;
     margin-bottom: 20px;
 }
-.blogforge-ai-admin .blogforge-ai-header h1 {
+.codrva-inkflow-admin .codrva-inkflow-header h1 {
     font-size: 20px;
     font-weight: 600;
     margin: 0 0 4px 0;
     letter-spacing: -0.01em;
 }
-.blogforge-ai-admin .blogforge-ai-header h1 .dashicons {
+.codrva-inkflow-admin .codrva-inkflow-header h1 .dashicons {
     font-size: 20px;
     width: 20px;
     height: 20px;
 }
-.blogforge-ai-admin .blogforge-ai-header p {
+.codrva-inkflow-admin .codrva-inkflow-header p {
     font-size: 13px;
 }
-.blogforge-ai-admin .blogforge-ai-tab-content h2 {
+.codrva-inkflow-admin .codrva-inkflow-tab-content h2 {
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 16px;
 }
-.blogforge-ai-admin .blogforge-ai-tab-content h2::before {
+.codrva-inkflow-admin .codrva-inkflow-tab-content h2::before {
     height: 16px;
 }
-.blogforge-ai-admin .blogforge-ai-settings-section h3 {
+.codrva-inkflow-admin .codrva-inkflow-settings-section h3 {
     font-size: 14px;
     font-weight: 600;
 }
-.blogforge-ai-admin .blogforge-ai-settings-section h3::before {
+.codrva-inkflow-admin .codrva-inkflow-settings-section h3::before {
     height: 14px;
 }
-.blogforge-ai-admin .blogforge-ai-form-row label {
+.codrva-inkflow-admin .codrva-inkflow-form-row label {
     font-weight: 500;
 }
-.blogforge-ai-admin .feature-badge {
+.codrva-inkflow-admin .feature-badge {
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.02em;
 }
-.blogforge-ai-admin .simple-stat .stat-number,
-.blogforge-ai-admin .stat-number {
+.codrva-inkflow-admin .simple-stat .stat-number,
+.codrva-inkflow-admin .stat-number {
     font-size: 22px;
     font-weight: 600;
 }
 
 /* ============================================================
    2.0 UI simplification — flatter, calmer dashboard cards.
-   Scoped to .blogforge-ai-admin so it overrides the heavier rules.
+   Scoped to .codrva-inkflow-admin so it overrides the heavier rules.
    ============================================================ */
-.blogforge-ai-admin .blogforge-ai-card,
-.blogforge-ai-admin .sidebar-card {
+.codrva-inkflow-admin .codrva-inkflow-card,
+.codrva-inkflow-admin .sidebar-card {
     border: 1px solid #e5e7eb;
     border-radius: 10px;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
-.blogforge-ai-admin .blogforge-ai-card:hover {
+.codrva-inkflow-admin .codrva-inkflow-card:hover {
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 /* Calm, flat card headers (no gradient, smaller icon chip) */
-.blogforge-ai-admin .card-header,
-.blogforge-ai-admin .sidebar-card .card-header {
+.codrva-inkflow-admin .card-header,
+.codrva-inkflow-admin .sidebar-card .card-header {
     background: #fff;
     border-bottom: 1px solid #f0f0f1;
     border-radius: 10px 10px 0 0;
     padding: 14px 18px;
 }
-.blogforge-ai-admin .card-header h3 {
+.codrva-inkflow-admin .card-header h3 {
     font-size: 14px;
     font-weight: 600;
     color: #1f2937;
     gap: 10px;
 }
-.blogforge-ai-admin .card-header h3 .dashicons {
+.codrva-inkflow-admin .card-header h3 .dashicons {
     background: #f3f4f6;
     color: #4b5563;
     width: 26px;
@@ -7774,19 +7774,19 @@ verview Card Icon Styling - Final */
 }
 
 /* Stat boxes: lighter, smaller numbers */
-.blogforge-ai-admin .simple-stat {
+.codrva-inkflow-admin .simple-stat {
     background: #f9fafb;
     border: 1px solid #f0f0f1;
     border-radius: 8px;
 }
-.blogforge-ai-admin .simple-stat:hover { background: #f9fafb; transform: none; }
-.blogforge-ai-admin .simple-stat .stat-number { font-size: 20px; font-weight: 600; color: #111827; }
-.blogforge-ai-admin .simple-stat .stat-label { font-size: 11px; letter-spacing: 0.03em; color: #6b7280; }
+.codrva-inkflow-admin .simple-stat:hover { background: #f9fafb; transform: none; }
+.codrva-inkflow-admin .simple-stat .stat-number { font-size: 20px; font-weight: 600; color: #111827; }
+.codrva-inkflow-admin .simple-stat .stat-label { font-size: 11px; letter-spacing: 0.03em; color: #6b7280; }
 
 /* Buttons: flat solid green, no gradient/shadow/lift */
-.blogforge-ai-admin .card-actions .button,
-.blogforge-ai-admin .card-actions .button.button-primary,
-.blogforge-ai-admin .action-footer .button {
+.codrva-inkflow-admin .card-actions .button,
+.codrva-inkflow-admin .card-actions .button.button-primary,
+.codrva-inkflow-admin .action-footer .button {
     background: #10b981;
     border: 1px solid #10b981;
     color: #fff;
@@ -7795,10 +7795,10 @@ verview Card Icon Styling - Final */
     font-weight: 600;
     box-shadow: none;
 }
-.blogforge-ai-admin .card-actions .button:hover,
-.blogforge-ai-admin .card-actions .button.button-primary:hover,
-.blogforge-ai-admin .card-actions .button:not(.button-primary):hover,
-.blogforge-ai-admin .action-footer .button:hover {
+.codrva-inkflow-admin .card-actions .button:hover,
+.codrva-inkflow-admin .card-actions .button.button-primary:hover,
+.codrva-inkflow-admin .card-actions .button:not(.button-primary):hover,
+.codrva-inkflow-admin .action-footer .button:hover {
     background: #059669 !important;
     border-color: #059669;
     color: #fff !important;
@@ -7807,119 +7807,119 @@ verview Card Icon Styling - Final */
 }
 
 /* Quick Action items: drop the heavy top accent + lift */
-.blogforge-ai-admin .action-item { border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: none; }
-.blogforge-ai-admin .action-item::before { display: none; }
-.blogforge-ai-admin .action-item:hover { box-shadow: 0 1px 2px rgba(16,24,40,0.06); transform: none; }
-.blogforge-ai-admin .action-item h3 { font-size: 15px; font-weight: 600; }
+.codrva-inkflow-admin .action-item { border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: none; }
+.codrva-inkflow-admin .action-item::before { display: none; }
+.codrva-inkflow-admin .action-item:hover { box-shadow: 0 1px 2px rgba(16,24,40,0.06); transform: none; }
+.codrva-inkflow-admin .action-item h3 { font-size: 15px; font-weight: 600; }
 
 /* Getting-started step numbers: smaller, calmer */
-.blogforge-ai-admin .step-number {
+.codrva-inkflow-admin .step-number {
     width: 26px; height: 26px; line-height: 26px;
     font-size: 13px; font-weight: 600;
 }
 
 /* Remove the indigo left accent bleeding onto every card (was a feed-only intent). */
-.blogforge-ai-admin .blogforge-ai-card:not(.add-feed-card):not(.status-overview-card) {
+.codrva-inkflow-admin .codrva-inkflow-card:not(.add-feed-card):not(.status-overview-card) {
     border-left: 1px solid #e5e7eb !important;
 }
 
 /* ---- 2.0 lighter pass + slim header ---- */
-.blogforge-ai-admin .blogforge-ai-card,
-.blogforge-ai-admin .sidebar-card {
+.codrva-inkflow-admin .codrva-inkflow-card,
+.codrva-inkflow-admin .sidebar-card {
     border-color: #eceef1;
     box-shadow: none;
 }
-.blogforge-ai-admin .blogforge-ai-card:not(.add-feed-card):not(.status-overview-card) {
+.codrva-inkflow-admin .codrva-inkflow-card:not(.add-feed-card):not(.status-overview-card) {
     border-left: 1px solid #eceef1 !important;
 }
-.blogforge-ai-admin .card-header { border-bottom-color: #f3f4f6; }
+.codrva-inkflow-admin .card-header { border-bottom-color: #f3f4f6; }
 /* Borderless, airy stat boxes */
-.blogforge-ai-admin .simple-stat { background: #fafbfc; border: none; padding: 16px 10px; }
-.blogforge-ai-admin .simple-stat .stat-number { font-size: 18px; }
-.blogforge-ai-admin .simple-stats { gap: 12px; }
+.codrva-inkflow-admin .simple-stat { background: #fafbfc; border: none; padding: 16px 10px; }
+.codrva-inkflow-admin .simple-stat .stat-number { font-size: 18px; }
+.codrva-inkflow-admin .simple-stats { gap: 12px; }
 /* Slim green page header */
-.blogforge-ai-admin .blogforge-ai-header { padding: 10px 18px; margin-bottom: 18px; }
-.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 16px; margin: 0; }
-.blogforge-ai-admin .blogforge-ai-header h1 .dashicons { font-size: 17px; width: 17px; height: 17px; }
-.blogforge-ai-admin .blogforge-ai-header p { font-size: 12px; opacity: 0.85; }
+.codrva-inkflow-admin .codrva-inkflow-header { padding: 10px 18px; margin-bottom: 18px; }
+.codrva-inkflow-admin .codrva-inkflow-header h1 { font-size: 16px; margin: 0; }
+.codrva-inkflow-admin .codrva-inkflow-header h1 .dashicons { font-size: 17px; width: 17px; height: 17px; }
+.codrva-inkflow-admin .codrva-inkflow-header p { font-size: 12px; opacity: 0.85; }
 
 /* ============================================================
    2.0 compact density — reduce scrolling (tighter rhythm, denser grids)
    ============================================================ */
-.blogforge-ai-admin .getting-started-row,
-.blogforge-ai-admin .stats-row { margin-bottom: 14px; gap: 14px; }
-.blogforge-ai-admin .blogforge-ai-two-column { margin-bottom: 14px; gap: 14px; }
-.blogforge-ai-admin .blogforge-ai-card,
-.blogforge-ai-admin .sidebar-card { margin-bottom: 14px; }
+.codrva-inkflow-admin .getting-started-row,
+.codrva-inkflow-admin .stats-row { margin-bottom: 14px; gap: 14px; }
+.codrva-inkflow-admin .codrva-inkflow-two-column { margin-bottom: 14px; gap: 14px; }
+.codrva-inkflow-admin .codrva-inkflow-card,
+.codrva-inkflow-admin .sidebar-card { margin-bottom: 14px; }
 
 /* Slimmer header + banner */
-.blogforge-ai-admin .blogforge-ai-header { padding: 9px 16px; margin-bottom: 12px; }
-.blogforge-ai-admin .blogforge-ai-donation-banner { padding: 9px 14px !important; margin-bottom: 12px !important; }
+.codrva-inkflow-admin .codrva-inkflow-header { padding: 9px 16px; margin-bottom: 12px; }
+.codrva-inkflow-admin .codrva-inkflow-donation-banner { padding: 9px 14px !important; margin-bottom: 12px !important; }
 
 /* Tighter cards */
-.blogforge-ai-admin .card-header { padding: 9px 16px; }
-.blogforge-ai-admin .simple-stats { padding: 12px 14px; gap: 10px; }
-.blogforge-ai-admin .simple-stat { padding: 9px 6px; }
-.blogforge-ai-admin .simple-stat .stat-number { font-size: 18px; margin-bottom: 1px; }
-.blogforge-ai-admin .card-actions { padding: 0 14px 12px; }
-.blogforge-ai-admin .card-actions .button { padding: 8px 16px; }
+.codrva-inkflow-admin .card-header { padding: 9px 16px; }
+.codrva-inkflow-admin .simple-stats { padding: 12px 14px; gap: 10px; }
+.codrva-inkflow-admin .simple-stat { padding: 9px 6px; }
+.codrva-inkflow-admin .simple-stat .stat-number { font-size: 18px; margin-bottom: 1px; }
+.codrva-inkflow-admin .card-actions { padding: 0 14px 12px; }
+.codrva-inkflow-admin .card-actions .button { padding: 8px 16px; }
 
 /* Getting Started: compact two-row grid */
-.blogforge-ai-admin .getting-started-grid { gap: 10px 28px; padding: 14px 16px; }
-.blogforge-ai-admin .getting-started-item p { margin: 2px 0 4px; line-height: 1.4; }
+.codrva-inkflow-admin .getting-started-grid { gap: 10px 28px; padding: 14px 16px; }
+.codrva-inkflow-admin .getting-started-item p { margin: 2px 0 4px; line-height: 1.4; }
 
 /* Put the four stat cards in one row on wide screens (saves a whole row of height) */
 @media (min-width: 1280px) {
-    .blogforge-ai-admin .stats-row { grid-template-columns: repeat(4, 1fr); }
-    .blogforge-ai-admin .stats-row .simple-stats { padding: 12px 10px; }
-    .blogforge-ai-admin .stats-row .simple-stat { padding: 8px 4px; }
+    .codrva-inkflow-admin .stats-row { grid-template-columns: repeat(4, 1fr); }
+    .codrva-inkflow-admin .stats-row .simple-stats { padding: 12px 10px; }
+    .codrva-inkflow-admin .stats-row .simple-stat { padding: 8px 4px; }
 }
 
 /* ---- 2.0 tighter pass — more density + smaller type ---- */
-.blogforge-ai-admin .getting-started-row,
-.blogforge-ai-admin .stats-row,
-.blogforge-ai-admin .blogforge-ai-two-column { margin-bottom: 10px; gap: 10px; }
-.blogforge-ai-admin .blogforge-ai-card,
-.blogforge-ai-admin .sidebar-card { margin-bottom: 10px; }
-.blogforge-ai-admin .blogforge-ai-header { padding: 7px 14px; margin-bottom: 10px; }
-.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 15px; }
-.blogforge-ai-admin .blogforge-ai-header p { font-size: 11px; }
-.blogforge-ai-admin .blogforge-ai-donation-banner { padding: 7px 12px !important; margin-bottom: 10px !important; }
+.codrva-inkflow-admin .getting-started-row,
+.codrva-inkflow-admin .stats-row,
+.codrva-inkflow-admin .codrva-inkflow-two-column { margin-bottom: 10px; gap: 10px; }
+.codrva-inkflow-admin .codrva-inkflow-card,
+.codrva-inkflow-admin .sidebar-card { margin-bottom: 10px; }
+.codrva-inkflow-admin .codrva-inkflow-header { padding: 7px 14px; margin-bottom: 10px; }
+.codrva-inkflow-admin .codrva-inkflow-header h1 { font-size: 15px; }
+.codrva-inkflow-admin .codrva-inkflow-header p { font-size: 11px; }
+.codrva-inkflow-admin .codrva-inkflow-donation-banner { padding: 7px 12px !important; margin-bottom: 10px !important; }
 
-.blogforge-ai-admin .card-header { padding: 7px 14px; }
-.blogforge-ai-admin .card-header h3 { font-size: 13px; }
-.blogforge-ai-admin .card-header h3 .dashicons { width: 22px; height: 22px; padding: 4px; font-size: 14px; }
-.blogforge-ai-admin .simple-stats { padding: 8px 12px; gap: 8px; }
-.blogforge-ai-admin .simple-stat { padding: 7px 4px; }
-.blogforge-ai-admin .simple-stat .stat-number { font-size: 16px; }
-.blogforge-ai-admin .simple-stat .stat-label { font-size: 10px; }
-.blogforge-ai-admin .card-actions { padding: 0 12px 10px; }
-.blogforge-ai-admin .card-actions .button { padding: 6px 14px; font-size: 13px; }
+.codrva-inkflow-admin .card-header { padding: 7px 14px; }
+.codrva-inkflow-admin .card-header h3 { font-size: 13px; }
+.codrva-inkflow-admin .card-header h3 .dashicons { width: 22px; height: 22px; padding: 4px; font-size: 14px; }
+.codrva-inkflow-admin .simple-stats { padding: 8px 12px; gap: 8px; }
+.codrva-inkflow-admin .simple-stat { padding: 7px 4px; }
+.codrva-inkflow-admin .simple-stat .stat-number { font-size: 16px; }
+.codrva-inkflow-admin .simple-stat .stat-label { font-size: 10px; }
+.codrva-inkflow-admin .card-actions { padding: 0 12px 10px; }
+.codrva-inkflow-admin .card-actions .button { padding: 6px 14px; font-size: 13px; }
 
-.blogforge-ai-admin .getting-started-grid { gap: 8px 24px; padding: 12px 14px; }
-.blogforge-ai-admin .getting-started-item h4 { font-size: 13px; margin: 0 0 2px; }
-.blogforge-ai-admin .getting-started-item p { font-size: 12px; margin: 0 0 3px; line-height: 1.35; }
-.blogforge-ai-admin .step-number { width: 22px; height: 22px; line-height: 22px; font-size: 12px; }
-.blogforge-ai-admin .step-link { font-size: 12px; }
+.codrva-inkflow-admin .getting-started-grid { gap: 8px 24px; padding: 12px 14px; }
+.codrva-inkflow-admin .getting-started-item h4 { font-size: 13px; margin: 0 0 2px; }
+.codrva-inkflow-admin .getting-started-item p { font-size: 12px; margin: 0 0 3px; line-height: 1.35; }
+.codrva-inkflow-admin .step-number { width: 22px; height: 22px; line-height: 22px; font-size: 12px; }
+.codrva-inkflow-admin .step-link { font-size: 12px; }
 
 /* Quick Action items denser */
-.blogforge-ai-admin .action-item h3 { font-size: 14px; }
-.blogforge-ai-admin .action-item p { font-size: 12px; line-height: 1.4; }
+.codrva-inkflow-admin .action-item h3 { font-size: 14px; }
+.codrva-inkflow-admin .action-item p { font-size: 12px; line-height: 1.4; }
 
 /* ============================================================
    2.0 rollout — calm + compact across Settings / Auto / Feed / Manual
    ============================================================ */
 /* Hero / status header: slimmer, smaller icon, less margin */
-.blogforge-ai-admin .status-overview-card { margin-bottom: 12px; border-left: 3px solid #10b981; }
-.blogforge-ai-admin .status-overview-content { gap: 14px; padding: 14px 16px; }
-.blogforge-ai-admin .status-indicator { width: 40px; height: 40px; }
-.blogforge-ai-admin .status-indicator .dashicons { font-size: 20px; width: 20px; height: 20px; }
-.blogforge-ai-admin .status-info h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-.blogforge-ai-admin .status-info p { font-size: 12px; margin: 0; }
+.codrva-inkflow-admin .status-overview-card { margin-bottom: 12px; border-left: 3px solid #10b981; }
+.codrva-inkflow-admin .status-overview-content { gap: 14px; padding: 14px 16px; }
+.codrva-inkflow-admin .status-indicator { width: 40px; height: 40px; }
+.codrva-inkflow-admin .status-indicator .dashicons { font-size: 20px; width: 20px; height: 20px; }
+.codrva-inkflow-admin .status-info h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.codrva-inkflow-admin .status-info p { font-size: 12px; margin: 0; }
 
 /* Feature badges / pills: subtle grey instead of solid green */
-.blogforge-ai-admin .feature-badge,
-.blogforge-ai-admin .provider-features span {
+.codrva-inkflow-admin .feature-badge,
+.codrva-inkflow-admin .provider-features span {
     background: #f3f4f6;
     color: #4b5563;
     font-weight: 600;
@@ -7930,66 +7930,66 @@ verview Card Icon Styling - Final */
 }
 
 /* Settings sections + provider cards: tighter */
-.blogforge-ai-admin .blogforge-ai-settings-section { padding: 14px; margin-bottom: 12px; border-radius: 10px; }
-.blogforge-ai-admin .blogforge-ai-settings-section h3 { margin: 0 0 10px; }
-.blogforge-ai-admin .provider-description { padding: 10px 12px; margin-bottom: 10px; }
-.blogforge-ai-admin .provider-description p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
+.codrva-inkflow-admin .codrva-inkflow-settings-section { padding: 14px; margin-bottom: 12px; border-radius: 10px; }
+.codrva-inkflow-admin .codrva-inkflow-settings-section h3 { margin: 0 0 10px; }
+.codrva-inkflow-admin .provider-description { padding: 10px 12px; margin-bottom: 10px; }
+.codrva-inkflow-admin .provider-description p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
 
 /* Form rows: tighter vertical rhythm + smaller labels */
-.blogforge-ai-admin .blogforge-ai-form-row { margin-bottom: 12px; }
-.blogforge-ai-admin .blogforge-ai-form-row label { font-size: 13px; margin-bottom: 4px; }
-.blogforge-ai-admin .blogforge-ai-form-row .description,
-.blogforge-ai-admin .blogforge-ai-form-row p.description { font-size: 12px; }
+.codrva-inkflow-admin .codrva-inkflow-form-row { margin-bottom: 12px; }
+.codrva-inkflow-admin .codrva-inkflow-form-row label { font-size: 13px; margin-bottom: 4px; }
+.codrva-inkflow-admin .codrva-inkflow-form-row .description,
+.codrva-inkflow-admin .codrva-inkflow-form-row p.description { font-size: 12px; }
 
 /* Tone / format selection cards: thinner border, less padding */
-.blogforge-ai-admin .tone-card,
-.blogforge-ai-admin .format-card { padding: 9px 12px; border-width: 1px; border-radius: 8px; }
+.codrva-inkflow-admin .tone-card,
+.codrva-inkflow-admin .format-card { padding: 9px 12px; border-width: 1px; border-radius: 8px; }
 
 /* Form-actions bar (Save/Test/etc.): tighter */
-.blogforge-ai-admin .blogforge-ai-form-actions { padding: 12px 14px; }
+.codrva-inkflow-admin .codrva-inkflow-form-actions { padding: 12px 14px; }
 
 /* ============================================================
    2.0 tweaks — denser inputs (2), compact buttons (3),
    subtle Ko-fi banner (4), more density on long pages (5)
    ============================================================ */
 /* (2) Denser form inputs */
-.blogforge-ai-admin .blogforge-ai-form-row input[type="text"],
-.blogforge-ai-admin .blogforge-ai-form-row input[type="password"],
-.blogforge-ai-admin .blogforge-ai-form-row input[type="number"],
-.blogforge-ai-admin .blogforge-ai-form-row input[type="email"],
-.blogforge-ai-admin .blogforge-ai-form-row input[type="url"],
-.blogforge-ai-admin .blogforge-ai-form-row select,
-.blogforge-ai-admin .blogforge-ai-form-row textarea {
+.codrva-inkflow-admin .codrva-inkflow-form-row input[type="text"],
+.codrva-inkflow-admin .codrva-inkflow-form-row input[type="password"],
+.codrva-inkflow-admin .codrva-inkflow-form-row input[type="number"],
+.codrva-inkflow-admin .codrva-inkflow-form-row input[type="email"],
+.codrva-inkflow-admin .codrva-inkflow-form-row input[type="url"],
+.codrva-inkflow-admin .codrva-inkflow-form-row select,
+.codrva-inkflow-admin .codrva-inkflow-form-row textarea {
     padding: 8px 12px;
     font-size: 13px;
     border-radius: 7px;
 }
-.blogforge-ai-admin .blogforge-ai-form-row textarea { min-height: 72px; }
+.codrva-inkflow-admin .codrva-inkflow-form-row textarea { min-height: 72px; }
 
 /* (3) Buttons: compact, auto-width (not full-width); secondary = outline */
-.blogforge-ai-admin .card-actions { display: flex; }
-.blogforge-ai-admin .card-actions .button,
-.blogforge-ai-admin .action-footer .button {
+.codrva-inkflow-admin .card-actions { display: flex; }
+.codrva-inkflow-admin .card-actions .button,
+.codrva-inkflow-admin .action-footer .button {
     width: auto;
     display: inline-flex;
     padding: 7px 16px;
     font-size: 13px;
 }
-.blogforge-ai-admin .blogforge-ai-btn { padding: 8px 18px; font-size: 13px; }
-.blogforge-ai-admin .card-actions .button:not(.button-primary) {
+.codrva-inkflow-admin .codrva-inkflow-btn { padding: 8px 18px; font-size: 13px; }
+.codrva-inkflow-admin .card-actions .button:not(.button-primary) {
     background: #fff !important;
     color: #10b981 !important;
     border: 1px solid #10b981 !important;
 }
-.blogforge-ai-admin .card-actions .button:not(.button-primary):hover {
+.codrva-inkflow-admin .card-actions .button:not(.button-primary):hover {
     background: #ecfdf5 !important;
     color: #059669 !important;
 }
 
 /* (4) Subtle Ko-fi banner */
-.blogforge-ai-admin .blogforge-ai-donation-banner strong { font-size: 13px !important; }
-.blogforge-ai-admin .blogforge-ai-donation-banner span { font-size: 12px !important; }
-.blogforge-ai-admin .blogforge-ai-donation-banner a {
+.codrva-inkflow-admin .codrva-inkflow-donation-banner strong { font-size: 13px !important; }
+.codrva-inkflow-admin .codrva-inkflow-donation-banner span { font-size: 12px !important; }
+.codrva-inkflow-admin .codrva-inkflow-donation-banner a {
     background: #fff !important;
     color: #FF5E5B !important;
     border: 1px solid #FF5E5B !important;
@@ -7998,187 +7998,187 @@ verview Card Icon Styling - Final */
 }
 
 /* (5) More density on long pages */
-.blogforge-ai-admin .blogforge-ai-settings-section { margin-bottom: 10px; padding: 12px 14px; }
-.blogforge-ai-admin .blogforge-ai-two-column { gap: 12px; }
-.blogforge-ai-admin .empty-state { padding: 20px 16px; }
-.blogforge-ai-admin .empty-state .empty-icon .dashicons { font-size: 32px; width: 32px; height: 32px; }
+.codrva-inkflow-admin .codrva-inkflow-settings-section { margin-bottom: 10px; padding: 12px 14px; }
+.codrva-inkflow-admin .codrva-inkflow-two-column { gap: 12px; }
+.codrva-inkflow-admin .empty-state { padding: 20px 16px; }
+.codrva-inkflow-admin .empty-state .empty-icon .dashicons { font-size: 32px; width: 32px; height: 32px; }
 
 /* Header: a bit bigger per feedback (between the slim and original sizes) */
-.blogforge-ai-admin .blogforge-ai-header { padding: 14px 18px; margin-bottom: 14px; }
-.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 18px; }
-.blogforge-ai-admin .blogforge-ai-header h1 .dashicons { font-size: 20px; width: 20px; height: 20px; }
-.blogforge-ai-admin .blogforge-ai-header p { font-size: 12px; opacity: 0.9; }
+.codrva-inkflow-admin .codrva-inkflow-header { padding: 14px 18px; margin-bottom: 14px; }
+.codrva-inkflow-admin .codrva-inkflow-header h1 { font-size: 18px; }
+.codrva-inkflow-admin .codrva-inkflow-header h1 .dashicons { font-size: 20px; width: 20px; height: 20px; }
+.codrva-inkflow-admin .codrva-inkflow-header p { font-size: 12px; opacity: 0.9; }
 
 /* Header: bigger still */
-.blogforge-ai-admin .blogforge-ai-header { padding: 18px 20px; margin-bottom: 16px; }
-.blogforge-ai-admin .blogforge-ai-header h1 { font-size: 21px; }
-.blogforge-ai-admin .blogforge-ai-header h1 .dashicons { font-size: 23px; width: 23px; height: 23px; }
-.blogforge-ai-admin .blogforge-ai-header p { font-size: 13px; opacity: 0.92; }
+.codrva-inkflow-admin .codrva-inkflow-header { padding: 18px 20px; margin-bottom: 16px; }
+.codrva-inkflow-admin .codrva-inkflow-header h1 { font-size: 21px; }
+.codrva-inkflow-admin .codrva-inkflow-header h1 .dashicons { font-size: 23px; width: 23px; height: 23px; }
+.codrva-inkflow-admin .codrva-inkflow-header p { font-size: 13px; opacity: 0.92; }
 
 /* ============================================================
    2.0 modern icons — replace Dashicons glyphs with Lucide-style
    SVGs via CSS mask (markup unchanged; icons inherit currentColor).
    ============================================================ */
-.blogforge-ai-admin .dashicons-edit,
-.blogforge-ai-admin .dashicons-admin-settings,
-.blogforge-ai-admin .dashicons-admin-tools,
-.blogforge-ai-admin .dashicons-admin-generic,
-.blogforge-ai-admin .dashicons-admin-network,
-.blogforge-ai-admin .dashicons-admin-customizer,
-.blogforge-ai-admin .dashicons-admin-post,
-.blogforge-ai-admin .dashicons-networking,
-.blogforge-ai-admin .dashicons-rss,
-.blogforge-ai-admin .dashicons-clock,
-.blogforge-ai-admin .dashicons-calendar-alt,
-.blogforge-ai-admin .dashicons-search,
-.blogforge-ai-admin .dashicons-trash,
-.blogforge-ai-admin .dashicons-tag,
-.blogforge-ai-admin .dashicons-category,
-.blogforge-ai-admin .dashicons-lock,
-.blogforge-ai-admin .dashicons-heart,
-.blogforge-ai-admin .dashicons-download,
-.blogforge-ai-admin .dashicons-upload,
-.blogforge-ai-admin .dashicons-cloud,
-.blogforge-ai-admin .dashicons-format-image,
-.blogforge-ai-admin .dashicons-media-text,
-.blogforge-ai-admin .dashicons-media-default,
-.blogforge-ai-admin .dashicons-media-spreadsheet,
-.blogforge-ai-admin .dashicons-list-view,
-.blogforge-ai-admin .dashicons-chart-bar,
-.blogforge-ai-admin .dashicons-performance,
-.blogforge-ai-admin .dashicons-lightbulb,
-.blogforge-ai-admin .dashicons-info,
-.blogforge-ai-admin .dashicons-info-outline,
-.blogforge-ai-admin .dashicons-editor-help,
-.blogforge-ai-admin .dashicons-sos,
-.blogforge-ai-admin .dashicons-warning,
-.blogforge-ai-admin .dashicons-yes,
-.blogforge-ai-admin .dashicons-yes-alt,
-.blogforge-ai-admin .dashicons-saved,
-.blogforge-ai-admin .dashicons-dismiss,
-.blogforge-ai-admin .dashicons-no-alt,
-.blogforge-ai-admin .dashicons-update,
-.blogforge-ai-admin .dashicons-visibility,
-.blogforge-ai-admin .dashicons-plus-alt,
-.blogforge-ai-admin .dashicons-minus,
-.blogforge-ai-admin .dashicons-arrow-right-alt,
-.blogforge-ai-admin .dashicons-arrow-up-alt2,
-.blogforge-ai-admin .dashicons-arrow-down-alt2,
-.blogforge-ai-admin .dashicons-database,
-.blogforge-ai-admin .dashicons-database-view,
-.blogforge-ai-admin .dashicons-filter,
-.blogforge-ai-admin .dashicons-ellipsis,
-.blogforge-ai-admin .dashicons-format-chat,
-.blogforge-ai-admin .dashicons-businessman,
-.blogforge-ai-admin .dashicons-smiley,
-.blogforge-ai-admin .dashicons-awards,
-.blogforge-ai-admin .dashicons-superhero-alt,
-.blogforge-ai-admin .dashicons-art {
+.codrva-inkflow-admin .dashicons-edit,
+.codrva-inkflow-admin .dashicons-admin-settings,
+.codrva-inkflow-admin .dashicons-admin-tools,
+.codrva-inkflow-admin .dashicons-admin-generic,
+.codrva-inkflow-admin .dashicons-admin-network,
+.codrva-inkflow-admin .dashicons-admin-customizer,
+.codrva-inkflow-admin .dashicons-admin-post,
+.codrva-inkflow-admin .dashicons-networking,
+.codrva-inkflow-admin .dashicons-rss,
+.codrva-inkflow-admin .dashicons-clock,
+.codrva-inkflow-admin .dashicons-calendar-alt,
+.codrva-inkflow-admin .dashicons-search,
+.codrva-inkflow-admin .dashicons-trash,
+.codrva-inkflow-admin .dashicons-tag,
+.codrva-inkflow-admin .dashicons-category,
+.codrva-inkflow-admin .dashicons-lock,
+.codrva-inkflow-admin .dashicons-heart,
+.codrva-inkflow-admin .dashicons-download,
+.codrva-inkflow-admin .dashicons-upload,
+.codrva-inkflow-admin .dashicons-cloud,
+.codrva-inkflow-admin .dashicons-format-image,
+.codrva-inkflow-admin .dashicons-media-text,
+.codrva-inkflow-admin .dashicons-media-default,
+.codrva-inkflow-admin .dashicons-media-spreadsheet,
+.codrva-inkflow-admin .dashicons-list-view,
+.codrva-inkflow-admin .dashicons-chart-bar,
+.codrva-inkflow-admin .dashicons-performance,
+.codrva-inkflow-admin .dashicons-lightbulb,
+.codrva-inkflow-admin .dashicons-info,
+.codrva-inkflow-admin .dashicons-info-outline,
+.codrva-inkflow-admin .dashicons-editor-help,
+.codrva-inkflow-admin .dashicons-sos,
+.codrva-inkflow-admin .dashicons-warning,
+.codrva-inkflow-admin .dashicons-yes,
+.codrva-inkflow-admin .dashicons-yes-alt,
+.codrva-inkflow-admin .dashicons-saved,
+.codrva-inkflow-admin .dashicons-dismiss,
+.codrva-inkflow-admin .dashicons-no-alt,
+.codrva-inkflow-admin .dashicons-update,
+.codrva-inkflow-admin .dashicons-visibility,
+.codrva-inkflow-admin .dashicons-plus-alt,
+.codrva-inkflow-admin .dashicons-minus,
+.codrva-inkflow-admin .dashicons-arrow-right-alt,
+.codrva-inkflow-admin .dashicons-arrow-up-alt2,
+.codrva-inkflow-admin .dashicons-arrow-down-alt2,
+.codrva-inkflow-admin .dashicons-database,
+.codrva-inkflow-admin .dashicons-database-view,
+.codrva-inkflow-admin .dashicons-filter,
+.codrva-inkflow-admin .dashicons-ellipsis,
+.codrva-inkflow-admin .dashicons-format-chat,
+.codrva-inkflow-admin .dashicons-businessman,
+.codrva-inkflow-admin .dashicons-smiley,
+.codrva-inkflow-admin .dashicons-awards,
+.codrva-inkflow-admin .dashicons-superhero-alt,
+.codrva-inkflow-admin .dashicons-art {
     background-color: currentColor;
     -webkit-mask: var(--bf-icon) center / contain no-repeat;
     mask: var(--bf-icon) center / contain no-repeat;
 }
-.blogforge-ai-admin .dashicons-edit::before,
-.blogforge-ai-admin .dashicons-admin-settings::before,
-.blogforge-ai-admin .dashicons-admin-tools::before,
-.blogforge-ai-admin .dashicons-admin-generic::before,
-.blogforge-ai-admin .dashicons-admin-network::before,
-.blogforge-ai-admin .dashicons-admin-customizer::before,
-.blogforge-ai-admin .dashicons-admin-post::before,
-.blogforge-ai-admin .dashicons-networking::before,
-.blogforge-ai-admin .dashicons-rss::before,
-.blogforge-ai-admin .dashicons-clock::before,
-.blogforge-ai-admin .dashicons-calendar-alt::before,
-.blogforge-ai-admin .dashicons-search::before,
-.blogforge-ai-admin .dashicons-trash::before,
-.blogforge-ai-admin .dashicons-tag::before,
-.blogforge-ai-admin .dashicons-category::before,
-.blogforge-ai-admin .dashicons-lock::before,
-.blogforge-ai-admin .dashicons-heart::before,
-.blogforge-ai-admin .dashicons-download::before,
-.blogforge-ai-admin .dashicons-upload::before,
-.blogforge-ai-admin .dashicons-cloud::before,
-.blogforge-ai-admin .dashicons-format-image::before,
-.blogforge-ai-admin .dashicons-media-text::before,
-.blogforge-ai-admin .dashicons-media-default::before,
-.blogforge-ai-admin .dashicons-media-spreadsheet::before,
-.blogforge-ai-admin .dashicons-list-view::before,
-.blogforge-ai-admin .dashicons-chart-bar::before,
-.blogforge-ai-admin .dashicons-performance::before,
-.blogforge-ai-admin .dashicons-lightbulb::before,
-.blogforge-ai-admin .dashicons-info::before,
-.blogforge-ai-admin .dashicons-info-outline::before,
-.blogforge-ai-admin .dashicons-editor-help::before,
-.blogforge-ai-admin .dashicons-sos::before,
-.blogforge-ai-admin .dashicons-warning::before,
-.blogforge-ai-admin .dashicons-yes::before,
-.blogforge-ai-admin .dashicons-yes-alt::before,
-.blogforge-ai-admin .dashicons-saved::before,
-.blogforge-ai-admin .dashicons-dismiss::before,
-.blogforge-ai-admin .dashicons-no-alt::before,
-.blogforge-ai-admin .dashicons-update::before,
-.blogforge-ai-admin .dashicons-visibility::before,
-.blogforge-ai-admin .dashicons-plus-alt::before,
-.blogforge-ai-admin .dashicons-minus::before,
-.blogforge-ai-admin .dashicons-arrow-right-alt::before,
-.blogforge-ai-admin .dashicons-arrow-up-alt2::before,
-.blogforge-ai-admin .dashicons-arrow-down-alt2::before,
-.blogforge-ai-admin .dashicons-database::before,
-.blogforge-ai-admin .dashicons-database-view::before,
-.blogforge-ai-admin .dashicons-filter::before,
-.blogforge-ai-admin .dashicons-ellipsis::before,
-.blogforge-ai-admin .dashicons-format-chat::before,
-.blogforge-ai-admin .dashicons-businessman::before,
-.blogforge-ai-admin .dashicons-smiley::before,
-.blogforge-ai-admin .dashicons-awards::before,
-.blogforge-ai-admin .dashicons-superhero-alt::before,
-.blogforge-ai-admin .dashicons-art::before { content: ""; }
-.blogforge-ai-admin .dashicons-edit{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20h9'/><path d='M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'/></svg>")}
-.blogforge-ai-admin .dashicons-admin-settings{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z'/></svg>")}
-.blogforge-ai-admin .dashicons-admin-tools{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/></svg>")}
-.blogforge-ai-admin .dashicons-admin-generic{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='4' x2='4' y1='21' y2='14'/><line x1='4' x2='4' y1='10' y2='3'/><line x1='12' x2='12' y1='21' y2='12'/><line x1='12' x2='12' y1='8' y2='3'/><line x1='20' x2='20' y1='21' y2='16'/><line x1='20' x2='20' y1='12' y2='3'/><line x1='2' x2='6' y1='14' y2='14'/><line x1='10' x2='14' y1='8' y2='8'/><line x1='18' x2='22' y1='16' y2='16'/></svg>")}
-.blogforge-ai-admin .dashicons-admin-network{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M2 12h20'/><path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'/></svg>")}
-.blogforge-ai-admin .dashicons-admin-customizer{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z'/><path d='M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7'/></svg>")}
-.blogforge-ai-admin .dashicons-admin-post,.blogforge-ai-admin .dashicons-media-text{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v5h5'/><line x1='8' x2='16' y1='13' y2='13'/><line x1='8' x2='16' y1='17' y2='17'/></svg>")}
-.blogforge-ai-admin .dashicons-media-default{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v5h5'/></svg>")}
-.blogforge-ai-admin .dashicons-media-spreadsheet{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/><path d='M3 15h18'/><path d='M12 3v18'/></svg>")}
-.blogforge-ai-admin .dashicons-networking{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='18' cy='5' r='3'/><circle cx='6' cy='12' r='3'/><circle cx='18' cy='19' r='3'/><line x1='8.6' x2='15.4' y1='13.5' y2='17.5'/><line x1='15.4' x2='8.6' y1='6.5' y2='10.5'/></svg>")}
-.blogforge-ai-admin .dashicons-rss{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 11a9 9 0 0 1 9 9'/><path d='M4 4a16 16 0 0 1 16 16'/><circle cx='5' cy='19' r='1'/></svg>")}
-.blogforge-ai-admin .dashicons-clock{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='12 6 12 12 16 14'/></svg>")}
-.blogforge-ai-admin .dashicons-calendar-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='18' x='3' y='4' rx='2'/><line x1='16' x2='16' y1='2' y2='6'/><line x1='8' x2='8' y1='2' y2='6'/><line x1='3' x2='21' y1='10' y2='10'/></svg>")}
-.blogforge-ai-admin .dashicons-search{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.3-4.3'/></svg>")}
-.blogforge-ai-admin .dashicons-trash{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/><path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/></svg>")}
-.blogforge-ai-admin .dashicons-tag{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z'/><circle cx='7.5' cy='7.5' r='1.5'/></svg>")}
-.blogforge-ai-admin .dashicons-category{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/></svg>")}
-.blogforge-ai-admin .dashicons-lock{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='11' x='3' y='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>")}
-.blogforge-ai-admin .dashicons-heart{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/></svg>")}
-.blogforge-ai-admin .dashicons-download{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='7 10 12 15 17 10'/><line x1='12' x2='12' y1='15' y2='3'/></svg>")}
-.blogforge-ai-admin .dashicons-upload{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='17 8 12 3 7 8'/><line x1='12' x2='12' y1='3' y2='15'/></svg>")}
-.blogforge-ai-admin .dashicons-cloud{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/></svg>")}
-.blogforge-ai-admin .dashicons-format-image{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='18' x='3' y='3' rx='2'/><circle cx='9' cy='9' r='2'/><path d='m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21'/></svg>")}
-.blogforge-ai-admin .dashicons-list-view{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='8' x2='21' y1='6' y2='6'/><line x1='8' x2='21' y1='12' y2='12'/><line x1='8' x2='21' y1='18' y2='18'/><line x1='3' x2='3.01' y1='6' y2='6'/><line x1='3' x2='3.01' y1='12' y2='12'/><line x1='3' x2='3.01' y1='18' y2='18'/></svg>")}
-.blogforge-ai-admin .dashicons-chart-bar{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='12' x2='12' y1='20' y2='10'/><line x1='18' x2='18' y1='20' y2='4'/><line x1='6' x2='6' y1='20' y2='16'/></svg>")}
-.blogforge-ai-admin .dashicons-performance{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-4l-3 9L9 3l-3 9H2'/></svg>")}
-.blogforge-ai-admin .dashicons-lightbulb{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18h6'/><path d='M10 22h4'/><path d='M15.1 14c.2-1 .7-1.7 1.4-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.8 1.2 1.5 1.4 2.5'/></svg>")}
-.blogforge-ai-admin .dashicons-info,.blogforge-ai-admin .dashicons-info-outline{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>")}
-.blogforge-ai-admin .dashicons-editor-help,.blogforge-ai-admin .dashicons-sos{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3'/><path d='M12 17h.01'/></svg>")}
-.blogforge-ai-admin .dashicons-warning{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z'/><path d='M12 9v4'/><path d='M12 17h.01'/></svg>")}
-.blogforge-ai-admin .dashicons-yes{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>")}
-.blogforge-ai-admin .dashicons-yes-alt,.blogforge-ai-admin .dashicons-saved{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m9 12 2 2 4-4'/></svg>")}
-.blogforge-ai-admin .dashicons-dismiss{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m15 9-6 6'/><path d='m9 9 6 6'/></svg>")}
-.blogforge-ai-admin .dashicons-no-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 6 6 18'/><path d='m6 6 12 12'/></svg>")}
-.blogforge-ai-admin .dashicons-update{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'/><path d='M21 3v5h-5'/><path d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'/><path d='M8 16H3v5'/></svg>")}
-.blogforge-ai-admin .dashicons-visibility{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z'/><circle cx='12' cy='12' r='3'/></svg>")}
-.blogforge-ai-admin .dashicons-plus-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/><path d='M12 5v14'/></svg>")}
-.blogforge-ai-admin .dashicons-minus{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/></svg>")}
-.blogforge-ai-admin .dashicons-arrow-right-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/><path d='m12 5 7 7-7 7'/></svg>")}
-.blogforge-ai-admin .dashicons-arrow-up-alt2{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m18 15-6-6-6 6'/></svg>")}
-.blogforge-ai-admin .dashicons-arrow-down-alt2{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")}
-.blogforge-ai-admin .dashicons-database,.blogforge-ai-admin .dashicons-database-view{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><ellipse cx='12' cy='5' rx='9' ry='3'/><path d='M3 5v14a9 3 0 0 0 18 0V5'/><path d='M3 12a9 3 0 0 0 18 0'/></svg>")}
-.blogforge-ai-admin .dashicons-filter{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3'/></svg>")}
-.blogforge-ai-admin .dashicons-ellipsis{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/><circle cx='5' cy='12' r='1'/></svg>")}
-.blogforge-ai-admin .dashicons-format-chat{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/></svg>")}
-.blogforge-ai-admin .dashicons-businessman{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>")}
-.blogforge-ai-admin .dashicons-smiley{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M8 14s1.5 2 4 2 4-2 4-2'/><line x1='9' x2='9.01' y1='9' y2='9'/><line x1='15' x2='15.01' y1='9' y2='9'/></svg>")}
-.blogforge-ai-admin .dashicons-awards,.blogforge-ai-admin .dashicons-superhero-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='6'/><path d='M15.5 13 17 22l-5-3-5 3 1.5-9'/></svg>")}
-.blogforge-ai-admin .dashicons-art{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='13.5' cy='6.5' r='1'/><circle cx='17.5' cy='10.5' r='1'/><circle cx='8.5' cy='7.5' r='1'/><circle cx='6.5' cy='12.5' r='1'/><path d='M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.6h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z'/></svg>")}
+.codrva-inkflow-admin .dashicons-edit::before,
+.codrva-inkflow-admin .dashicons-admin-settings::before,
+.codrva-inkflow-admin .dashicons-admin-tools::before,
+.codrva-inkflow-admin .dashicons-admin-generic::before,
+.codrva-inkflow-admin .dashicons-admin-network::before,
+.codrva-inkflow-admin .dashicons-admin-customizer::before,
+.codrva-inkflow-admin .dashicons-admin-post::before,
+.codrva-inkflow-admin .dashicons-networking::before,
+.codrva-inkflow-admin .dashicons-rss::before,
+.codrva-inkflow-admin .dashicons-clock::before,
+.codrva-inkflow-admin .dashicons-calendar-alt::before,
+.codrva-inkflow-admin .dashicons-search::before,
+.codrva-inkflow-admin .dashicons-trash::before,
+.codrva-inkflow-admin .dashicons-tag::before,
+.codrva-inkflow-admin .dashicons-category::before,
+.codrva-inkflow-admin .dashicons-lock::before,
+.codrva-inkflow-admin .dashicons-heart::before,
+.codrva-inkflow-admin .dashicons-download::before,
+.codrva-inkflow-admin .dashicons-upload::before,
+.codrva-inkflow-admin .dashicons-cloud::before,
+.codrva-inkflow-admin .dashicons-format-image::before,
+.codrva-inkflow-admin .dashicons-media-text::before,
+.codrva-inkflow-admin .dashicons-media-default::before,
+.codrva-inkflow-admin .dashicons-media-spreadsheet::before,
+.codrva-inkflow-admin .dashicons-list-view::before,
+.codrva-inkflow-admin .dashicons-chart-bar::before,
+.codrva-inkflow-admin .dashicons-performance::before,
+.codrva-inkflow-admin .dashicons-lightbulb::before,
+.codrva-inkflow-admin .dashicons-info::before,
+.codrva-inkflow-admin .dashicons-info-outline::before,
+.codrva-inkflow-admin .dashicons-editor-help::before,
+.codrva-inkflow-admin .dashicons-sos::before,
+.codrva-inkflow-admin .dashicons-warning::before,
+.codrva-inkflow-admin .dashicons-yes::before,
+.codrva-inkflow-admin .dashicons-yes-alt::before,
+.codrva-inkflow-admin .dashicons-saved::before,
+.codrva-inkflow-admin .dashicons-dismiss::before,
+.codrva-inkflow-admin .dashicons-no-alt::before,
+.codrva-inkflow-admin .dashicons-update::before,
+.codrva-inkflow-admin .dashicons-visibility::before,
+.codrva-inkflow-admin .dashicons-plus-alt::before,
+.codrva-inkflow-admin .dashicons-minus::before,
+.codrva-inkflow-admin .dashicons-arrow-right-alt::before,
+.codrva-inkflow-admin .dashicons-arrow-up-alt2::before,
+.codrva-inkflow-admin .dashicons-arrow-down-alt2::before,
+.codrva-inkflow-admin .dashicons-database::before,
+.codrva-inkflow-admin .dashicons-database-view::before,
+.codrva-inkflow-admin .dashicons-filter::before,
+.codrva-inkflow-admin .dashicons-ellipsis::before,
+.codrva-inkflow-admin .dashicons-format-chat::before,
+.codrva-inkflow-admin .dashicons-businessman::before,
+.codrva-inkflow-admin .dashicons-smiley::before,
+.codrva-inkflow-admin .dashicons-awards::before,
+.codrva-inkflow-admin .dashicons-superhero-alt::before,
+.codrva-inkflow-admin .dashicons-art::before { content: ""; }
+.codrva-inkflow-admin .dashicons-edit{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20h9'/><path d='M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'/></svg>")}
+.codrva-inkflow-admin .dashicons-admin-settings{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z'/></svg>")}
+.codrva-inkflow-admin .dashicons-admin-tools{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/></svg>")}
+.codrva-inkflow-admin .dashicons-admin-generic{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='4' x2='4' y1='21' y2='14'/><line x1='4' x2='4' y1='10' y2='3'/><line x1='12' x2='12' y1='21' y2='12'/><line x1='12' x2='12' y1='8' y2='3'/><line x1='20' x2='20' y1='21' y2='16'/><line x1='20' x2='20' y1='12' y2='3'/><line x1='2' x2='6' y1='14' y2='14'/><line x1='10' x2='14' y1='8' y2='8'/><line x1='18' x2='22' y1='16' y2='16'/></svg>")}
+.codrva-inkflow-admin .dashicons-admin-network{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M2 12h20'/><path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'/></svg>")}
+.codrva-inkflow-admin .dashicons-admin-customizer{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z'/><path d='M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7'/></svg>")}
+.codrva-inkflow-admin .dashicons-admin-post,.codrva-inkflow-admin .dashicons-media-text{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v5h5'/><line x1='8' x2='16' y1='13' y2='13'/><line x1='8' x2='16' y1='17' y2='17'/></svg>")}
+.codrva-inkflow-admin .dashicons-media-default{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v5h5'/></svg>")}
+.codrva-inkflow-admin .dashicons-media-spreadsheet{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/><path d='M3 15h18'/><path d='M12 3v18'/></svg>")}
+.codrva-inkflow-admin .dashicons-networking{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='18' cy='5' r='3'/><circle cx='6' cy='12' r='3'/><circle cx='18' cy='19' r='3'/><line x1='8.6' x2='15.4' y1='13.5' y2='17.5'/><line x1='15.4' x2='8.6' y1='6.5' y2='10.5'/></svg>")}
+.codrva-inkflow-admin .dashicons-rss{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 11a9 9 0 0 1 9 9'/><path d='M4 4a16 16 0 0 1 16 16'/><circle cx='5' cy='19' r='1'/></svg>")}
+.codrva-inkflow-admin .dashicons-clock{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='12 6 12 12 16 14'/></svg>")}
+.codrva-inkflow-admin .dashicons-calendar-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='18' x='3' y='4' rx='2'/><line x1='16' x2='16' y1='2' y2='6'/><line x1='8' x2='8' y1='2' y2='6'/><line x1='3' x2='21' y1='10' y2='10'/></svg>")}
+.codrva-inkflow-admin .dashicons-search{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.3-4.3'/></svg>")}
+.codrva-inkflow-admin .dashicons-trash{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/><path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/></svg>")}
+.codrva-inkflow-admin .dashicons-tag{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z'/><circle cx='7.5' cy='7.5' r='1.5'/></svg>")}
+.codrva-inkflow-admin .dashicons-category{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/></svg>")}
+.codrva-inkflow-admin .dashicons-lock{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='11' x='3' y='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>")}
+.codrva-inkflow-admin .dashicons-heart{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/></svg>")}
+.codrva-inkflow-admin .dashicons-download{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='7 10 12 15 17 10'/><line x1='12' x2='12' y1='15' y2='3'/></svg>")}
+.codrva-inkflow-admin .dashicons-upload{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='17 8 12 3 7 8'/><line x1='12' x2='12' y1='3' y2='15'/></svg>")}
+.codrva-inkflow-admin .dashicons-cloud{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/></svg>")}
+.codrva-inkflow-admin .dashicons-format-image{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='18' x='3' y='3' rx='2'/><circle cx='9' cy='9' r='2'/><path d='m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21'/></svg>")}
+.codrva-inkflow-admin .dashicons-list-view{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='8' x2='21' y1='6' y2='6'/><line x1='8' x2='21' y1='12' y2='12'/><line x1='8' x2='21' y1='18' y2='18'/><line x1='3' x2='3.01' y1='6' y2='6'/><line x1='3' x2='3.01' y1='12' y2='12'/><line x1='3' x2='3.01' y1='18' y2='18'/></svg>")}
+.codrva-inkflow-admin .dashicons-chart-bar{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='12' x2='12' y1='20' y2='10'/><line x1='18' x2='18' y1='20' y2='4'/><line x1='6' x2='6' y1='20' y2='16'/></svg>")}
+.codrva-inkflow-admin .dashicons-performance{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-4l-3 9L9 3l-3 9H2'/></svg>")}
+.codrva-inkflow-admin .dashicons-lightbulb{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18h6'/><path d='M10 22h4'/><path d='M15.1 14c.2-1 .7-1.7 1.4-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.8 1.2 1.5 1.4 2.5'/></svg>")}
+.codrva-inkflow-admin .dashicons-info,.codrva-inkflow-admin .dashicons-info-outline{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>")}
+.codrva-inkflow-admin .dashicons-editor-help,.codrva-inkflow-admin .dashicons-sos{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3'/><path d='M12 17h.01'/></svg>")}
+.codrva-inkflow-admin .dashicons-warning{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z'/><path d='M12 9v4'/><path d='M12 17h.01'/></svg>")}
+.codrva-inkflow-admin .dashicons-yes{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>")}
+.codrva-inkflow-admin .dashicons-yes-alt,.codrva-inkflow-admin .dashicons-saved{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m9 12 2 2 4-4'/></svg>")}
+.codrva-inkflow-admin .dashicons-dismiss{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m15 9-6 6'/><path d='m9 9 6 6'/></svg>")}
+.codrva-inkflow-admin .dashicons-no-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 6 6 18'/><path d='m6 6 12 12'/></svg>")}
+.codrva-inkflow-admin .dashicons-update{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'/><path d='M21 3v5h-5'/><path d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'/><path d='M8 16H3v5'/></svg>")}
+.codrva-inkflow-admin .dashicons-visibility{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z'/><circle cx='12' cy='12' r='3'/></svg>")}
+.codrva-inkflow-admin .dashicons-plus-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/><path d='M12 5v14'/></svg>")}
+.codrva-inkflow-admin .dashicons-minus{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/></svg>")}
+.codrva-inkflow-admin .dashicons-arrow-right-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/><path d='m12 5 7 7-7 7'/></svg>")}
+.codrva-inkflow-admin .dashicons-arrow-up-alt2{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m18 15-6-6-6 6'/></svg>")}
+.codrva-inkflow-admin .dashicons-arrow-down-alt2{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")}
+.codrva-inkflow-admin .dashicons-database,.codrva-inkflow-admin .dashicons-database-view{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><ellipse cx='12' cy='5' rx='9' ry='3'/><path d='M3 5v14a9 3 0 0 0 18 0V5'/><path d='M3 12a9 3 0 0 0 18 0'/></svg>")}
+.codrva-inkflow-admin .dashicons-filter{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3'/></svg>")}
+.codrva-inkflow-admin .dashicons-ellipsis{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/><circle cx='5' cy='12' r='1'/></svg>")}
+.codrva-inkflow-admin .dashicons-format-chat{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/></svg>")}
+.codrva-inkflow-admin .dashicons-businessman{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>")}
+.codrva-inkflow-admin .dashicons-smiley{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M8 14s1.5 2 4 2 4-2 4-2'/><line x1='9' x2='9.01' y1='9' y2='9'/><line x1='15' x2='15.01' y1='9' y2='9'/></svg>")}
+.codrva-inkflow-admin .dashicons-awards,.codrva-inkflow-admin .dashicons-superhero-alt{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='6'/><path d='M15.5 13 17 22l-5-3-5 3 1.5-9'/></svg>")}
+.codrva-inkflow-admin .dashicons-art{--bf-icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='13.5' cy='6.5' r='1'/><circle cx='17.5' cy='10.5' r='1'/><circle cx='8.5' cy='7.5' r='1'/><circle cx='6.5' cy='12.5' r='1'/><path d='M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.6h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z'/></svg>")}

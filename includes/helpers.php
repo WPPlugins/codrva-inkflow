@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Helper Functions
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Sanitize and validate input data
  */
-class BlogForgeAI_Helpers {
+class CodrvaInkflow_Helpers {
     
     /**
      * Sanitize text input
@@ -102,7 +102,7 @@ class BlogForgeAI_Helpers {
     /**
      * Validate nonce
      */
-    public static function validateNonce($nonce, $action = 'blogforge_ai_nonce') {
+    public static function validateNonce($nonce, $action = 'codrva_inkflow_nonce') {
         return function_exists('wp_verify_nonce') ? wp_verify_nonce($nonce, $action) : false;
     }
     
@@ -133,6 +133,35 @@ class BlogForgeAI_Helpers {
     /**
      * Encrypt sensitive data
      */
+    /**
+     * Authenticated encryption (AES-256-GCM). Output: "v2:" + base64(iv[12] + tag[16] + ciphertext).
+     * Returns null when OpenSSL GCM is not available, so callers can fall back.
+     */
+    public static function encryptDataV2($data, $key) {
+        if (!function_exists('openssl_encrypt') || !in_array('aes-256-gcm', array_map('strtolower', openssl_get_cipher_methods()), true)) {
+            return null;
+        }
+        $iv = random_bytes(12);
+        $tag = '';
+        $cipher = openssl_encrypt((string) $data, 'aes-256-gcm', hash('sha256', $key, true), OPENSSL_RAW_DATA, $iv, $tag, '', 16);
+        if ($cipher === false) {
+            return null;
+        }
+        return 'v2:' . base64_encode($iv . $tag . $cipher);
+    }
+
+    /** Decrypts encryptDataV2 output; false if the value was tampered with or the key is wrong. */
+    public static function decryptDataV2($value, $key) {
+        if (!is_string($value) || strpos($value, 'v2:') !== 0 || !function_exists('openssl_decrypt')) {
+            return false;
+        }
+        $raw = base64_decode(substr($value, 3), true);
+        if ($raw === false || strlen($raw) < 29) {
+            return false;
+        }
+        return openssl_decrypt(substr($raw, 28), 'aes-256-gcm', hash('sha256', $key, true), OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
+    }
+
     public static function encryptData($data, $key = null) {
         if ($key === null) {
             $key = function_exists('wp_salt') ? wp_salt('auth') : self::generateSecureKey();
@@ -243,7 +272,7 @@ class BlogForgeAI_Helpers {
         if (!function_exists('get_option')) {
             return $default;
         }
-        $options = get_option('blogforge_ai_settings', array());
+        $options = get_option('codrva_inkflow_settings', array());
         return isset($options[$key]) ? $options[$key] : $default;
     }
     
@@ -254,9 +283,9 @@ class BlogForgeAI_Helpers {
         if (!function_exists('get_option') || !function_exists('update_option')) {
             return false;
         }
-        $options = get_option('blogforge_ai_settings', array());
+        $options = get_option('codrva_inkflow_settings', array());
         $options[$key] = $value;
-        return update_option('blogforge_ai_settings', $options);
+        return update_option('codrva_inkflow_settings', $options);
     }
     
     /**
@@ -266,9 +295,9 @@ class BlogForgeAI_Helpers {
         if (!function_exists('get_option') || !function_exists('update_option')) {
             return false;
         }
-        $options = get_option('blogforge_ai_settings', array());
+        $options = get_option('codrva_inkflow_settings', array());
         unset($options[$key]);
-        return update_option('blogforge_ai_settings', $options);
+        return update_option('codrva_inkflow_settings', $options);
     }
     
     /**
@@ -386,8 +415,8 @@ class BlogForgeAI_Helpers {
      * Log error with context
      */
     public static function logError($message, $context = array()) {
-        if (class_exists('BlogForgeAI_Logger')) {
-            BlogForgeAI_Logger::error($message, $context);
+        if (class_exists('CodrvaInkflow_Logger')) {
+            CodrvaInkflow_Logger::error($message, $context);
         } else {
         }
     }

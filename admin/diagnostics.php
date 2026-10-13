@@ -24,8 +24,8 @@ $diagnostics = array();
 
 try {
     // Test 1: Settings Manager
-    if (class_exists('BlogForgeAI_SettingsManager')) {
-        $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+    if (class_exists('CodrvaInkflow_SettingsManager')) {
+        $settingsManager = CodrvaInkflow_SettingsManager::getInstance();
         $diagnostics['settings_manager'] = array(
             'status' => 'success',
             'label' => 'Settings Manager',
@@ -79,9 +79,9 @@ try {
                 $providerInstance = null;
                 try {
                     switch ($key) {
-                        case 'openai': $providerInstance = new BlogForgeAI_OpenAIProvider($decryptedKey, $config['settings'] ?? []); break;
-                        case 'gemini': $providerInstance = new BlogForgeAI_GeminiProvider($decryptedKey, $config['settings'] ?? []); break;
-                        case 'claude': $providerInstance = new BlogForgeAI_ClaudeProvider($decryptedKey, $config['settings'] ?? []); break;
+                        case 'openai': $providerInstance = new CodrvaInkflow_OpenAIProvider($decryptedKey, $config['settings'] ?? []); break;
+                        case 'gemini': $providerInstance = new CodrvaInkflow_GeminiProvider($decryptedKey, $config['settings'] ?? []); break;
+                        case 'claude': $providerInstance = new CodrvaInkflow_ClaudeProvider($decryptedKey, $config['settings'] ?? []); break;
                     }
                     if ($providerInstance) {
                         $validationResult = $providerInstance->validateCredentials();
@@ -178,9 +178,9 @@ try {
     }
     
     // Test 5: Provider Registry
-    if (class_exists('BlogForgeAI_ProviderRegistry')) {
+    if (class_exists('CodrvaInkflow_ProviderRegistry')) {
         try {
-            $registry = BlogForgeAI_ProviderRegistry::getInstance();
+            $registry = CodrvaInkflow_ProviderRegistry::getInstance();
             $regAI = $registry->getAvailableAIProviders();
             $regImg = $registry->getAvailableImageProviders();
             
@@ -209,7 +209,7 @@ try {
     
     // Test 6: Database Access
     try {
-        $testKey = 'blogforge_ai_test_' . time();
+        $testKey = 'codrva_inkflow_test_' . time();
         $testValue = array('test' => 'data', 'timestamp' => time());
         $basicSave = update_option($testKey, $testValue);
         $basicRead = get_option($testKey);
@@ -292,8 +292,8 @@ if ($errorCount > 0) {
 }
 ?>
 
-<div class="blogforge-ai-admin">
-    <div class="blogforge-ai-header">
+<div class="codrva-inkflow-admin">
+    <div class="codrva-inkflow-header">
         <h1>
             <span class="dashicons dashicons-admin-tools"></span>
             <?php esc_html_e('System Diagnostics', 'codrva-inkflow'); ?>
@@ -301,10 +301,10 @@ if ($errorCount > 0) {
         <p><?php esc_html_e('Check the health and configuration of your Codrva Inkflow installation.', 'codrva-inkflow'); ?></p>
     </div>
 
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/header-banner.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/header-banner.php'; ?>
 
     <!-- Status Overview -->
-    <div class="blogforge-ai-card status-overview-card">
+    <div class="codrva-inkflow-card status-overview-card">
         <div class="status-overview-content">
             <div class="status-indicator <?php echo esc_attr($overallStatus === 'active' ? 'active' : ($overallStatus === 'error' ? 'error' : 'warning')); ?>">
                 <span class="dashicons <?php echo esc_attr($overallIcon); ?>"></span>
@@ -333,10 +333,10 @@ if ($errorCount > 0) {
         </div>
     </div>
 
-    <div class="blogforge-ai-two-column">
-        <div class="blogforge-ai-main-content">
+    <div class="codrva-inkflow-two-column">
+        <div class="codrva-inkflow-main-content">
             <!-- Health Checks Card -->
-            <div class="blogforge-ai-card">
+            <div class="codrva-inkflow-card">
                 <div class="card-header">
                     <h3><span class="dashicons dashicons-heart"></span><?php esc_html_e('Health Checks', 'codrva-inkflow'); ?></h3>
                     <div class="header-actions">
@@ -377,7 +377,7 @@ if ($errorCount > 0) {
 
             <!-- AI Provider Details Card -->
             <?php if (!empty($providerDetails)): ?>
-            <div class="blogforge-ai-card">
+            <div class="codrva-inkflow-card">
                 <div class="card-header">
                     <h3><span class="dashicons dashicons-cloud"></span><?php esc_html_e('AI Provider Details', 'codrva-inkflow'); ?></h3>
                     <div class="header-actions">
@@ -438,7 +438,7 @@ if ($errorCount > 0) {
 
             <!-- Image Provider Details Card -->
             <?php if (!empty($imageProviderDetails)): ?>
-            <div class="blogforge-ai-card">
+            <div class="codrva-inkflow-card">
                 <div class="card-header">
                     <h3><span class="dashicons dashicons-format-image"></span><?php esc_html_e('Image Provider Details', 'codrva-inkflow'); ?></h3>
                     <div class="header-actions">
@@ -493,7 +493,7 @@ if ($errorCount > 0) {
             <?php endif; ?>
         </div>
 
-        <div class="blogforge-ai-sidebar">
+        <div class="codrva-inkflow-sidebar">
             <!-- Quick Actions -->
             <div class="sidebar-card">
                 <div class="card-header">
@@ -504,11 +504,11 @@ if ($errorCount > 0) {
                         <span class="dashicons dashicons-update"></span>
                         <?php esc_html_e('Re-run Diagnostics', 'codrva-inkflow'); ?>
                     </button>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-settings')); ?>" class="diag-action-btn">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-settings')); ?>" class="diag-action-btn">
                         <span class="dashicons dashicons-admin-settings"></span>
                         <?php esc_html_e('Go to Settings', 'codrva-inkflow'); ?>
                     </a>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=blogforge-ai-logs')); ?>" class="diag-action-btn">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=codrva-inkflow-logs')); ?>" class="diag-action-btn">
                         <span class="dashicons dashicons-media-text"></span>
                         <?php esc_html_e('View Logs', 'codrva-inkflow'); ?>
                     </a>
@@ -581,5 +581,5 @@ if ($errorCount > 0) {
         </div>
     </div>
     
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/footer-card.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/footer-card.php'; ?>
 </div>

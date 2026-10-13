@@ -2,7 +2,7 @@
 /**
  * Codrva Inkflow Feed Processing Engine
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Feed Processing Engine
  */
-class BlogForgeAI_FeedEngine {
+class CodrvaInkflow_FeedEngine {
     
     private $promptBuilder;
     private $aiHandler;
@@ -21,9 +21,9 @@ class BlogForgeAI_FeedEngine {
     private $processedHashes = array();
     
     public function __construct() {
-        $this->promptBuilder = new BlogForgeAI_PromptBuilder();
-        $this->aiHandler = new BlogForgeAI_Handler();
-        $this->imageGenerator = new BlogForgeAI_ImageGenerator();
+        $this->promptBuilder = new CodrvaInkflow_PromptBuilder();
+        $this->aiHandler = new CodrvaInkflow_Handler();
+        $this->imageGenerator = new CodrvaInkflow_ImageGenerator();
         $this->loadProcessedHashes();
     }
     
@@ -31,13 +31,13 @@ class BlogForgeAI_FeedEngine {
      * Check if AI providers are available before processing
      */
     private function checkProviderAvailability() {
-        $providerRegistry = BlogForgeAI_ProviderRegistry::getInstance();
+        $providerRegistry = CodrvaInkflow_ProviderRegistry::getInstance();
         $providerStatus = $providerRegistry->getProviderStatusSummary();
         
         if (!$providerStatus['has_ai_providers']) {
             return class_exists('WP_Error') ? new WP_Error('no_providers', 
                 __('No AI providers are configured. Please configure at least one AI provider in Settings to process feeds.', 'codrva-inkflow'),
-                array('settings_url' => function_exists('admin_url') ? admin_url('admin.php?page=blogforge-ai-settings&tab=ai-providers') : '#')
+                array('settings_url' => function_exists('admin_url') ? admin_url('admin.php?page=codrva-inkflow-settings&tab=ai-providers') : '#')
             ) : false;
         }
         
@@ -54,7 +54,7 @@ class BlogForgeAI_FeedEngine {
             return $providerCheck;
         }
         
-        $feeds = BlogForgeAI_Database::getFeedSources('active');
+        $feeds = CodrvaInkflow_Database::getFeedSources('active');
         $results = array(
             'processed' => 0,
             'generated' => 0,
@@ -85,7 +85,7 @@ class BlogForgeAI_FeedEngine {
             }
         }
         
-        BlogForgeAI_Logger::info('Feed processing completed', $results);
+        CodrvaInkflow_Logger::info('Feed processing completed', $results);
         return $results;
     }
     
@@ -99,7 +99,7 @@ class BlogForgeAI_FeedEngine {
             return $providerCheck;
         }
         
-        $feed = BlogForgeAI_Database::getFeedSource($feedId);
+        $feed = CodrvaInkflow_Database::getFeedSource($feedId);
         
         if (!$feed) {
             return new WP_Error('feed_not_found', __('Feed not found', 'codrva-inkflow'));
@@ -118,8 +118,8 @@ class BlogForgeAI_FeedEngine {
             $result = $this->processFeedItems($feedData, $feed);
             
             // Update feed status
-            BlogForgeAI_Database::updateFeedLastChecked($feedId, $feedData['last_item_date']);
-            BlogForgeAI_Database::updateFeedSource($feedId, array(
+            CodrvaInkflow_Database::updateFeedLastChecked($feedId, $feedData['last_item_date']);
+            CodrvaInkflow_Database::updateFeedSource($feedId, array(
                 'status' => 'active',
                 'error_count' => 0,
                 'feed_title' => $feedData['title']
@@ -300,7 +300,7 @@ class BlogForgeAI_FeedEngine {
      * Process feed items
      */
     private function processFeedItems($feedData, $feed) {
-        $settings = BlogForgeAI_Helpers::getOption('feed_settings', array());
+        $settings = CodrvaInkflow_Helpers::getOption('feed_settings', array());
         $maxPostsPerFeed = $settings['max_posts_per_feed'] ?? 3;
         $enableDuplicateDetection = $settings['enable_duplicate_detection'] ?? true;
         
@@ -316,6 +316,11 @@ class BlogForgeAI_FeedEngine {
             if ($processed >= $maxPostsPerFeed) {
                 break;
             }
+            // Site-wide daily cap for automated posting (Settings > AI Disclosure)
+            if (CodrvaInkflow_Compliance::dailyCapReached()) {
+                CodrvaInkflow_Logger::info('Feed processing stopped: daily limit for automated posts reached');
+                break;
+            }
             
             // Check for duplicates
             if ($enableDuplicateDetection && $this->isDuplicateContent($item)) {
@@ -328,11 +333,20 @@ class BlogForgeAI_FeedEngine {
             
             if (is_wp_error($generationResult)) {
                 $result['errors']++;
-                BlogForgeAI_Logger::warning('Feed item processing failed', array(
+                CodrvaInkflow_Logger::warning('Feed item processing failed', array(
                     'feed_id' => $feed['id'],
                     'item_title' => $item['title'],
                     'error' => $generationResult->get_error_message()
                 ));
+                // Stop paying for the same broken item on every run: give up after 3 attempts.
+                $failures = get_option('codrva_inkflow_feed_failures', array());
+                $failures = is_array($failures) ? $failures : array();
+                $failures[$item['hash']] = ($failures[$item['hash']] ?? 0) + 1;
+                if ($failures[$item['hash']] >= 3) {
+                    $this->markContentAsProcessed($item);
+                    unset($failures[$item['hash']]);
+                }
+                update_option('codrva_inkflow_feed_failures', array_slice($failures, -200, null, true), false);
             } else {
                 $result['generated']++;
                 $this->markContentAsProcessed($item);
@@ -375,7 +389,7 @@ class BlogForgeAI_FeedEngine {
             // Generate and set featured image
             $this->generateFeedItemImage($postId, $item);
             
-            BlogForgeAI_Logger::info('Feed content generated', array(
+            CodrvaInkflow_Logger::info('Feed content generated', array(
                 'feed_id' => $feed['id'],
                 'post_id' => $postId,
                 'original_title' => $item['title'],
@@ -411,19 +425,28 @@ class BlogForgeAI_FeedEngine {
      * Build rewriting prompt
      */
     private function buildRewritingPrompt($item, $keywords) {
-        $prompt = "You are an expert SEO content writer. Rewrite the following article to create completely original, high-quality content while maintaining the core information and value. The new article should be unique and pass plagiarism checks.\n\n";
-        $prompt .= "Original Title: " . $item['title'] . "\n\n";
-        $prompt .= "Original Content: " . wp_strip_all_tags($item['content']) . "\n\n";
+        // A short, original summary with commentary that credits the source, not a full rewrite. Spinning a
+        // whole article ("scraping feeds") is named in Google's spam policies, and the text stays the
+        // publisher's copyright however much it is reworded.
+        $source = wp_strip_all_tags($item['content']);
+        if (function_exists('mb_substr')) {
+            $source = mb_substr($source, 0, 6000);
+        }
+        $prompt = "Write a short, original news summary with commentary for our readers, based on the source article below.\n\n";
+        $prompt .= "Source title: " . $item['title'] . "\n\n";
+        $prompt .= "Source text:\n" . $source . "\n\n";
         $prompt .= "Instructions:\n";
-        $prompt .= "1. Create a new, engaging title that captures the essence of the original. The title should be the very first line of your response.\n";
-        $prompt .= "2. Rewrite the content completely using different words, sentence structures, and examples.\n";
-        $prompt .= "3. Maintain the factual accuracy and key points\n";
-        $prompt .= "4. Aim for a word count of 1500-2000 words.\n";
-        $prompt .= "5. Include these keywords naturally: " . implode(', ', $keywords) . "\n";
-        $prompt .= "6. Add a compelling introduction and conclusion\n";
-        $prompt .= "7. Use bullet points and numbered lists where appropriate\n";
-        $prompt .= "8. **Formatting:** Use Markdown for all formatting. **DO NOT USE HTML TAGS.** Use `##` for main sections, `###` for sub-sections, and `*` for bullet points.\n\n";
-        $prompt .= "Begin the rewritten article now, starting with the new title on the first line.";
+        $prompt .= "1. First line: a new, accurate headline (no clickbait). Then the article.\n";
+        $prompt .= "2. Length: 300-600 words. Keep it shorter if the source has little information; never pad.\n";
+        $prompt .= "3. Explain what happened, why it matters and who it affects, in your own words. Add useful background where you are confident it is accurate.\n";
+        $prompt .= "4. Do not copy sentences from the source. You may quote at most one short phrase, in quotation marks.\n";
+        $prompt .= "5. Use only facts that appear in the source. Do not invent figures, quotes, dates, names or reactions. If something is unclear in the source, say it is not yet confirmed.\n";
+        $prompt .= "6. Refer to the source naturally (for example \"according to the original report\"). Do not add links; the site adds a credit link to the source.\n";
+        if (!empty($keywords)) {
+            $prompt .= "7. Where they fit naturally, you may use these terms: " . implode(', ', $keywords) . "\n";
+        }
+        $prompt .= "8. Formatting: Markdown only, no HTML. Use `##` for section headings and `*` for bullet points.\n\n";
+        $prompt .= "Begin now with the headline on the first line.";
         
         return $prompt;
     }
@@ -445,11 +468,16 @@ class BlogForgeAI_FeedEngine {
         }
         
         // Clean and format content
-        $htmlContent = BlogForgeAI_ContentFormatter::formatForWordPress($body);
+        $htmlContent = CodrvaInkflow_ContentFormatter::formatForWordPress($body);
         
         // Generate meta description
         $primaryKeyword = $keywords[0] ?? $item['title'];
-        $metaDescription = BlogForgeAI_ContentFormatter::generateMetaDescription($htmlContent, $primaryKeyword);
+        $metaDescription = CodrvaInkflow_ContentFormatter::generateMetaDescription($htmlContent, $primaryKeyword);
+        
+        // Visible credit and link back to the original publisher.
+        $host = wp_parse_url($item['link'], PHP_URL_HOST);
+        $htmlContent .= "\n" . '<p class="codrva-inkflow-source">' . esc_html__('Source:', 'codrva-inkflow') . ' <a href="' . esc_url($item['link']) . '" rel="noopener" target="_blank">'
+            . esc_html(wp_strip_all_tags($item['title'])) . '</a>' . ($host ? ' (' . esc_html(preg_replace('/^www\./', '', $host)) . ')' : '') . '</p>';
         
         return array(
             'title' => $title,
@@ -465,32 +493,32 @@ class BlogForgeAI_FeedEngine {
      */
     private function createDraftPost($processedContent, $item, $feed) {
         // Honor the configured "Generated Post Status" (draft/publish/pending) instead of always draft.
-        $settings = BlogForgeAI_Helpers::getOption('feed_settings', array());
+        $settings = CodrvaInkflow_Helpers::getOption('feed_settings', array());
         $postStatus = !empty($settings['post_status']) ? sanitize_text_field($settings['post_status']) : 'draft';
         if (!in_array($postStatus, array('draft', 'publish', 'pending', 'private'), true)) {
             $postStatus = 'draft';
         }
 
-        // Feeds run via cron (no logged-in user), so fall back to a site admin as the author.
-        $authorId = get_current_user_id();
-        if (!$authorId) {
-            $admins = get_users(array('role' => 'administrator', 'number' => 1, 'fields' => 'ID'));
-            $authorId = !empty($admins) ? (int) $admins[0] : 1;
-        }
+        // Byline: the editor chosen in the feed settings (feeds run from cron, with no logged-in user).
+        $authorId = CodrvaInkflow_Compliance::authorFor($settings['author_id'] ?? 0);
 
         $postData = array(
-            'post_title' => $processedContent['title'],
-            'post_content' => $processedContent['content'],
+            'post_title' => sanitize_text_field($processedContent['title']),
+            // Same HTML filtering as manual posts: the text came from an outside feed via the AI.
+            'post_content' => wp_kses_post($processedContent['content']),
             'post_status' => $postStatus,
             'post_type' => 'post',
             'post_author' => $authorId,
             'meta_input' => array(
-                '_blogforge_ai_generated' => '1',
-                '_blogforge_ai_source' => 'feed',
-                '_blogforge_ai_feed_id' => $feed['id'],
-                '_blogforge_ai_original_url' => $item['link'],
-                '_blogforge_ai_original_title' => $item['title'],
-                '_blogforge_ai_meta_description' => $processedContent['meta_description']
+                '_codrva_inkflow_generated' => '1',
+                '_codrva_inkflow_source' => 'feed',
+                '_codrva_inkflow_generated_at' => current_time('mysql'),
+                '_codrva_inkflow_reviewed' => '0',
+                '_codrva_inkflow_noindex' => '1',
+                '_codrva_inkflow_feed_id' => $feed['id'],
+                '_codrva_inkflow_original_url' => $item['link'],
+                '_codrva_inkflow_original_title' => $item['title'],
+                '_codrva_inkflow_meta_description' => $processedContent['meta_description']
             )
         );
         
@@ -512,7 +540,7 @@ class BlogForgeAI_FeedEngine {
         }
         
         // Auto-categorize if enabled
-        $settings = BlogForgeAI_Helpers::getOption('feed_settings', array());
+        $settings = CodrvaInkflow_Helpers::getOption('feed_settings', array());
         if ($settings['auto_categorize'] ?? true) {
             $this->autoCategorizePost($postId, $processedContent);
         }
@@ -564,7 +592,7 @@ class BlogForgeAI_FeedEngine {
     private function generateFeedItemImage($postId, $item) {
         try {
             // Honor the saved feed image settings (now read from the same key the save writes).
-            $settings = BlogForgeAI_Helpers::getOption('feed_settings', array());
+            $settings = CodrvaInkflow_Helpers::getOption('feed_settings', array());
 
             $imageOptions = array(
                 'style'           => $settings['feed_image_style'] ?? 'photorealistic',
@@ -576,8 +604,8 @@ class BlogForgeAI_FeedEngine {
             if (!isset($settings['generate_featured_images']) || !empty($settings['generate_featured_images'])) {
                 // Honor the configured image style by writing it into the prompt (gpt-image
                 // ignores the API 'style' parameter, so style must live in the prompt text).
-                $styleDesc = class_exists('BlogForgeAI_PromptBuilder')
-                    ? BlogForgeAI_PromptBuilder::getImageStyleDescription($imageOptions['style'])
+                $styleDesc = class_exists('CodrvaInkflow_PromptBuilder')
+                    ? CodrvaInkflow_PromptBuilder::getImageStyleDescription($imageOptions['style'])
                     : 'photorealistic, high-resolution photography style';
                 $imagePrompt = 'Professional blog featured/cover image about "' . ($item['title'] ?? '') . '". '
                     . 'Style: ' . $styleDesc . '. Wide landscape format (16:9), no text overlays, no watermarks, high quality.';
@@ -597,7 +625,7 @@ class BlogForgeAI_FeedEngine {
                 }
             }
         } catch (Exception $e) {
-            BlogForgeAI_Logger::warning('Feed item image generation failed', array(
+            CodrvaInkflow_Logger::warning('Feed item image generation failed', array(
                 'post_id' => $postId,
                 'error' => $e->getMessage()
             ));
@@ -623,7 +651,7 @@ class BlogForgeAI_FeedEngine {
      * Load processed content hashes
      */
     private function loadProcessedHashes() {
-        $this->processedHashes = function_exists('get_option') ? get_option('blogforge_ai_processed_hashes', array()) : array();
+        $this->processedHashes = function_exists('get_option') ? get_option('codrva_inkflow_processed_hashes', array()) : array();
         
         // Keep only recent hashes (last 1000)
         if (count($this->processedHashes) > 1000) {
@@ -636,7 +664,7 @@ class BlogForgeAI_FeedEngine {
      */
     private function saveProcessedHashes() {
         if (function_exists('update_option')) {
-            update_option('blogforge_ai_processed_hashes', $this->processedHashes);
+            update_option('codrva_inkflow_processed_hashes', $this->processedHashes);
         }
     }
     
@@ -644,7 +672,7 @@ class BlogForgeAI_FeedEngine {
      * Update feed error status
      */
     private function updateFeedError($feedId, $errorMessage) {
-        $feed = BlogForgeAI_Database::getFeedSource($feedId);
+        $feed = CodrvaInkflow_Database::getFeedSource($feedId);
         $errorCount = ($feed['error_count'] ?? 0) + 1;
         
         $updateData = array(
@@ -652,9 +680,9 @@ class BlogForgeAI_FeedEngine {
             'status' => $errorCount >= 5 ? 'error' : 'active'
         );
         
-        BlogForgeAI_Database::updateFeedSource($feedId, $updateData);
+        CodrvaInkflow_Database::updateFeedSource($feedId, $updateData);
         
-        BlogForgeAI_Logger::error('Feed processing error', array(
+        CodrvaInkflow_Logger::error('Feed processing error', array(
             'feed_id' => $feedId,
             'error' => $errorMessage,
             'error_count' => $errorCount
@@ -722,7 +750,7 @@ class BlogForgeAI_FeedEngine {
         if ($feedId) {
             // Single feed stats
             $posts = get_posts(array(
-                'meta_key' => '_blogforge_ai_feed_id',
+                'meta_key' => '_codrva_inkflow_feed_id',
                 'meta_value' => $feedId,
                 'posts_per_page' => -1,
                 'post_status' => array('publish', 'draft')
@@ -736,7 +764,7 @@ class BlogForgeAI_FeedEngine {
         } else {
             // All feeds stats
             $allPosts = get_posts(array(
-                'meta_key' => '_blogforge_ai_source',
+                'meta_key' => '_codrva_inkflow_source',
                 'meta_value' => 'feed',
                 'posts_per_page' => -1,
                 'post_status' => array('publish', 'draft')
@@ -746,7 +774,7 @@ class BlogForgeAI_FeedEngine {
                 'total_posts' => count($allPosts),
                 'published_posts' => count(array_filter($allPosts, function($p) { return $p->post_status === 'publish'; })),
                 'draft_posts' => count(array_filter($allPosts, function($p) { return $p->post_status === 'draft'; })),
-                'feeds_count' => count(BlogForgeAI_Database::getFeedSources())
+                'feeds_count' => count(CodrvaInkflow_Database::getFeedSources())
             );
         }
         

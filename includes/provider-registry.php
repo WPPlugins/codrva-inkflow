@@ -5,7 +5,7 @@
  * 
  * Centralized provider management with caching and validation
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
 /**
  * Provider Registry Class
  */
-class BlogForgeAI_ProviderRegistry
+class CodrvaInkflow_ProviderRegistry
 {
 
     private static $instance = null;
@@ -24,8 +24,8 @@ class BlogForgeAI_ProviderRegistry
     private $cachedProviders = null;
     private $cacheExpiry = 300; // 5 minutes
     private $cacheKeys = array(
-        'ai_providers' => 'blogforge_ai_providers_cache',
-        'image_providers' => 'blogforge_image_providers_cache'
+        'ai_providers' => 'codrva_inkflow_providers_cache',
+        'image_providers' => 'codrva_inkflow_image_providers_cache'
     );
 
     /**
@@ -44,11 +44,11 @@ class BlogForgeAI_ProviderRegistry
      */
     private function __construct()
     {
-        $this->settingsManager = BlogForgeAI_SettingsManager::getInstance();
+        $this->settingsManager = CodrvaInkflow_SettingsManager::getInstance();
 
         // Hook into settings updates to clear cache automatically
         if (function_exists('add_action')) {
-            add_action('update_option_blogforge_ai_settings', array($this, 'onSettingsUpdated'), 10, 2);
+            add_action('update_option_codrva_inkflow_settings', array($this, 'onSettingsUpdated'), 10, 2);
         }
     }
 
@@ -57,7 +57,7 @@ class BlogForgeAI_ProviderRegistry
      */
     public function getAvailableAIProviders()
     {
-        $cacheKey = 'blogforge_ai_providers_cache';
+        $cacheKey = 'codrva_inkflow_providers_cache';
         $cached = function_exists('get_transient') ? get_transient($cacheKey) : false;
 
         if ($cached !== false && is_array($cached)) {
@@ -79,7 +79,7 @@ class BlogForgeAI_ProviderRegistry
      */
     public function getAvailableImageProviders()
     {
-        $cacheKey = 'blogforge_image_providers_cache';
+        $cacheKey = 'codrva_inkflow_image_providers_cache';
         $cached = function_exists('get_transient') ? get_transient($cacheKey) : false;
 
         if ($cached !== false && is_array($cached)) {
@@ -132,8 +132,8 @@ class BlogForgeAI_ProviderRegistry
     public function clearCache()
     {
         if (function_exists('delete_transient')) {
-            delete_transient('blogforge_ai_providers_cache');
-            delete_transient('blogforge_image_providers_cache');
+            delete_transient('codrva_inkflow_providers_cache');
+            delete_transient('codrva_inkflow_image_providers_cache');
         }
     }
 
@@ -143,7 +143,7 @@ class BlogForgeAI_ProviderRegistry
     public function getProviderStatusSummary()
     {
         // Direct database check - bypass complex logic
-        $rawSettings = function_exists('get_option') ? get_option('blogforge_ai_settings', array()) : array();
+        $rawSettings = function_exists('get_option') ? get_option('codrva_inkflow_settings', array()) : array();
         $hasValidProviders = false;
         $validProviderCount = 0;
         $validProviders = array();
@@ -163,7 +163,7 @@ class BlogForgeAI_ProviderRegistry
         }
 
         return array(
-            'has_ai_providers' => $hasValidProviders,
+            'has_ai_providers' => $hasValidProviders || (class_exists('CodrvaInkflow_WordPressAI') && CodrvaInkflow_WordPressAI::usable()),
             'ai_providers_count' => $validProviderCount,
             'ai_providers' => $validProviders,
             'has_image_providers' => false, // Simplified for now

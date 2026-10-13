@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator API Handler
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * AI Provider Interface
  */
-interface BlogForgeAI_ProviderInterface {
+interface CodrvaInkflow_ProviderInterface {
     public function generateContent($prompt, $options = array());
     public function validateCredentials();
     public function getRemainingQuota();
@@ -24,7 +24,7 @@ interface BlogForgeAI_ProviderInterface {
 /**
  * Abstract Provider with shared request logic
  */
-abstract class BlogForgeAI_AbstractProvider {
+abstract class CodrvaInkflow_AbstractProvider {
     protected $apiKey;
     protected $baseUrl;
 
@@ -54,15 +54,10 @@ abstract class BlogForgeAI_AbstractProvider {
     protected function makeRequest($endpoint, $data = array(), $method = 'POST') {
         $url = $this->baseUrl . $endpoint;
         
-        // Gemini specific URL format
-        if ($this->getProviderName() === 'Google Gemini') {
-            $url .= '?key=' . $this->apiKey;
-        }
-
         $headers = $this->getHeaders();
 
         // Honor the configured request timeout (Settings > Performance), with a sane floor.
-        $perf = function_exists('get_option') ? (get_option('blogforge_ai_settings', array())['performance'] ?? array()) : array();
+        $perf = function_exists('get_option') ? (get_option('codrva_inkflow_settings', array())['performance'] ?? array()) : array();
         $timeout = isset($perf['request_timeout']) ? max(10, intval($perf['request_timeout'])) : 120;
 
         $args = array(
@@ -78,25 +73,11 @@ abstract class BlogForgeAI_AbstractProvider {
         
         $response = wp_remote_request($url, $args);
         
-        // Retry without SSL verification if initial request fails (common in local XAMPP environments)
+        // Certificate checks always stay on: API keys must never travel over an unverified connection.
+        // A local server with an outdated CA bundle should update it rather than switch verification off.
+
         if (is_wp_error($response)) {
-            $error_message = $response->get_error_message();
-            BlogForgeAI_Helpers::logError($this->getProviderName() . ' API SSL request failed: ' . $error_message);
-            
-            // Only retry for connection/SSL/timeout errors
-            if (strpos(strtolower($error_message), 'ssl') !== false || 
-                strpos(strtolower($error_message), 'certificate') !== false || 
-                strpos(strtolower($error_message), 'connect') !== false ||
-                strpos(strtolower($error_message), 'timeout') !== false ||
-                strpos(strtolower($error_message), 'timed out') !== false) {
-                BlogForgeAI_Helpers::logError('Retrying request without SSL verification (Dev/Local environment fix)...');
-                $args['sslverify'] = false;
-                $response = wp_remote_request($url, $args);
-            }
-        }
-        
-        if (is_wp_error($response)) {
-            BlogForgeAI_Helpers::logError($this->getProviderName() . ' API request failed: ' . $response->get_error_message());
+            CodrvaInkflow_Helpers::logError($this->getProviderName() . ' API request failed: ' . $response->get_error_message());
             return $response;
         }
         
@@ -109,13 +90,13 @@ abstract class BlogForgeAI_AbstractProvider {
             if (isset($decoded_body['error']['message'])) {
                 $error_message .= ' - ' . $decoded_body['error']['message'];
             }
-            BlogForgeAI_Helpers::logError($error_message);
+            CodrvaInkflow_Helpers::logError($error_message);
             return new WP_Error('api_error', $error_message);
         }
         
         $decoded_response = json_decode($body, true);
         if (json_last_error() !== JSON_ERROR_NONE) {
-            BlogForgeAI_Helpers::logError('Failed to decode ' . $this->getProviderName() . ' API response');
+            CodrvaInkflow_Helpers::logError('Failed to decode ' . $this->getProviderName() . ' API response');
             return new WP_Error('decode_error', 'Failed to decode API response');
         }
         
@@ -126,17 +107,22 @@ abstract class BlogForgeAI_AbstractProvider {
 /**
  * OpenAI Provider
  */
-class BlogForgeAI_OpenAIProvider extends BlogForgeAI_AbstractOpenAIProvider implements BlogForgeAI_ProviderInterface {
+class CodrvaInkflow_OpenAIProvider extends CodrvaInkflow_AbstractOpenAIProvider implements CodrvaInkflow_ProviderInterface {
     
-    protected $model = 'gpt-4o';
-    protected $maxTokens = 4000;
+    protected $model = 'gpt-5-mini';
+    protected $maxTokens = 16000;
     protected $temperature = 0.7;
+
+    protected function processOptions($options) {
+        parent::processOptions($options);
+        $this->model = CodrvaInkflow_Models::resolve('openai', $this->model);
+    }
     
     public function generateContent($prompt, $options = array()) {
         $messages = array(
             array(
                 'role' => 'system',
-                'content' => 'You are a professional content writer specializing in SEO-optimized blog posts. Generate high-quality, engaging content that follows best practices for readability and search engine optimization.'
+                'content' => CodrvaInkflow_PromptBuilder::systemPrompt()
             ),
             array(
                 'role' => 'user',
@@ -144,15 +130,22 @@ class BlogForgeAI_OpenAIProvider extends BlogForgeAI_AbstractOpenAIProvider impl
             )
         );
         
-        $data = array(
-            'model' => $this->model,
-            'messages' => $messages,
-            'max_tokens' => $this->maxTokens,
-            'temperature' => $this->temperature,
-            'top_p' => 1,
-            'frequency_penalty' => 0,
-            'presence_penalty' => 0
-        );
+        if (CodrvaInkflow_Models::isOpenAIReasoning($this->model)) {
+            // GPT-5 and o-series: output limit includes reasoning tokens; sampling settings are not accepted.
+            $data = array(
+                'model' => $this->model,
+                'messages' => $messages,
+                'max_completion_tokens' => max($this->maxTokens, 24000),
+                'reasoning_effort' => 'low'
+            );
+        } else {
+            $data = array(
+                'model' => $this->model,
+                'messages' => $messages,
+                'max_tokens' => $this->maxTokens,
+                'temperature' => $this->temperature
+            );
+        }
         
         $response = $this->makeRequest('/chat/completions', $data);
         
@@ -188,8 +181,8 @@ class BlogForgeAI_OpenAIProvider extends BlogForgeAI_AbstractOpenAIProvider impl
     public function getProviderInfo() {
         return array(
             'name' => 'OpenAI',
-            'models' => array('gpt-4o-mini', 'gpt-4o', 'gpt-4.1', 'gpt-4.1-mini', 'gpt-4-turbo', 'gpt-3.5-turbo'),
-            'max_tokens' => 4096,
+            'models' => array_keys(CodrvaInkflow_Models::catalog()['openai']),
+            'max_tokens' => 16000,
             'supports_streaming' => true
         );
     }
@@ -198,21 +191,30 @@ class BlogForgeAI_OpenAIProvider extends BlogForgeAI_AbstractOpenAIProvider impl
 /**
  * Google Gemini Provider
  */
-class BlogForgeAI_GeminiProvider extends BlogForgeAI_AbstractProvider implements BlogForgeAI_ProviderInterface {
+class CodrvaInkflow_GeminiProvider extends CodrvaInkflow_AbstractProvider implements CodrvaInkflow_ProviderInterface {
     
-    protected $model = 'gemini-1.5-flash';
-    protected $maxTokens = 4000;
+    protected $model = 'gemini-2.5-flash';
+    protected $maxTokens = 24000; // Gemini 2.5 counts its thinking tokens in this limit
     protected $temperature = 0.7;
     
     public function __construct($apiKey, $options = array()) {
         $this->baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
         parent::__construct($apiKey, $options);
     }
+
+    protected function processOptions($options) {
+        parent::processOptions($options);
+        $this->model = CodrvaInkflow_Models::resolve('gemini', $this->model);
+    }
     
     public function generateContent($prompt, $options = array()) {
         $data = array(
+            'systemInstruction' => array(
+                'parts' => array(array('text' => CodrvaInkflow_PromptBuilder::systemPrompt()))
+            ),
             'contents' => array(
                 array(
+                    'role' => 'user',
                     'parts' => array(
                         array('text' => $prompt)
                     )
@@ -220,9 +222,7 @@ class BlogForgeAI_GeminiProvider extends BlogForgeAI_AbstractProvider implements
             ),
             'generationConfig' => array(
                 'temperature' => $this->temperature,
-                'maxOutputTokens' => $this->maxTokens,
-                'topP' => 0.8,
-                'topK' => 40
+                'maxOutputTokens' => $this->maxTokens
             )
         );
         
@@ -232,16 +232,19 @@ class BlogForgeAI_GeminiProvider extends BlogForgeAI_AbstractProvider implements
             return $response;
         }
         
-        if (!isset($response['candidates'][0]['content']['parts'][0]['text'])) {
-            if (class_exists('WP_Error')) {
-                return new WP_Error('invalid_response', 'Invalid response from Gemini API');
-            } else {
-                return array('error' => 'Invalid response from Gemini API');
+        $text = '';
+        foreach ($response['candidates'][0]['content']['parts'] ?? array() as $part) {
+            if (isset($part['text']) && empty($part['thought'])) {
+                $text .= $part['text'];
             }
+        }
+        if (trim($text) === '') {
+            $reason = $response['candidates'][0]['finishReason'] ?? ($response['promptFeedback']['blockReason'] ?? '');
+            return new WP_Error('invalid_response', 'Invalid response from Gemini API' . ($reason ? ' (' . $reason . ')' : ''));
         }
         
         return array(
-            'content' => trim($response['candidates'][0]['content']['parts'][0]['text']),
+            'content' => trim($text),
             'tokens_used' => isset($response['usageMetadata']['totalTokenCount']) ? $response['usageMetadata']['totalTokenCount'] : 0,
             'model' => $this->model,
             'provider' => 'gemini'
@@ -268,15 +271,17 @@ class BlogForgeAI_GeminiProvider extends BlogForgeAI_AbstractProvider implements
     public function getProviderInfo() {
         return array(
             'name' => 'Google Gemini',
-            'models' => array('gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-1.5-pro'),
-            'max_tokens' => 8192,
+            'models' => array_keys(CodrvaInkflow_Models::catalog()['gemini']),
+            'max_tokens' => 24000,
             'supports_streaming' => true
         );
     }
     
     protected function getHeaders() {
+        // Key in a header, not the URL, so it never lands in server or proxy logs.
         return array(
-            'Content-Type' => 'application/json'
+            'Content-Type' => 'application/json',
+            'x-goog-api-key' => $this->apiKey
         );
     }
 }
@@ -284,7 +289,7 @@ class BlogForgeAI_GeminiProvider extends BlogForgeAI_AbstractProvider implements
 /**
  * Main AI Handler Class
  */
-class BlogForgeAI_Handler {
+class CodrvaInkflow_Handler {
     
     private $providers = array();
     private $activeProvider = null;
@@ -303,24 +308,24 @@ class BlogForgeAI_Handler {
 
         try {
             // Use the SettingsManager as the single source of truth for provider configurations.
-            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $settingsManager = CodrvaInkflow_SettingsManager::getInstance();
             $enabledProviders = $settingsManager->getEnabledAIProviders();
 
-            BlogForgeAI_Logger::info('Found ' . count($enabledProviders) . ' enabled AI providers');
+            CodrvaInkflow_Logger::info('Found ' . count($enabledProviders) . ' enabled AI providers');
 
             if (empty($enabledProviders)) {
-                BlogForgeAI_Logger::warning('No enabled AI providers found');
-                return; // Exit early if no providers are configured and enabled.
+                // No own keys; the site's WordPress AI connection may still be used below.
+                CodrvaInkflow_Logger::info('No Inkflow API keys configured');
             }
 
             foreach ($enabledProviders as $key => $config) {
-                BlogForgeAI_Logger::info("Processing provider $key");
+                CodrvaInkflow_Logger::info("Processing provider $key");
 
                 $apiKey = $config['decrypted_api_key'] ?? '';
 
                 // This check is redundant if getEnabledAIProviders works correctly, but it's a good safeguard.
                 if (empty($apiKey)) {
-                    BlogForgeAI_Logger::info("Skipping provider {$key} due to missing decrypted API key.");
+                    CodrvaInkflow_Logger::info("Skipping provider {$key} due to missing decrypted API key.");
                     continue;
                 }
 
@@ -328,16 +333,16 @@ class BlogForgeAI_Handler {
                     $providerInstance = null;
                     switch ($key) {
                         case 'openai':
-                            $providerInstance = new BlogForgeAI_OpenAIProvider($apiKey, $config['settings'] ?? array());
+                            $providerInstance = new CodrvaInkflow_OpenAIProvider($apiKey, $config['settings'] ?? array());
                             break;
                         case 'gemini':
-                            $providerInstance = new BlogForgeAI_GeminiProvider($apiKey, $config['settings'] ?? array());
+                            $providerInstance = new CodrvaInkflow_GeminiProvider($apiKey, $config['settings'] ?? array());
                             break;
                         case 'claude':
-                            $providerInstance = new BlogForgeAI_ClaudeProvider($apiKey, $config['settings'] ?? array());
+                            $providerInstance = new CodrvaInkflow_ClaudeProvider($apiKey, $config['settings'] ?? array());
                             break;
                         default:
-                            BlogForgeAI_Logger::warning('Unknown provider type: ' . $key);
+                            CodrvaInkflow_Logger::warning('Unknown provider type: ' . $key);
                             continue 2;
                     }
 
@@ -349,9 +354,15 @@ class BlogForgeAI_Handler {
                     // Log success (optional, keep minimal)
                 }
                 } catch (Exception $e) {
-                    BlogForgeAI_Logger::error("Failed to initialize provider $key: " . $e->getMessage());
+                    CodrvaInkflow_Logger::error("Failed to initialize provider $key: " . $e->getMessage());
                     continue;
                 }
+            }
+
+            // The site's own AI connection (WordPress 7 Connectors), before or after Inkflow's providers.
+            $wpMode = CodrvaInkflow_WordPressAI::mode();
+            if ($wpMode !== 'off' && CodrvaInkflow_WordPressAI::canGenerateText()) {
+                $this->registerProvider('wordpress', new CodrvaInkflow_WordPressAIProvider(), $wpMode === 'first' ? 0 : 99);
             }
 
             // Re-sort the final list of validated providers by priority
@@ -359,17 +370,17 @@ class BlogForgeAI_Handler {
                 return ($a['priority'] ?? 5) <=> ($b['priority'] ?? 5);
             });
 
-            BlogForgeAI_Logger::info('Total providers loaded and validated: ' . count($this->providers));
+            CodrvaInkflow_Logger::info('Total providers loaded and validated: ' . count($this->providers));
 
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('Error loading providers: ' . $e->getMessage());
+            CodrvaInkflow_Logger::error('Error loading providers: ' . $e->getMessage());
         }
     }
     
     /**
      * Register a provider
      */
-    public function registerProvider($key, BlogForgeAI_ProviderInterface $provider, $priority = 5) {
+    public function registerProvider($key, CodrvaInkflow_ProviderInterface $provider, $priority = 5) {
         $this->providers[$key] = array(
             'instance' => $provider,
             'priority' => $priority,
@@ -462,14 +473,14 @@ class BlogForgeAI_Handler {
             implode(', ', $errors)
         );
         
-        if (class_exists('BlogForgeAI_Helpers')) {
-            BlogForgeAI_Helpers::logError('All AI providers failed: ' . implode(', ', $errors));
+        if (class_exists('CodrvaInkflow_Helpers')) {
+            CodrvaInkflow_Helpers::logError('All AI providers failed: ' . implode(', ', $errors));
         }
         
         $suggestion = 'Try checking your API keys in Settings > AI Providers';
         
         $settingsUrl = function_exists('admin_url') ? 
-            admin_url('admin.php?page=blogforge-ai-settings&tab=ai-providers') : 
+            admin_url('admin.php?page=codrva-inkflow-settings&tab=ai-providers') : 
             '#';
         
         if (class_exists('WP_Error')) {
@@ -614,7 +625,7 @@ class BlogForgeAI_Handler {
             // Disable provider if too many errors
             if ($this->providers[$key]['error_count'] >= 5) {
                 $this->providers[$key]['enabled'] = false;
-                BlogForgeAI_Helpers::logError("Provider $key disabled due to repeated errors");
+                CodrvaInkflow_Helpers::logError("Provider $key disabled due to repeated errors");
             }
         }
     }
@@ -625,7 +636,7 @@ class BlogForgeAI_Handler {
     private function logApiUsage($provider, $result) {
         if (isset($result['tokens_used']) && $result['tokens_used'] > 0) {
             $cost = $this->calculateCost($provider, $result['tokens_used']);
-            BlogForgeAI_Database::logApiUsage($provider, $result['tokens_used'], $cost);
+            CodrvaInkflow_Database::logApiUsage($provider, $result['tokens_used'], $cost);
         }
     }
     
@@ -646,7 +657,7 @@ class BlogForgeAI_Handler {
      * Get provider statistics
      */
     public function getProviderStats($days = 30) {
-        return BlogForgeAI_Database::getApiUsageStats(null, $days);
+        return CodrvaInkflow_Database::getApiUsageStats(null, $days);
     }
     
     /**
@@ -670,22 +681,27 @@ class BlogForgeAI_Handler {
 /**
  * Anthropic Claude Provider
  */
-class BlogForgeAI_ClaudeProvider extends BlogForgeAI_AbstractProvider implements BlogForgeAI_ProviderInterface {
+class CodrvaInkflow_ClaudeProvider extends CodrvaInkflow_AbstractProvider implements CodrvaInkflow_ProviderInterface {
     
-    protected $model = 'claude-3-5-sonnet-latest';
-    protected $maxTokens = 4000;
+    protected $model = 'claude-sonnet-5-5';
+    protected $maxTokens = 16000;
     protected $temperature = 0.7;
     
     public function __construct($apiKey, $options = array()) {
         $this->baseUrl = 'https://api.anthropic.com/v1';
         parent::__construct($apiKey, $options);
     }
+
+    protected function processOptions($options) {
+        parent::processOptions($options);
+        $this->model = CodrvaInkflow_Models::resolve('claude', $this->model);
+    }
     
     public function generateContent($prompt, $options = array()) {
         $data = array(
             'model' => $this->model,
             'max_tokens' => $this->maxTokens,
-            'temperature' => $this->temperature,
+            'system' => CodrvaInkflow_PromptBuilder::systemPrompt(),
             'messages' => array(
                 array(
                     'role' => 'user',
@@ -700,16 +716,18 @@ class BlogForgeAI_ClaudeProvider extends BlogForgeAI_AbstractProvider implements
             return $response;
         }
         
-        if (!isset($response['content'][0]['text'])) {
-            if (class_exists('WP_Error')) {
-                return new WP_Error('invalid_response', 'Invalid response from Claude API');
-            } else {
-                return array('error' => 'Invalid response from Claude API');
+        $text = '';
+        foreach ($response['content'] ?? array() as $block) {
+            if (($block['type'] ?? '') === 'text' && isset($block['text'])) {
+                $text .= $block['text'];
             }
+        }
+        if (trim($text) === '') {
+            return new WP_Error('invalid_response', 'Invalid response from Claude API' . (!empty($response['stop_reason']) ? ' (' . $response['stop_reason'] . ')' : ''));
         }
         
         return array(
-            'content' => trim($response['content'][0]['text']),
+            'content' => trim($text),
             'tokens_used' => isset($response['usage']['output_tokens']) ? $response['usage']['output_tokens'] : 0,
             'model' => $this->model,
             'provider' => 'claude'
@@ -748,8 +766,8 @@ class BlogForgeAI_ClaudeProvider extends BlogForgeAI_AbstractProvider implements
     public function getProviderInfo() {
         return array(
             'name' => 'Anthropic Claude',
-            'models' => array('claude-3-5-sonnet-latest', 'claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest', 'claude-sonnet-4-0', 'claude-opus-4-0', 'claude-3-opus-20240229'),
-            'max_tokens' => 4096,
+            'models' => array_keys(CodrvaInkflow_Models::catalog()['claude']),
+            'max_tokens' => 16000,
             'supports_streaming' => true
         );
     }
@@ -766,7 +784,7 @@ class BlogForgeAI_ClaudeProvider extends BlogForgeAI_AbstractProvider implements
 /**
  * Image Generator Interface
  */
-interface BlogForgeAI_ImageProviderInterface {
+interface CodrvaInkflow_ImageProviderInterface {
     public function generateImage($prompt, $options = array());
     public function validateCredentials();
     public function getProviderName();
@@ -776,7 +794,7 @@ interface BlogForgeAI_ImageProviderInterface {
 /**
  * Abstract OpenAI Provider for both Text and Image APIs
  */
-abstract class BlogForgeAI_AbstractOpenAIProvider extends BlogForgeAI_AbstractProvider {
+abstract class CodrvaInkflow_AbstractOpenAIProvider extends CodrvaInkflow_AbstractProvider {
     public function __construct($apiKey, $options = array()) {
         $this->baseUrl = 'https://api.openai.com/v1';
         // Validate API key format (Basic check only)
@@ -809,7 +827,7 @@ abstract class BlogForgeAI_AbstractOpenAIProvider extends BlogForgeAI_AbstractPr
 /**
  * DALL-E Image Provider
  */
-class BlogForgeAI_DalleProvider extends BlogForgeAI_AbstractOpenAIProvider implements BlogForgeAI_ImageProviderInterface {
+class CodrvaInkflow_DalleProvider extends CodrvaInkflow_AbstractOpenAIProvider implements CodrvaInkflow_ImageProviderInterface {
     
     protected $model = 'gpt-image-1';
     protected $size = '1024x1024';
@@ -882,17 +900,48 @@ class BlogForgeAI_DalleProvider extends BlogForgeAI_AbstractOpenAIProvider imple
 }
 
 /**
- * Stability AI Provider
+ * Stability AI provider (REST v2beta Stable Image API).
+ * The v1 SDXL endpoints this plugin used before 2.2.0 get no new features; v2beta is Stability's primary API.
  */
-class BlogForgeAI_StabilityProvider extends BlogForgeAI_AbstractProvider implements BlogForgeAI_ImageProviderInterface {
-    
-    protected $engine = 'stable-diffusion-xl-1024-v1-0';
+class CodrvaInkflow_StabilityProvider extends CodrvaInkflow_AbstractProvider implements CodrvaInkflow_ImageProviderInterface {
+
+    /** Model choices: "core" and "ultra" have their own endpoints; SD 3.5 models go to /sd3 with a model field. */
+    const MODELS = array(
+        'core' => 'Stable Image Core (fast, low cost)',
+        'ultra' => 'Stable Image Ultra (highest quality)',
+        'sd3.5-large' => 'Stable Diffusion 3.5 Large',
+        'sd3.5-large-turbo' => 'Stable Diffusion 3.5 Large Turbo',
+        'sd3.5-medium' => 'Stable Diffusion 3.5 Medium',
+        'sd3.5-flash' => 'Stable Diffusion 3.5 Flash',
+    );
+
+    protected $engine = 'core';
     protected $width = 1024;
     protected $height = 1024;
     
     public function __construct($apiKey, $options = array()) {
-        $this->baseUrl = 'https://api.stability.ai/v1';
+        $this->baseUrl = 'https://api.stability.ai/v2beta';
         parent::__construct($apiKey, $options);
+        // Settings saved before 2.2.0 hold v1 engine ids (stable-diffusion-xl-...): use Core instead.
+        if (!isset(self::MODELS[$this->engine])) {
+            $this->engine = 'core';
+        }
+    }
+
+    /** Nearest supported aspect ratio for a "WxH" size. */
+    public static function aspectRatio($width, $height) {
+        $ratios = array('21:9' => 21 / 9, '16:9' => 16 / 9, '3:2' => 3 / 2, '5:4' => 5 / 4, '1:1' => 1, '4:5' => 4 / 5, '2:3' => 2 / 3, '9:16' => 9 / 16, '9:21' => 9 / 21);
+        $target = $height > 0 ? $width / $height : 1;
+        $best = '1:1';
+        $bestDiff = PHP_FLOAT_MAX;
+        foreach ($ratios as $label => $value) {
+            $diff = abs($value - $target);
+            if ($diff < $bestDiff) {
+                $best = $label;
+                $bestDiff = $diff;
+            }
+        }
+        return $best;
     }
     
     public function generateImage($prompt, $options = array()) {
@@ -917,58 +966,81 @@ class BlogForgeAI_StabilityProvider extends BlogForgeAI_AbstractProvider impleme
             }
         }
         
-        // Parse size option if provided
         $width = $this->width;
         $height = $this->height;
         if (isset($options['size']) && strpos($options['size'], 'x') !== false) {
-            list($width, $height) = explode('x', $options['size']);
-            $width = intval($width);
-            $height = intval($height);
+            list($width, $height) = array_map('intval', explode('x', $options['size']));
         }
-        
-        $data = array(
-            'text_prompts' => array(
-                array(
-                    'text' => $prompt,
-                    'weight' => 1
-                )
-            ),
-            'cfg_scale' => 7,
-            'height' => $height,
-            'width' => $width,
-            'samples' => 1,
-            'steps' => 30
+
+        $fields = array(
+            'prompt' => function_exists('mb_substr') ? mb_substr($prompt, 0, 10000) : substr($prompt, 0, 10000),
+            'aspect_ratio' => self::aspectRatio($width, $height),
+            'output_format' => 'png',
         );
-        
-        $response = $this->makeRequest("/generation/{$this->engine}/text-to-image", $data);
-        
+        if (in_array($this->engine, array('core', 'ultra'), true)) {
+            $endpoint = '/stable-image/generate/' . $this->engine;
+        } else {
+            $endpoint = '/stable-image/generate/sd3';
+            $fields['model'] = $this->engine;
+        }
+
+        // multipart/form-data body (the v2beta API does not accept JSON requests)
+        $boundary = 'inkflow' . bin2hex(random_bytes(12));
+        $body = '';
+        foreach ($fields as $name => $value) {
+            $body .= "--{$boundary}\r\nContent-Disposition: form-data; name=\"{$name}\"\r\n\r\n{$value}\r\n";
+        }
+        $body .= "--{$boundary}--\r\n";
+
+        $perf = function_exists('get_option') ? (get_option('codrva_inkflow_settings', array())['performance'] ?? array()) : array();
+        $response = wp_remote_post($this->baseUrl . $endpoint, array(
+            'headers' => array(
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Accept' => 'image/*',
+                'Content-Type' => 'multipart/form-data; boundary=' . $boundary,
+                'stability-client-id' => 'codrva-inkflow',
+            ),
+            'body' => $body,
+            'timeout' => isset($perf['request_timeout']) ? max(30, intval($perf['request_timeout'])) : 120,
+            'sslverify' => true,
+        ));
         if (is_wp_error($response)) {
             return $response;
         }
-        
-        if (!isset($response['artifacts'][0]['base64'])) {
-            return new WP_Error('invalid_response', 'Invalid response from Stability AI API');
+        $status = wp_remote_retrieve_response_code($response);
+        $bytes = wp_remote_retrieve_body($response);
+        $type = (string) wp_remote_retrieve_header($response, 'content-type');
+        if ($status !== 200 || strpos($type, 'image/') !== 0) {
+            $decoded = json_decode($bytes, true);
+            $detail = '';
+            if (is_array($decoded)) {
+                $detail = is_array($decoded['errors'] ?? null) ? implode('; ', $decoded['errors']) : (string) ($decoded['message'] ?? $decoded['name'] ?? '');
+            }
+            return new WP_Error('api_error', 'Stability AI API error: ' . $status . ($detail !== '' ? ' - ' . $detail : ''));
+        }
+        if (strtoupper((string) wp_remote_retrieve_header($response, 'finish-reason')) === 'CONTENT_FILTERED') {
+            return new WP_Error('content_filtered', 'Stability AI filtered this image. Try a different prompt.');
         }
         
-        // Convert base64 to temporary file
-        $base64_data = $response['artifacts'][0]['base64'];
-        $image_data = base64_decode($base64_data);
-        
         $temp_file = function_exists('wp_tempnam') ? wp_tempnam('stability_image') : tempnam(sys_get_temp_dir(), 'stability_image');
-        file_put_contents($temp_file, $image_data); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing binary image data to system temp dir, WP_Filesystem does not support binary writes
+        file_put_contents($temp_file, $bytes); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing binary image data to system temp dir, WP_Filesystem does not support binary writes
         
         return array(
             'temp_file' => $temp_file,
-            'base64' => $base64_data,
+            'base64' => base64_encode($bytes),
             'provider' => 'stability',
             'engine' => $this->engine,
-            'size' => $this->width . 'x' . $this->height
+            'size' => $width . 'x' . $height
         );
     }
     
     public function validateCredentials() {
-        $response = $this->makeRequest('/user/account', array(), 'GET');
-        return !is_wp_error($response);
+        // Account balance lives on the v1 API, which still serves account endpoints.
+        $response = wp_remote_get('https://api.stability.ai/v1/user/balance', array(
+            'headers' => array('Authorization' => 'Bearer ' . $this->apiKey),
+            'timeout' => 20,
+        ));
+        return !is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200;
     }
     
     public function getProviderName() {
@@ -978,181 +1050,16 @@ class BlogForgeAI_StabilityProvider extends BlogForgeAI_AbstractProvider impleme
     public function getProviderInfo() {
         return array(
             'name' => 'Stability AI',
-            'engines' => array('stable-diffusion-xl-1024-v1-0', 'stable-diffusion-v1-6'),
-            'sizes' => array('512x512', '768x768', '1024x1024'),
-            'max_prompt_length' => 2000
+            'engines' => array_keys(self::MODELS),
+            'sizes' => array('1024x1024', '1344x768', '768x1344'),
+            'max_prompt_length' => 10000
         );
     }
     
     protected function getHeaders() {
         return array(
             'Authorization' => 'Bearer ' . $this->apiKey,
-            'Content-Type' => 'application/json',
             'Accept' => 'application/json'
-        );
-    }
-}
-
-/**
- * Midjourney Provider (via API)
- */
-class BlogForgeAI_MidjourneyProvider extends BlogForgeAI_AbstractProvider implements BlogForgeAI_ImageProviderInterface {
-    
-    protected $model = 'midjourney';
-    protected $aspect_ratio = '1:1';
-    protected $quality = 1;
-    
-    public function __construct($apiKey, $options = array()) {
-        $this->baseUrl = 'https://api.midjourney.com/v1';
-        parent::__construct($apiKey, $options);
-    }
-    
-    public function generateImage($prompt, $options = array()) {
-        $data = array(
-            'prompt' => $prompt,
-            'aspect_ratio' => $this->aspect_ratio,
-            'quality' => $this->quality,
-            'model' => $this->model
-        );
-        
-        $response = $this->makeRequest('/imagine', $data);
-        
-        if (is_wp_error($response)) {
-            return $response;
-        }
-        
-        if (!isset($response['image_url'])) {
-            return new WP_Error('invalid_response', 'Invalid response from Midjourney API');
-        }
-        
-        return array(
-            'url' => $response['image_url'],
-            'job_id' => $response['job_id'] ?? null,
-            'provider' => 'midjourney',
-            'model' => $this->model,
-            'aspect_ratio' => $this->aspect_ratio
-        );
-    }
-    
-    public function validateCredentials() {
-        $response = $this->makeRequest('/account', array(), 'GET');
-        return !is_wp_error($response);
-    }
-    
-    public function getProviderName() {
-        return 'Midjourney';
-    }
-    
-    public function getProviderInfo() {
-        return array(
-            'name' => 'Midjourney',
-            'models' => array('midjourney', 'midjourney-v6'),
-            'aspect_ratios' => array('1:1', '16:9', '9:16', '4:3', '3:4'),
-            'max_prompt_length' => 1000
-        );
-    }
-    
-    protected function getHeaders() {
-        return array(
-            'Authorization' => 'Bearer ' . $this->apiKey,
-            'Content-Type' => 'application/json'
-        );
-    }
-}
-
-/**
- * Leonardo AI Provider
- */
-class BlogForgeAI_LeonardoProvider extends BlogForgeAI_AbstractProvider implements BlogForgeAI_ImageProviderInterface {
-    
-    protected $model = 'leonardo-creative';
-    protected $width = 1024;
-    protected $height = 1024;
-    
-    public function __construct($apiKey, $options = array()) {
-        $this->baseUrl = 'https://cloud.leonardo.ai/api/rest/v1';
-        parent::__construct($apiKey, $options);
-    }
-    
-    public function generateImage($prompt, $options = array()) {
-        $data = array(
-            'prompt' => $prompt,
-            'modelId' => $this->model,
-            'width' => $this->width,
-            'height' => $this->height,
-            'num_images' => 1,
-            'guidance_scale' => 7,
-            'num_inference_steps' => 30
-        );
-        
-        $response = $this->makeRequest('/generations', $data);
-        
-        if (is_wp_error($response)) {
-            return $response;
-        }
-        
-        if (!isset($response['sdGenerationJob']['generationId'])) {
-            return new WP_Error('invalid_response', 'Invalid response from Leonardo AI API');
-        }
-        
-        $generationId = $response['sdGenerationJob']['generationId'];
-        
-        // Poll for completion
-        $imageUrl = $this->pollForCompletion($generationId);
-        
-        if (is_wp_error($imageUrl)) {
-            return $imageUrl;
-        }
-        
-        return array(
-            'url' => $imageUrl,
-            'generation_id' => $generationId,
-            'provider' => 'leonardo',
-            'model' => $this->model,
-            'size' => $this->width . 'x' . $this->height
-        );
-    }
-    
-    private function pollForCompletion($generationId, $maxAttempts = 30) {
-        for ($i = 0; $i < $maxAttempts; $i++) {
-            $response = $this->makeRequest("/generations/{$generationId}", array(), 'GET');
-            
-            if (is_wp_error($response)) {
-                return $response;
-            }
-            
-            if (isset($response['generations_by_pk']['generated_images'][0]['url'])) {
-                return $response['generations_by_pk']['generated_images'][0]['url'];
-            }
-            
-            sleep(2); // Wait 2 seconds before next poll
-        }
-        
-        return new WP_Error('timeout', 'Image generation timed out');
-    }
-    
-    public function validateCredentials() {
-        $response = $this->makeRequest('/me', array(), 'GET');
-        return !is_wp_error($response);
-    }
-    
-    public function getProviderName() {
-        return 'Leonardo AI';
-    }
-    
-    public function getProviderInfo() {
-        return array(
-            'name' => 'Leonardo AI',
-            'models' => array('leonardo-creative', 'leonardo-select', 'leonardo-signature'),
-            'sizes' => array('512x512', '768x768', '1024x1024'),
-            'max_prompt_length' => 1000
-        );
-    }
-    
-    protected function getHeaders() {
-        return array(
-            'Authorization' => 'Bearer ' . $this->apiKey,
-            'Content-Type' => 'application/json'
         );
     }
 }
@@ -1160,7 +1067,7 @@ class BlogForgeAI_LeonardoProvider extends BlogForgeAI_AbstractProvider implemen
 /**
  * Main Image Generator Class
  */
-class BlogForgeAI_ImageGenerator {
+class CodrvaInkflow_ImageGenerator {
     
     private $providers = array();
     private $defaultProvider = null;
@@ -1173,11 +1080,11 @@ class BlogForgeAI_ImageGenerator {
      * Load configured image providers
      */
     private function loadProviders() {
-        $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+        $settingsManager = CodrvaInkflow_SettingsManager::getInstance();
         $allImageProviders = $settingsManager->getSection('image_providers');
 
         if (empty($allImageProviders)) {
-            BlogForgeAI_Logger::info('No image providers found in settings');
+            CodrvaInkflow_Logger::info('No image providers found in settings');
             return;
         }
 
@@ -1198,22 +1105,16 @@ class BlogForgeAI_ImageGenerator {
             }
 
             if (empty($apiKey)) {
-                BlogForgeAI_Logger::info("Skipping provider {$key} due to missing API key.");
+                CodrvaInkflow_Logger::info("Skipping provider {$key} due to missing API key.");
                 continue;
             }
 
             switch ($key) {
                 case 'dalle':
-                    $provider = new BlogForgeAI_DalleProvider($apiKey, $config['settings']);
+                    $provider = new CodrvaInkflow_DalleProvider($apiKey, $config['settings']);
                     break;
                 case 'stability':
-                    $provider = new BlogForgeAI_StabilityProvider($apiKey, $config['settings']);
-                    break;
-                case 'midjourney':
-                    $provider = new BlogForgeAI_MidjourneyProvider($apiKey, $config['settings']);
-                    break;
-                case 'leonardo':
-                    $provider = new BlogForgeAI_LeonardoProvider($apiKey, $config['settings']);
+                    $provider = new CodrvaInkflow_StabilityProvider($apiKey, $config['settings']);
                     break;
                 default:
                     continue 2;
@@ -1259,14 +1160,14 @@ class BlogForgeAI_ImageGenerator {
             $endTime = microtime(true);
             
             if (is_wp_error($result)) {
-                BlogForgeAI_Helpers::logError('Image generation failed: ' . $result->get_error_message());
+                CodrvaInkflow_Helpers::logError('Image generation failed: ' . $result->get_error_message());
                 return $result;
             }
             
             $result['response_time'] = $endTime - $startTime;
             $result['provider_used'] = $provider;
             
-            BlogForgeAI_Logger::info('Image generated successfully', array(
+            CodrvaInkflow_Logger::info('Image generated successfully', array(
                 'provider' => $provider,
                 'prompt' => substr($prompt, 0, 100),
                 'response_time' => $result['response_time']
@@ -1275,7 +1176,7 @@ class BlogForgeAI_ImageGenerator {
             return $result;
             
         } catch (Exception $e) {
-            BlogForgeAI_Helpers::logError('Image generation exception: ' . $e->getMessage());
+            CodrvaInkflow_Helpers::logError('Image generation exception: ' . $e->getMessage());
             return new WP_Error('generation_error', $e->getMessage());
         }
     }
@@ -1284,15 +1185,15 @@ class BlogForgeAI_ImageGenerator {
      * Download and optimize image
      */
     public function downloadAndOptimize($imageUrl, $filename = null, $options = array()) {
-        BlogForgeAI_Logger::info('Attempting to download image.', ['url' => $imageUrl]);
+        CodrvaInkflow_Logger::info('Attempting to download image.', ['url' => $imageUrl]);
 
         if (!$filename) {
-            $filename = 'blogforge-image-' . time() . '.png';
+            $filename = 'codrva-inkflow-image-' . time() . '.png';
         }
         
         // Download image
         if (!function_exists('wp_remote_get')) {
-            BlogForgeAI_Logger::error('Image download failed: wp_remote_get function does not exist.');
+            CodrvaInkflow_Logger::error('Image download failed: wp_remote_get function does not exist.');
             return class_exists('WP_Error') ? new WP_Error('no_wp_remote', 'WordPress HTTP functions not available') : false;
         }
         
@@ -1302,14 +1203,14 @@ class BlogForgeAI_ImageGenerator {
         ));
         
         if (class_exists('WP_Error') && is_a($response, 'WP_Error')) {
-            BlogForgeAI_Logger::error('Image download failed.', ['url' => $imageUrl, 'error' => $response->get_error_message()]);
+            CodrvaInkflow_Logger::error('Image download failed.', ['url' => $imageUrl, 'error' => $response->get_error_message()]);
             return $response;
         }
         
         $image_data = function_exists('wp_remote_retrieve_body') ? wp_remote_retrieve_body($response) : '';
         
         if (empty($image_data)) {
-            BlogForgeAI_Logger::error('Image download failed: The downloaded file was empty.', ['url' => $imageUrl]);
+            CodrvaInkflow_Logger::error('Image download failed: The downloaded file was empty.', ['url' => $imageUrl]);
             return class_exists('WP_Error') ? new WP_Error('empty_image', 'Downloaded image is empty') : false;
         }
         
@@ -1318,10 +1219,10 @@ class BlogForgeAI_ImageGenerator {
         $bytes_written = file_put_contents($temp_file, $image_data); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Binary image data to temp dir // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing binary image data to system temp dir, WP_Filesystem does not support binary writes
 
         if ($bytes_written === false) {
-            BlogForgeAI_Logger::error('Failed to write downloaded image to temporary file.', ['path' => $temp_file]);
+            CodrvaInkflow_Logger::error('Failed to write downloaded image to temporary file.', ['path' => $temp_file]);
             return new WP_Error('file_write_error', 'Failed to write image to temp file.');
         }
-        BlogForgeAI_Logger::info('Image successfully downloaded and saved to temp file.', ['path' => $temp_file, 'size' => $bytes_written]);
+        CodrvaInkflow_Logger::info('Image successfully downloaded and saved to temp file.', ['path' => $temp_file, 'size' => $bytes_written]);
         
         // Optimize image
         $optimized_file = $this->optimizeImage($temp_file, $options);
@@ -1447,7 +1348,7 @@ class BlogForgeAI_ImageGenerator {
         }
         
         if (!$filename) {
-            $filename = 'blogforge-image-' . time() . '.png';
+            $filename = 'codrva-inkflow-image-' . time() . '.png';
         }
         
         // Ensure filename has extension
@@ -1536,11 +1437,11 @@ class BlogForgeAI_ImageGenerator {
         }
 
         if (empty($this->providers)) {
-            BlogForgeAI_Logger::error('Image generation skipped: No image providers are configured or available.', ['post_id' => $postId]);
+            CodrvaInkflow_Logger::error('Image generation skipped: No image providers are configured or available.', ['post_id' => $postId]);
             return new WP_Error('no_image_providers', 'No image providers configured.');
         }
 
-        BlogForgeAI_Logger::info('Starting featured image generation process', [
+        CodrvaInkflow_Logger::info('Starting featured image generation process', [
             'post_id' => $postId,
             'prompt' => substr($prompt, 0, 100) . '...',
             'options' => $options
@@ -1551,7 +1452,7 @@ class BlogForgeAI_ImageGenerator {
             $imageResult = $this->generateImage($prompt, $options);
             
             if (is_wp_error($imageResult)) {
-                BlogForgeAI_Logger::error('Featured image generation failed', array(
+                CodrvaInkflow_Logger::error('Featured image generation failed', array(
                     'reason' => 'The initial API call to the provider failed.',
                     'step' => 'generateImage',
                     'post_id' => $postId,
@@ -1561,25 +1462,25 @@ class BlogForgeAI_ImageGenerator {
             }
             
             $imagePath = null;
-            BlogForgeAI_Logger::info('Image generated by provider, processing result', ['post_id' => $postId, 'provider' => $imageResult['provider_used'] ?? 'unknown']);
+            CodrvaInkflow_Logger::info('Image generated by provider, processing result', ['post_id' => $postId, 'provider' => $imageResult['provider_used'] ?? 'unknown']);
 
             // Handle different response formats
             if (isset($imageResult['url'])) {
-                BlogForgeAI_Logger::info('Downloading image from URL', ['post_id' => $postId, 'url' => $imageResult['url']]);
-                // URL-based response (DALL-E, Midjourney, Leonardo)
+                CodrvaInkflow_Logger::info('Downloading image from URL', ['post_id' => $postId, 'url' => $imageResult['url']]);
+                // URL-based response
                 $imagePath = $this->downloadAndOptimize($imageResult['url'], null, $options);
             } elseif (isset($imageResult['temp_file'])) {
-                BlogForgeAI_Logger::info('Processing temporary image file', ['post_id' => $postId, 'path' => $imageResult['temp_file']]);
+                CodrvaInkflow_Logger::info('Processing temporary image file', ['post_id' => $postId, 'path' => $imageResult['temp_file']]);
                 // File-based response (Stability AI)
                 $imagePath = $this->optimizeImage($imageResult['temp_file'], $options);
             } elseif (isset($imageResult['base64'])) {
-                BlogForgeAI_Logger::info('Processing base64 image data', ['post_id' => $postId]);
+                CodrvaInkflow_Logger::info('Processing base64 image data', ['post_id' => $postId]);
                 // Base64 response
                 $imagePath = $this->processBase64Image($imageResult['base64']);
             }
             
             if (!$imagePath || is_wp_error($imagePath)) {
-                BlogForgeAI_Logger::error('Image processing failed', array(
+                CodrvaInkflow_Logger::error('Image processing failed', array(
                     'reason' => 'Could not download or process the image after it was generated.',
                     'step' => 'processImageResult',
                     'post_id' => $postId,
@@ -1595,11 +1496,11 @@ class BlogForgeAI_ImageGenerator {
             // Upload to WordPress media library
             $attachmentId = $this->uploadImageToMediaLibrary($imagePath, $filename, $postId, $prompt);
             
-            BlogForgeAI_Logger::info('Attempting to upload image to Media Library', ['post_id' => $postId, 'filename' => $filename]);
+            CodrvaInkflow_Logger::info('Attempting to upload image to Media Library', ['post_id' => $postId, 'filename' => $filename]);
             if (is_wp_error($attachmentId)) {
                 // Clean up temp file
                 if (file_exists($imagePath)) {
-                    BlogForgeAI_Logger::info('Cleaning up temporary image file after failed upload.', ['path' => $imagePath]);
+                    CodrvaInkflow_Logger::info('Cleaning up temporary image file after failed upload.', ['path' => $imagePath]);
                     wp_delete_file($imagePath);
                 }
                 return $attachmentId;
@@ -1607,11 +1508,11 @@ class BlogForgeAI_ImageGenerator {
             
             // Set as featured image
             $success = $this->setAsFeaturedImage($postId, $attachmentId);
-            BlogForgeAI_Logger::info('Setting as featured image', ['post_id' => $postId, 'attachment_id' => $attachmentId, 'success' => $success]);
+            CodrvaInkflow_Logger::info('Setting as featured image', ['post_id' => $postId, 'attachment_id' => $attachmentId, 'success' => $success]);
             
             // Clean up temp file
             if (file_exists($imagePath)) {
-                BlogForgeAI_Logger::info('Cleaning up temporary image file after successful upload.', ['path' => $imagePath]);
+                CodrvaInkflow_Logger::info('Cleaning up temporary image file after successful upload.', ['path' => $imagePath]);
                 wp_delete_file($imagePath);
             }
             
@@ -1629,7 +1530,7 @@ class BlogForgeAI_ImageGenerator {
                 'image_style' => $options['style'] ?? 'default'
             ));
             
-            BlogForgeAI_Logger::info('Featured image generated and attached successfully', array(
+            CodrvaInkflow_Logger::info('Featured image generated and attached successfully', array(
                 'post_id' => $postId,
                 'attachment_id' => $attachmentId,
                 'provider' => $imageResult['provider_used'] ?? 'unknown'
@@ -1638,7 +1539,7 @@ class BlogForgeAI_ImageGenerator {
             return $attachmentId;
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('Featured image generation exception', array(
+            CodrvaInkflow_Logger::error('Featured image generation exception', array(
                 'post_id' => $postId,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -1670,7 +1571,7 @@ class BlogForgeAI_ImageGenerator {
                 $imageResult = $this->generateImage($prompt, $options);
                 
                 if (is_wp_error($imageResult)) {
-                    BlogForgeAI_Logger::warning('Inline image generation failed', array(
+                    CodrvaInkflow_Logger::warning('Inline image generation failed', array(
                         'post_id' => $postId,
                         'index' => $index,
                         'error' => $imageResult->get_error_message()
@@ -1717,7 +1618,7 @@ class BlogForgeAI_ImageGenerator {
                 $content = $this->embedImagesInContent($content, $generatedImages, $options);
             }
             
-            BlogForgeAI_Logger::info('Inline images processed', array(
+            CodrvaInkflow_Logger::info('Inline images processed', array(
                 'post_id' => $postId,
                 'requested' => $count,
                 'generated' => $successCount
@@ -1726,7 +1627,7 @@ class BlogForgeAI_ImageGenerator {
             return $content;
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('Inline image generation exception', array(
+            CodrvaInkflow_Logger::error('Inline image generation exception', array(
                 'post_id' => $postId,
                 'error' => $e->getMessage()
             ));
@@ -1739,7 +1640,7 @@ class BlogForgeAI_ImageGenerator {
      * Enhanced upload to WordPress media library
      */
     public function uploadImageToMediaLibrary($imagePath, $filename, $postId, $prompt = '') {
-        BlogForgeAI_Logger::info('Starting image upload to Media Library.', ['path' => $imagePath, 'filename' => $filename, 'post_id' => $postId]);
+        CodrvaInkflow_Logger::info('Starting image upload to Media Library.', ['path' => $imagePath, 'filename' => $filename, 'post_id' => $postId]);
 
         if (!file_exists($imagePath)) {
             return new WP_Error('file_not_found', 'Image file not found: ' . $imagePath);
@@ -1750,10 +1651,13 @@ class BlogForgeAI_ImageGenerator {
         if (!$imageInfo) {
             return new WP_Error('invalid_image', 'Invalid image file');
         }
+
+        // Mark the file as AI-generated (IPTC Digital Source Type) before it reaches the media library.
+        $provenanceMarked = CodrvaInkflow_ImageProvenance::markAiGenerated($imagePath);
         
         // Ensure proper filename
         if (!$filename) {
-            $filename = 'blogforge-image-' . time() . '.png';
+            $filename = 'codrva-inkflow-image-' . time() . '.png';
         }
         
         $pathinfo = pathinfo($filename);
@@ -1771,43 +1675,45 @@ class BlogForgeAI_ImageGenerator {
         );
         
         // Handle the upload
-        BlogForgeAI_Logger::info('Calling wp_handle_sideload.', ['file_array' => $file_array]);
+        CodrvaInkflow_Logger::info('Calling wp_handle_sideload.', ['file_array' => $file_array]);
         require_once(ABSPATH . 'wp-admin/includes/file.php');
         $upload_result = wp_handle_sideload($file_array, array('test_form' => false));
         
         if (isset($upload_result['error'])) {
-            BlogForgeAI_Logger::error('wp_handle_sideload failed.', ['error' => $upload_result['error']]);
+            CodrvaInkflow_Logger::error('wp_handle_sideload failed.', ['error' => $upload_result['error']]);
             return new WP_Error('upload_error', $upload_result['error']);
         }
-        BlogForgeAI_Logger::info('Image sideloaded successfully.', ['file' => $upload_result['file'], 'url' => $upload_result['url']]);
+        CodrvaInkflow_Logger::info('Image sideloaded successfully.', ['file' => $upload_result['file'], 'url' => $upload_result['url']]);
         
-        // Generate alt text from prompt
-        $altText = $this->generateImageAltText($prompt, $filename);
+        // Describe the image for screen readers and search (from the subject in the prompt, or the post title)
+        $altText = $this->generateImageAltText($prompt, $postId ? get_the_title($postId) : '');
         
         // Create attachment post
         $attachment = array(
             'post_mime_type' => $upload_result['type'],
-            'post_title' => sanitize_file_name($pathinfo['filename']),
+            'post_title' => sanitize_text_field($altText),
             'post_content' => '',
-            'post_excerpt' => $altText, // Caption
+            'post_excerpt' => __('AI-generated image', 'codrva-inkflow'), // Caption: tells readers how the image was made
             'post_status' => 'inherit'
         );
         
         $attachment_id = wp_insert_attachment($attachment, $upload_result['file'], $postId);
         
-        BlogForgeAI_Logger::info('Attachment post created in database.', ['attachment_id' => is_wp_error($attachment_id) ? 'ERROR' : $attachment_id]);
+        CodrvaInkflow_Logger::info('Attachment post created in database.', ['attachment_id' => is_wp_error($attachment_id) ? 'ERROR' : $attachment_id]);
         if (is_wp_error($attachment_id)) {
             return $attachment_id;
         }
         
         // Generate and update attachment metadata
         require_once(ABSPATH . 'wp-admin/includes/image.php');
-        BlogForgeAI_Logger::info('Generating attachment metadata.');
+        CodrvaInkflow_Logger::info('Generating attachment metadata.');
         $attachment_data = wp_generate_attachment_metadata($attachment_id, $upload_result['file']);
         wp_update_attachment_metadata($attachment_id, $attachment_data);
         
         // Set alt text
         update_post_meta($attachment_id, '_wp_attachment_image_alt', $altText);
+        update_post_meta($attachment_id, '_codrva_inkflow_digital_source_type', CodrvaInkflow_ImageProvenance::DIGITAL_SOURCE_TYPE);
+        update_post_meta($attachment_id, '_codrva_inkflow_provenance_embedded', $provenanceMarked ? '1' : '0');
         
         return $attachment_id;
     }
@@ -1839,21 +1745,29 @@ class BlogForgeAI_ImageGenerator {
      * Generate appropriate alt text for images
      */
     public function generateImageAltText($prompt, $context = '') {
-        if (empty($prompt)) {
-            return 'AI generated image';
+        // The prompts quote their subject: 'post titled "X"' for covers, 'illustrating "Y"' for inline images.
+        // (The old version cut the prompt at the word "image", so every cover got the same alt text.)
+        $subject = '';
+        $isCover = false;
+        if (preg_match('/titled "([^"]+)"/', (string) $prompt, $m)) {
+            $subject = $m[1];
+            $isCover = true;
+        } elseif (preg_match('/illustrating "([^"]+)"/', (string) $prompt, $m)) {
+            $subject = $m[1];
+        } elseif (is_string($context) && $context !== '') {
+            $subject = $context;
+            $isCover = true;
         }
-        
-        // Clean up prompt to create alt text
-        $altText = preg_replace('/^(create|generate|make)\s+/i', '', $prompt);
-        $altText = preg_replace('/\s+(image|picture|photo|illustration).*$/i', '', $altText);
-        $altText = ucfirst(trim($altText));
-        
-        // Limit length
-        if (strlen($altText) > 100) {
-            $altText = substr($altText, 0, 97) . '...';
+        $subject = trim(wp_strip_all_tags($subject));
+        if ($subject === '') {
+            return __('Illustration', 'codrva-inkflow');
         }
-        
-        return $altText ?: 'AI generated image';
+        /* translators: %s: post title shown on the cover image */
+        $altText = $isCover ? sprintf(__('Cover image with the headline "%s"', 'codrva-inkflow'), $subject)
+            /* translators: %s: section topic */
+            : sprintf(__('Illustration of %s', 'codrva-inkflow'), $subject);
+
+        return function_exists('mb_strimwidth') ? mb_strimwidth($altText, 0, 125, '...') : substr($altText, 0, 125);
     }
     
     /**
@@ -1910,7 +1824,7 @@ class BlogForgeAI_ImageGenerator {
         }
         
         // Create temporary file
-        $tempFile = wp_tempnam('blogforge_base64_image');
+        $tempFile = wp_tempnam('codrva_inkflow_base64_image');
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Binary image data to temp dir
         if ( file_put_contents( $tempFile, $imageData ) === false ) {
             return new WP_Error('file_write_error', 'Failed to write base64 image to file');
@@ -1949,27 +1863,27 @@ class BlogForgeAI_ImageGenerator {
      */
     private function addImageMetadata($attachmentId, $metadata) {
         // Standard Codrva AI Blog Generator metadata
-        update_post_meta($attachmentId, '_blogforge_ai_generated', '1');
-        update_post_meta($attachmentId, '_blogforge_ai_type', $metadata['type'] ?? 'unknown');
-        update_post_meta($attachmentId, '_blogforge_ai_provider', $metadata['provider'] ?? 'unknown');
-        update_post_meta($attachmentId, '_blogforge_ai_prompt', $metadata['prompt'] ?? '');
-        update_post_meta($attachmentId, '_blogforge_ai_post_id', $metadata['post_id'] ?? 0);
+        update_post_meta($attachmentId, '_codrva_inkflow_generated', '1');
+        update_post_meta($attachmentId, '_codrva_inkflow_type', $metadata['type'] ?? 'unknown');
+        update_post_meta($attachmentId, '_codrva_inkflow_provider', $metadata['provider'] ?? 'unknown');
+        update_post_meta($attachmentId, '_codrva_inkflow_prompt', $metadata['prompt'] ?? '');
+        update_post_meta($attachmentId, '_codrva_inkflow_post_id', $metadata['post_id'] ?? 0);
         
         // Additional metadata
         if (isset($metadata['generation_time'])) {
-            update_post_meta($attachmentId, '_blogforge_ai_generation_time', $metadata['generation_time']);
+            update_post_meta($attachmentId, '_codrva_inkflow_generation_time', $metadata['generation_time']);
         }
         
         if (isset($metadata['image_style'])) {
-            update_post_meta($attachmentId, '_blogforge_ai_image_style', $metadata['image_style']);
+            update_post_meta($attachmentId, '_codrva_inkflow_image_style', $metadata['image_style']);
         }
         
         if (isset($metadata['position'])) {
-            update_post_meta($attachmentId, '_blogforge_ai_position', $metadata['position']);
+            update_post_meta($attachmentId, '_codrva_inkflow_position', $metadata['position']);
         }
         
         // Add generation timestamp
-        update_post_meta($attachmentId, '_blogforge_ai_generated_at', current_time('mysql'));
+        update_post_meta($attachmentId, '_codrva_inkflow_generated_at', current_time('mysql'));
     }
     
     /**
@@ -1981,9 +1895,9 @@ class BlogForgeAI_ImageGenerator {
         $primaryKeyword = $options['primary_keyword'] ?? '';
         $placement      = $options['placement'] ?? 'headings';
 
-        // Single source of truth for style descriptions (see BlogForgeAI_PromptBuilder).
-        $styleDesc = class_exists('BlogForgeAI_PromptBuilder')
-            ? BlogForgeAI_PromptBuilder::getImageStyleDescription($imageStyle)
+        // Single source of truth for style descriptions (see CodrvaInkflow_PromptBuilder).
+        $styleDesc = class_exists('CodrvaInkflow_PromptBuilder')
+            ? CodrvaInkflow_PromptBuilder::getImageStyleDescription($imageStyle)
             : 'photorealistic, high-resolution photography style';
 
         // Collect candidate topics in document order. Heading-based placement keys each image
@@ -2058,8 +1972,8 @@ class BlogForgeAI_ImageGenerator {
         $texts = isset($headingMatches[1]) ? $headingMatches[1] : array();
 
         $style = isset($options['style']) ? $options['style'] : 'photorealistic';
-        $styleDesc = class_exists('BlogForgeAI_PromptBuilder')
-            ? BlogForgeAI_PromptBuilder::getImageStyleDescription($style)
+        $styleDesc = class_exists('CodrvaInkflow_PromptBuilder')
+            ? CodrvaInkflow_PromptBuilder::getImageStyleDescription($style)
             : 'photorealistic, high-resolution photography style';
 
         // Build the insertion jobs for the requested indices.
@@ -2255,7 +2169,7 @@ class BlogForgeAI_ImageGenerator {
     public function handleImageGenerationError($error, $context = array()) {
         $errorMessage = is_wp_error($error) ? $error->get_error_message() : $error;
         
-        BlogForgeAI_Logger::error('Image generation error handled', array_merge($context, array(
+        CodrvaInkflow_Logger::error('Image generation error handled', array_merge($context, array(
             'error' => $errorMessage
         )));
         
@@ -2283,7 +2197,7 @@ class BlogForgeAI_ImageGenerator {
             'post_status' => 'inherit',
             'meta_query' => array(
                 array(
-                    'key' => '_blogforge_ai_generated',
+                    'key' => '_codrva_inkflow_generated',
                     'value' => '1'
                 )
             ),
@@ -2292,7 +2206,7 @@ class BlogForgeAI_ImageGenerator {
         
         if ($postId) {
             $args['meta_query'][] = array(
-                'key' => '_blogforge_ai_post_id',
+                'key' => '_codrva_inkflow_post_id',
                 'value' => $postId
             );
         }
@@ -2307,8 +2221,8 @@ class BlogForgeAI_ImageGenerator {
         );
         
         foreach ($images as $image) {
-            $type = get_post_meta($image->ID, '_blogforge_ai_type', true);
-            $provider = get_post_meta($image->ID, '_blogforge_ai_provider', true);
+            $type = get_post_meta($image->ID, '_codrva_inkflow_type', true);
+            $provider = get_post_meta($image->ID, '_codrva_inkflow_provider', true);
             
             if ($type === 'featured') {
                 $stats['featured_images']++;

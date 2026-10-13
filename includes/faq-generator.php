@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator FAQ Generator
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -14,14 +14,14 @@ if (!defined('ABSPATH')) {
  * FAQ Generator Class
  * Generates customizable FAQ sections based on user specifications
  */
-class BlogForgeAI_FAQGenerator {
+class CodrvaInkflow_FAQGenerator {
     
     private $minFAQCount = 0;
     private $maxFAQCount = 10;
     private $aiHandler;
     
     public function __construct() {
-        $this->aiHandler = new BlogForgeAI_Handler();
+        $this->aiHandler = new CodrvaInkflow_Handler();
     }
     
     /**
@@ -36,7 +36,7 @@ class BlogForgeAI_FAQGenerator {
         
         // Return empty collection if count is 0
         if ($count === 0) {
-            return new BlogForgeAI_FAQCollection();
+            return new CodrvaInkflow_FAQCollection();
         }
         
         try {
@@ -46,7 +46,7 @@ class BlogForgeAI_FAQGenerator {
             // Generate FAQs via AI
             $aiResponse = $this->aiHandler->generateContent($prompt);
             if (is_wp_error($aiResponse)) {
-                BlogForgeAI_Logger::error('FAQ generation failed', array(
+                CodrvaInkflow_Logger::error('FAQ generation failed', array(
                     'error' => $aiResponse->get_error_message(),
                     'topic' => $topic,
                     'count' => $count
@@ -58,13 +58,13 @@ class BlogForgeAI_FAQGenerator {
             $faqs = $this->parseGeneratedFAQs($aiResponse['content'], $count);
             
             // Create FAQ collection
-            $faqCollection = new BlogForgeAI_FAQCollection();
+            $faqCollection = new CodrvaInkflow_FAQCollection();
             foreach ($faqs as $faq) {
                 $faqCollection->addFAQ($faq);
             }
             
             // Log successful generation
-            BlogForgeAI_Logger::info('FAQs generated successfully', array(
+            CodrvaInkflow_Logger::info('FAQs generated successfully', array(
                 'topic' => $topic,
                 'count' => $count,
                 'generated_count' => $faqCollection->getCount()
@@ -73,7 +73,7 @@ class BlogForgeAI_FAQGenerator {
             return $faqCollection;
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('FAQ generation exception', array(
+            CodrvaInkflow_Logger::error('FAQ generation exception', array(
                 'error' => $e->getMessage(),
                 'topic' => $topic,
                 'count' => $count
@@ -87,12 +87,12 @@ class BlogForgeAI_FAQGenerator {
      * Format FAQ section as HTML
      */
     public function formatFAQSection($faqCollection, $options = array()) {
-        if (!$faqCollection instanceof BlogForgeAI_FAQCollection || $faqCollection->getCount() === 0) {
+        if (!$faqCollection instanceof CodrvaInkflow_FAQCollection || $faqCollection->getCount() === 0) {
             return '';
         }
         
         $sectionTitle = $options['section_title'] ?? 'Frequently Asked Questions';
-        $useSchema = $options['use_schema'] ?? true;
+        $useSchema = $options['use_schema'] ?? false; // FAQ rich results ended in 2026 and WordPress strips microdata on save; plain HTML only
         $headingLevel = $options['heading_level'] ?? 'h2';
         
         $html = "<{$headingLevel}>{$sectionTitle}</{$headingLevel}>\n\n";
@@ -238,7 +238,7 @@ class BlogForgeAI_FAQGenerator {
                 $answer = trim(wp_strip_all_tags($match[2]));
                 
                 if (!empty($question) && !empty($answer)) {
-                    $faq = new BlogForgeAI_FAQ();
+                    $faq = new CodrvaInkflow_FAQ();
                     $faq->setQuestion($question);
                     $faq->setAnswer($answer);
                     
@@ -277,7 +277,7 @@ class BlogForgeAI_FAQGenerator {
                 $answer = trim($match[2]);
                 
                 if (!empty($question) && !empty($answer)) {
-                    $faq = new BlogForgeAI_FAQ();
+                    $faq = new CodrvaInkflow_FAQ();
                     $faq->setQuestion($question);
                     $faq->setAnswer($answer);
                     
@@ -308,7 +308,7 @@ class BlogForgeAI_FAQGenerator {
                 $question = preg_replace('/^\d+\.?\s*/', '', $question);
                 
                 if (!empty($question) && !empty($answer)) {
-                    $faq = new BlogForgeAI_FAQ();
+                    $faq = new CodrvaInkflow_FAQ();
                     $faq->setQuestion($question);
                     $faq->setAnswer($answer);
                     
@@ -388,7 +388,7 @@ class BlogForgeAI_FAQGenerator {
     public function validateFAQQuality($faqCollection) {
         $issues = array();
         
-        if (!$faqCollection instanceof BlogForgeAI_FAQCollection) {
+        if (!$faqCollection instanceof CodrvaInkflow_FAQCollection) {
             $issues[] = 'Invalid FAQ collection';
             return $issues;
         }
@@ -424,7 +424,7 @@ class BlogForgeAI_FAQGenerator {
 /**
  * FAQ Data Model
  */
-class BlogForgeAI_FAQ {
+class CodrvaInkflow_FAQ {
     
     private $question;
     private $answer;
@@ -516,7 +516,7 @@ class BlogForgeAI_FAQ {
     /**
      * Validate FAQ data
      */
-    public function valigmdate() {
+    public function validate() {
         $errors = array();
         
         if (empty($this->question)) {
@@ -554,7 +554,7 @@ class BlogForgeAI_FAQ {
 /**
  * FAQ Collection Model
  */
-class BlogForgeAI_FAQCollection {
+class CodrvaInkflow_FAQCollection {
     
     private $faqs = array();
     private $metadata = array();
@@ -562,7 +562,7 @@ class BlogForgeAI_FAQCollection {
     /**
      * Add FAQ to collection
      */
-    public function addFAQ(BlogForgeAI_FAQ $faq) {
+    public function addFAQ(CodrvaInkflow_FAQ $faq) {
         $this->faqs[] = $faq;
     }
     
@@ -590,7 +590,7 @@ class BlogForgeAI_FAQCollection {
         
         $sectionTitle = $options['section_title'] ?? 'Frequently Asked Questions';
         $headingLevel = $options['heading_level'] ?? 'h2';
-        $useSchema = $options['use_schema'] ?? true;
+        $useSchema = $options['use_schema'] ?? false; // see note above: plain HTML only
         
         $html = "<{$headingLevel}>{$sectionTitle}</{$headingLevel}>\n\n";
         
@@ -612,7 +612,7 @@ class BlogForgeAI_FAQCollection {
     /**
      * Validate collection
      */
-    public function valigmdate() {
+    public function validate() {
         $errors = array();
         
         if (empty($this->faqs)) {
@@ -621,7 +621,7 @@ class BlogForgeAI_FAQCollection {
         }
         
         foreach ($this->faqs as $index => $faq) {
-            $faqErrors = $faq->valigmdate();
+            $faqErrors = $faq->validate();
             if (!empty($faqErrors)) {
                 $errors[] = "FAQ " . ($index + 1) . ": " . implode(', ', $faqErrors);
             }

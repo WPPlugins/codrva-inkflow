@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Content Formatter
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  * Content Formatter Class
  * Converts AI-generated content (Markdown-style) to WordPress-compatible HTML.
  */
-class BlogForgeAI_ContentFormatter {
+class CodrvaInkflow_ContentFormatter {
 
     /**
      * Formats raw AI-generated content into clean, WordPress-compatible HTML.

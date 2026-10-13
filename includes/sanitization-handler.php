@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class BlogForgeAI_SanitizationHandler {
+class CodrvaInkflow_SanitizationHandler {
     
     /**
      * Sanitize $_POST data based on expected data type

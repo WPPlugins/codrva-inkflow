@@ -21,7 +21,7 @@ $bfai_diagnostics = array();
 
 // Permission check is handled by WordPress admin menu system
 // Additional check for extra security
-if (!function_exists('current_user_can') || !current_user_can('edit_posts')) {
+if (!function_exists('current_user_can') || !current_user_can('manage_options')) {
     $message = 'You do not have sufficient permissions to access this page.';
     wp_die( esc_html( $message ) );
 }
@@ -33,10 +33,10 @@ $activeProviders = array();
 $providerDetails = array();
 
 try {
-    if (!class_exists('BlogForgeAI_SettingsManager')) {
+    if (!class_exists('CodrvaInkflow_SettingsManager')) {
         throw new Exception('Settings manager is not loaded.');
     }
-    $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+    $settingsManager = CodrvaInkflow_SettingsManager::getInstance();
     if (!method_exists($settingsManager, 'getProviderStatusDetails')) {
         throw new Exception('Provider status method missing on settings manager.');
     }

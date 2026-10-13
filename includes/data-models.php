@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Data Models
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Content Request Model (Enhanced)
  */
-class BlogForgeAI_ContentRequest {
+class CodrvaInkflow_ContentRequest {
     
     public $title;
     public $primaryKeyword;
@@ -39,35 +39,35 @@ class BlogForgeAI_ContentRequest {
      * Constructor (Simplified to fix errors)
      */
     public function __construct($data = array()) {
-        $this->title = isset($data['title']) ? BlogForgeAI_Helpers::sanitizeText($data['title']) : '';
-        $this->primaryKeyword = isset($data['primary_keyword']) ? BlogForgeAI_Helpers::sanitizeText($data['primary_keyword']) : '';
+        $this->title = isset($data['title']) ? CodrvaInkflow_Helpers::sanitizeText($data['title']) : '';
+        $this->primaryKeyword = isset($data['primary_keyword']) ? CodrvaInkflow_Helpers::sanitizeText($data['primary_keyword']) : '';
         $this->secondaryKeywords = isset($data['secondary_keywords']) ? $this->parseKeywords($data['secondary_keywords']) : array();
-        $this->tone = isset($data['tone']) ? BlogForgeAI_Helpers::sanitizeText($data['tone']) : 'professional';
-        $this->wordLength = isset($data['word_length']) ? BlogForgeAI_Helpers::sanitizeText($data['word_length']) : 'medium';
+        $this->tone = isset($data['tone']) ? CodrvaInkflow_Helpers::sanitizeText($data['tone']) : 'professional';
+        $this->wordLength = isset($data['word_length']) ? CodrvaInkflow_Helpers::sanitizeText($data['word_length']) : 'medium';
         
         // Basic word count handling
         if (isset($data['word_count'])) {
-            $this->wordCount = BlogForgeAI_Helpers::sanitizeInt($data['word_count'], 100, 10000);
+            $this->wordCount = CodrvaInkflow_Helpers::sanitizeInt($data['word_count'], 100, 10000);
         } elseif (isset($data['word_length'])) {
             $this->wordCount = $this->mapWordLength($data['word_length']);
         } else {
             $this->wordCount = 1000;
         }
         
-        $this->format = isset($data['format']) ? BlogForgeAI_Helpers::sanitizeText($data['format']) : 'article';
-        $this->language = isset($data['language']) ? BlogForgeAI_Helpers::sanitizeText($data['language']) : 'en';
-        $this->customPrompt = isset($data['custom_prompt']) ? BlogForgeAI_Helpers::sanitizeTextarea($data['custom_prompt']) : '';
+        $this->format = isset($data['format']) ? CodrvaInkflow_Helpers::sanitizeText($data['format']) : 'article';
+        $this->language = isset($data['language']) ? CodrvaInkflow_Helpers::sanitizeText($data['language']) : 'en';
+        $this->customPrompt = isset($data['custom_prompt']) ? CodrvaInkflow_Helpers::sanitizeTextarea($data['custom_prompt']) : '';
         
-        $this->faqCount = isset($data['faq_count']) ? BlogForgeAI_Helpers::sanitizeInt($data['faq_count'], 0, 10) : 0;
+        $this->faqCount = isset($data['faq_count']) ? CodrvaInkflow_Helpers::sanitizeInt($data['faq_count'], 0, 10) : 0;
         $this->generateFeaturedImage = isset($data['generate_featured_image']);
         $this->generateInlineImages = isset($data['generate_inline_images']);
-        $this->imageStyle = isset($data['image_style']) ? BlogForgeAI_Helpers::sanitizeText($data['image_style']) : 'photorealistic';
-        $this->imageProvider = isset($data['image_provider']) ? BlogForgeAI_Helpers::sanitizeText($data['image_provider']) : 'auto';
-        $this->imageCount = isset($data['image_count']) ? BlogForgeAI_Helpers::sanitizeInt($data['image_count'], 0, 10) : 2;
-        $this->imagePlacement = isset($data['image_placement']) ? BlogForgeAI_Helpers::sanitizeText($data['image_placement']) : 'headings';
+        $this->imageStyle = isset($data['image_style']) ? CodrvaInkflow_Helpers::sanitizeText($data['image_style']) : 'photorealistic';
+        $this->imageProvider = isset($data['image_provider']) ? CodrvaInkflow_Helpers::sanitizeText($data['image_provider']) : 'auto';
+        $this->imageCount = isset($data['image_count']) ? CodrvaInkflow_Helpers::sanitizeInt($data['image_count'], 0, 10) : 2;
+        $this->imagePlacement = isset($data['image_placement']) ? CodrvaInkflow_Helpers::sanitizeText($data['image_placement']) : 'headings';
 
         $this->seoParameters = isset($data['seo_parameters']) ? $data['seo_parameters'] : array();
-        $this->createdAt = BlogForgeAI_Helpers::getCurrentTimestamp();
+        $this->createdAt = CodrvaInkflow_Helpers::getCurrentTimestamp();
         $this->userId = get_current_user_id();
     }
     
@@ -86,7 +86,7 @@ class BlogForgeAI_ContentRequest {
         
         if (is_array($keywords)) {
             // Handle array input and sanitize each keyword
-            $sanitized = array_map(array('BlogForgeAI_Helpers', 'sanitizeText'), $keywords);
+            $sanitized = array_map(array('CodrvaInkflow_Helpers', 'sanitizeText'), $keywords);
             // Filter out empty keywords
             return array_filter($sanitized, function($keyword) {
                 return !empty($keyword);
@@ -265,7 +265,7 @@ class BlogForgeAI_ContentRequest {
 /**
  * Content Response Model
  */
-class BlogForgeAI_ContentResponse {
+class CodrvaInkflow_ContentResponse {
     
     public $title;
     public $content;
@@ -296,20 +296,20 @@ class BlogForgeAI_ContentResponse {
      * Constructor
      */
     public function __construct($data = array()) {
-        $this->title = isset($data['title']) ? BlogForgeAI_Helpers::sanitizeText($data['title']) : '';
+        $this->title = isset($data['title']) ? CodrvaInkflow_Helpers::sanitizeText($data['title']) : '';
         $this->content = isset($data['content']) ? wp_kses_post($data['content']) : '';
         $this->headings = isset($data['headings']) ? $this->sanitizeHeadings($data['headings']) : array();
-        $this->keywords = isset($data['keywords']) ? BlogForgeAI_Helpers::sanitizeArray($data['keywords']) : array();
+        $this->keywords = isset($data['keywords']) ? CodrvaInkflow_Helpers::sanitizeArray($data['keywords']) : array();
         $this->internalLinks = isset($data['internal_links']) ? $this->sanitizeLinks($data['internal_links']) : array();
-        $this->metaDescription = isset($data['meta_description']) ? BlogForgeAI_Helpers::sanitizeText($data['meta_description']) : '';
-        $this->tags = isset($data['tags']) ? BlogForgeAI_Helpers::sanitizeArray($data['tags']) : array();
-        $this->featuredImageUrl = isset($data['featured_image_url']) ? BlogForgeAI_Helpers::sanitizeUrl($data['featured_image_url']) : '';
-        $this->wordCount = isset($data['word_count']) ? BlogForgeAI_Helpers::sanitizeInt($data['word_count']) : $this->calculateWordCount();
+        $this->metaDescription = isset($data['meta_description']) ? CodrvaInkflow_Helpers::sanitizeText($data['meta_description']) : '';
+        $this->tags = isset($data['tags']) ? CodrvaInkflow_Helpers::sanitizeArray($data['tags']) : array();
+        $this->featuredImageUrl = isset($data['featured_image_url']) ? CodrvaInkflow_Helpers::sanitizeUrl($data['featured_image_url']) : '';
+        $this->wordCount = isset($data['word_count']) ? CodrvaInkflow_Helpers::sanitizeInt($data['word_count']) : $this->calculateWordCount();
         $this->readingTime = $this->calculateReadingTime();
-        $this->seoScore = isset($data['seo_score']) ? BlogForgeAI_Helpers::sanitizeInt($data['seo_score'], 0, 100) : 0;
-        $this->generatedAt = BlogForgeAI_Helpers::getCurrentTimestamp();
-        $this->provider = isset($data['provider']) ? BlogForgeAI_Helpers::sanitizeText($data['provider']) : '';
-        $this->tokensUsed = isset($data['tokens_used']) ? BlogForgeAI_Helpers::sanitizeInt($data['tokens_used']) : 0;
+        $this->seoScore = isset($data['seo_score']) ? CodrvaInkflow_Helpers::sanitizeInt($data['seo_score'], 0, 100) : 0;
+        $this->generatedAt = CodrvaInkflow_Helpers::getCurrentTimestamp();
+        $this->provider = isset($data['provider']) ? CodrvaInkflow_Helpers::sanitizeText($data['provider']) : '';
+        $this->tokensUsed = isset($data['tokens_used']) ? CodrvaInkflow_Helpers::sanitizeInt($data['tokens_used']) : 0;
         $this->cost = isset($data['cost']) ? floatval($data['cost']) : 0.0;
 
         $this->generateFeaturedImage = !empty($data['generate_featured_image']);
@@ -335,8 +335,8 @@ class BlogForgeAI_ContentResponse {
         foreach ($headings as $heading) {
             if (isset($heading['level']) && isset($heading['text'])) {
                 $sanitized[] = array(
-                    'level' => BlogForgeAI_Helpers::sanitizeInt($heading['level'], 1, 6),
-                    'text' => BlogForgeAI_Helpers::sanitizeText($heading['text'])
+                    'level' => CodrvaInkflow_Helpers::sanitizeInt($heading['level'], 1, 6),
+                    'text' => CodrvaInkflow_Helpers::sanitizeText($heading['text'])
                 );
             }
         }
@@ -356,9 +356,9 @@ class BlogForgeAI_ContentResponse {
         foreach ($links as $link) {
             if (isset($link['url']) && isset($link['anchor'])) {
                 $sanitized[] = array(
-                    'url' => BlogForgeAI_Helpers::sanitizeUrl($link['url']),
-                    'anchor' => BlogForgeAI_Helpers::sanitizeText($link['anchor']),
-                    'post_id' => isset($link['post_id']) ? BlogForgeAI_Helpers::sanitizeInt($link['post_id']) : 0
+                    'url' => CodrvaInkflow_Helpers::sanitizeUrl($link['url']),
+                    'anchor' => CodrvaInkflow_Helpers::sanitizeText($link['anchor']),
+                    'post_id' => isset($link['post_id']) ? CodrvaInkflow_Helpers::sanitizeInt($link['post_id']) : 0
                 );
             }
         }

@@ -2,7 +2,7 @@
 /**
  * Codrva Inkflow Comprehensive Error Handler
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Comprehensive Error Handler Class
  */
-class BlogForgeAI_ErrorHandler {
+class CodrvaInkflow_ErrorHandler {
     
     private static $instance = null;
     private $errorLog = array();
@@ -54,7 +54,7 @@ class BlogForgeAI_ErrorHandler {
         $recovery = $this->attemptRecovery('content_generation', $error, $context);
         
         if ($recovery['success']) {
-            BlogForgeAI_Logger::info('Content generation error recovered', array(
+            CodrvaInkflow_Logger::info('Content generation error recovered', array(
                 'original_error' => $errorData['error'],
                 'recovery_method' => $recovery['method']
             ));
@@ -93,7 +93,7 @@ class BlogForgeAI_ErrorHandler {
         $this->logError($errorData);
         
         // For image errors, we continue without images (graceful degradation)
-        BlogForgeAI_Logger::warning('Image generation failed, continuing without images', array(
+        CodrvaInkflow_Logger::warning('Image generation failed, continuing without images', array(
             'error' => $errorData['error'],
             'context' => $context
         ));
@@ -121,13 +121,13 @@ class BlogForgeAI_ErrorHandler {
         $this->logError($errorData);
         
         // For FAQ errors, we continue without FAQ section (graceful degradation)
-        BlogForgeAI_Logger::warning('FAQ generation failed, continuing without FAQ section', array(
+        CodrvaInkflow_Logger::warning('FAQ generation failed, continuing without FAQ section', array(
             'error' => $errorData['error'],
             'context' => $context
         ));
         
         // Return empty FAQ collection
-        return new BlogForgeAI_FAQCollection();
+        return new CodrvaInkflow_FAQCollection();
     }
     
     /**
@@ -145,7 +145,7 @@ class BlogForgeAI_ErrorHandler {
         $this->logError($errorData);
         
         // For validation errors, we log but continue
-        BlogForgeAI_Logger::info('Word count validation issue', array(
+        CodrvaInkflow_Logger::info('Word count validation issue', array(
             'error' => $errorData['error'],
             'context' => $context
         ));
@@ -201,7 +201,7 @@ class BlogForgeAI_ErrorHandler {
         $this->logError($errorData);
         
         // For formatting errors, we log and continue with original content
-        BlogForgeAI_Logger::warning('Content formatting issue', array(
+        CodrvaInkflow_Logger::warning('Content formatting issue', array(
             'error' => $errorData['error'],
             'context' => $context
         ));
@@ -231,7 +231,7 @@ class BlogForgeAI_ErrorHandler {
                     );
                 }
             } catch (Exception $e) {
-                BlogForgeAI_Logger::error('Recovery strategy failed', array(
+                CodrvaInkflow_Logger::error('Recovery strategy failed', array(
                     'strategy' => $strategy['name'],
                     'error' => $e->getMessage()
                 ));
@@ -289,16 +289,16 @@ class BlogForgeAI_ErrorHandler {
             $simplifiedPrompt = $promptBuilder->buildPrompt($simplifiedRequest);
             
             // Attempt generation with simplified prompt
-            $aiHandler = new BlogForgeAI_Handler();
+            $aiHandler = new CodrvaInkflow_Handler();
             $result = $aiHandler->generateContent($simplifiedPrompt);
             
             if (!is_wp_error($result)) {
-                BlogForgeAI_Logger::info('Content generation recovered with simplified prompt');
+                CodrvaInkflow_Logger::info('Content generation recovered with simplified prompt');
                 return $result;
             }
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('Simplified prompt recovery failed', array(
+            CodrvaInkflow_Logger::error('Simplified prompt recovery failed', array(
                 'error' => $e->getMessage()
             ));
         }
@@ -312,7 +312,7 @@ class BlogForgeAI_ErrorHandler {
     public function fallbackToAlternativeProvider($error, $context) {
         // This would require access to the AI handler to switch providers
         // For now, we'll just log the attempt
-        BlogForgeAI_Logger::info('Attempting fallback to alternative provider');
+        CodrvaInkflow_Logger::info('Attempting fallback to alternative provider');
         return false; // Would need implementation in AI handler
     }
     
@@ -330,7 +330,7 @@ class BlogForgeAI_ErrorHandler {
             try {
                 // Attempt the operation again
                 // This would need specific implementation based on the operation
-                BlogForgeAI_Logger::info('Retrying operation with backoff', array(
+                CodrvaInkflow_Logger::info('Retrying operation with backoff', array(
                     'attempt' => $attempt,
                     'delay' => $delay
                 ));
@@ -358,7 +358,7 @@ class BlogForgeAI_ErrorHandler {
         }
         
         // Log provider switch attempt
-        BlogForgeAI_Logger::info('Attempting to switch provider', array(
+        CodrvaInkflow_Logger::info('Attempting to switch provider', array(
             'failed_provider' => $context['provider']
         ));
         
@@ -373,7 +373,7 @@ class BlogForgeAI_ErrorHandler {
         $this->errorLog[] = $errorData;
         
         // Log to WordPress error log
-        BlogForgeAI_Logger::error('Codrva Inkflow Error', $errorData);
+        CodrvaInkflow_Logger::error('Codrva Inkflow Error', $errorData);
         
         // Store in database for analysis
         $this->storeErrorInDatabase($errorData);
@@ -390,7 +390,7 @@ class BlogForgeAI_ErrorHandler {
     private function storeErrorInDatabase($errorData) {
         global $wpdb;
         
-        $table_name = $wpdb->prefix . 'blogforge_ai_errors';
+        $table_name = $wpdb->prefix . 'codrva_inkflow_errors';
         
         // Create table if it doesn't exist
         $this->createErrorTable();
@@ -414,7 +414,7 @@ class BlogForgeAI_ErrorHandler {
     private function createErrorTable() {
         global $wpdb;
         
-        $table_name = $wpdb->prefix . 'blogforge_ai_errors';
+        $table_name = $wpdb->prefix . 'codrva_inkflow_errors';
         
         $charset_collate = $wpdb->get_charset_collate();
         
@@ -476,7 +476,7 @@ class BlogForgeAI_ErrorHandler {
     public function getErrorStats($days = 7) {
         global $wpdb;
         
-        $table_name = $wpdb->prefix . 'blogforge_ai_errors';
+        $table_name = $wpdb->prefix . 'codrva_inkflow_errors';
         $since = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         $stats = $wpdb->get_results($wpdb->prepare("
@@ -499,7 +499,7 @@ class BlogForgeAI_ErrorHandler {
     public function clearOldErrors($days = 30) {
         global $wpdb;
         
-        $table_name = $wpdb->prefix . 'blogforge_ai_errors';
+        $table_name = $wpdb->prefix . 'codrva_inkflow_errors';
         $cutoff = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         $deleted = $wpdb->query($wpdb->prepare("
@@ -507,7 +507,7 @@ class BlogForgeAI_ErrorHandler {
             WHERE created_at < %s
         ", $cutoff));
         
-        BlogForgeAI_Logger::info('Cleared old error logs', array(
+        CodrvaInkflow_Logger::info('Cleared old error logs', array(
             'deleted_count' => $deleted,
             'cutoff_date' => $cutoff
         ));
@@ -521,7 +521,7 @@ class BlogForgeAI_ErrorHandler {
     public function getRecentErrors($limit = 50) {
         global $wpdb;
         
-        $table_name = $wpdb->prefix . 'blogforge_ai_errors';
+        $table_name = $wpdb->prefix . 'codrva_inkflow_errors';
         
         $errors = $wpdb->get_results($wpdb->prepare("
             SELECT *

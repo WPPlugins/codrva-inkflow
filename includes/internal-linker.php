@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Internal Linker
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Internal Linking Automation Class
  */
-class BlogForgeAI_InternalLinker {
+class CodrvaInkflow_InternalLinker {
     
     private $maxLinksPerPost = 5;
     private $minWordsBetweenLinks = 100;
@@ -21,7 +21,7 @@ class BlogForgeAI_InternalLinker {
     private $contentCache = array();
     
     public function __construct() {
-        $settings = BlogForgeAI_Helpers::getOption('seo_settings', array());
+        $settings = CodrvaInkflow_Helpers::getOption('seo_settings', array());
         $this->maxLinksPerPost = $settings['max_internal_links'] ?? 5;
     }
     
@@ -87,7 +87,7 @@ class BlogForgeAI_InternalLinker {
      * Get existing posts for internal linking
      */
     private function getExistingPosts($excludePostId = 0) {
-        $cacheKey = 'blogforge_existing_posts_' . $excludePostId;
+        $cacheKey = 'codrva_inkflow_existing_posts_' . $excludePostId;
         
         if (isset($this->contentCache[$cacheKey])) {
             return $this->contentCache[$cacheKey];
@@ -482,7 +482,7 @@ class BlogForgeAI_InternalLinker {
                 $appliedLinks++;
                 $linkPositions[] = $position; // Record the position of the new link
                 
-                BlogForgeAI_Logger::info('Internal link added', array(
+                CodrvaInkflow_Logger::info('Internal link added', array(
                     'anchor_text' => $anchorText,
                     'target_post' => $postTitle,
                     'relevance_score' => $opportunity['relevance_score']

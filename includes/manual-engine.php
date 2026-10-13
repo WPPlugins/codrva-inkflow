@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Manual Content Generation Engine
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Manual Content Generation Engine
  */
-class BlogForgeAI_ManualEngine {
+class CodrvaInkflow_ManualEngine {
     
     private $promptBuilder;
     private $aiHandler;
@@ -24,22 +24,22 @@ class BlogForgeAI_ManualEngine {
     private $faqGenerator;
     
     public function __construct() {
-        $this->promptBuilder = new BlogForgeAI_PromptBuilder();
-        $this->aiHandler = new BlogForgeAI_Handler();
-        $this->imageGenerator = new BlogForgeAI_ImageGenerator();
-        $this->lsiEngine = new BlogForgeAI_LSIEngine();
-        $this->internalLinker = new BlogForgeAI_InternalLinker();
-        $this->wordCountValidator = new BlogForgeAI_WordCountValidator();
-        $this->faqGenerator = new BlogForgeAI_FAQGenerator();
+        $this->promptBuilder = new CodrvaInkflow_PromptBuilder();
+        $this->aiHandler = new CodrvaInkflow_Handler();
+        $this->imageGenerator = new CodrvaInkflow_ImageGenerator();
+        $this->lsiEngine = new CodrvaInkflow_LSIEngine();
+        $this->internalLinker = new CodrvaInkflow_InternalLinker();
+        $this->wordCountValidator = new CodrvaInkflow_WordCountValidator();
+        $this->faqGenerator = new CodrvaInkflow_FAQGenerator();
     }
     
     /**
      * Generate content from manual input (Enhanced with Word Count Validation)
      */
-    public function generateContent(BlogForgeAI_ContentRequest $contentRequest) {
+    public function generateContent(CodrvaInkflow_ContentRequest $contentRequest) {
         try {
             // Log generation start
-            BlogForgeAI_Logger::info('Manual content generation started', array(
+            CodrvaInkflow_Logger::info('Manual content generation started', array(
                 'title' => $contentRequest->title,
                 'word_length' => $contentRequest->wordLength,
                 'format' => $contentRequest->format
@@ -69,7 +69,7 @@ class BlogForgeAI_ManualEngine {
 
             // Defensive check to prevent fatal errors if the generation returns an unexpected type.
             if (!is_array($contentResult) || !isset($contentResult['content'])) {
-                BlogForgeAI_Logger::error('Content generation returned an invalid data structure.', [
+                CodrvaInkflow_Logger::error('Content generation returned an invalid data structure.', [
                     'return_type' => gettype($contentResult),
                     'return_value' => is_object($contentResult) ? get_class($contentResult) : $contentResult
                 ]);
@@ -85,7 +85,7 @@ class BlogForgeAI_ManualEngine {
 
             // Defensive check to prevent fatal errors if a sub-process returns an unexpected type.
             if (!is_array($processedContent) || !isset($processedContent['content'])) {
-                BlogForgeAI_Logger::error('Content processing returned an invalid data structure.', [
+                CodrvaInkflow_Logger::error('Content processing returned an invalid data structure.', [
                     'return_type' => gettype($processedContent),
                     'return_value' => is_object($processedContent) ? get_class($processedContent) : $processedContent
                 ]);
@@ -100,7 +100,7 @@ class BlogForgeAI_ManualEngine {
                 $processedContent['faq_count'] = $faqResult['faq_count'];
             } else {
                 // Handle FAQ generation error gracefully
-                BlogForgeAI_Logger::warning('FAQ generation failed', array(
+                CodrvaInkflow_Logger::warning('FAQ generation failed', array(
                     'error' => is_wp_error($faqResult) ? $faqResult->get_error_message() : 'Unknown FAQ error',
                     'request' => $requestArray
                 ));
@@ -110,7 +110,7 @@ class BlogForgeAI_ManualEngine {
             }
             
             // Create content response
-            $response = new BlogForgeAI_ContentResponse(array(
+            $response = new CodrvaInkflow_ContentResponse(array(
                 'title' => $requestArray['title'],
                 'content' => $processedContent['content'],
                 'headings' => $processedContent['headings'],
@@ -136,7 +136,7 @@ class BlogForgeAI_ManualEngine {
             $endTime = microtime(true);
             
             // Log successful generation
-            BlogForgeAI_Logger::info('Manual content generation completed', array(
+            CodrvaInkflow_Logger::info('Manual content generation completed', array(
                 'title' => $requestArray['title'],
                 'word_count' => $response->wordCount,
                 'target_range' => $targetRange,
@@ -152,7 +152,7 @@ class BlogForgeAI_ManualEngine {
             return $response;
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('Manual content generation exception', array(
+            CodrvaInkflow_Logger::error('Manual content generation exception', array(
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
                 'title' => $contentRequest->title ?? 'Unknown',
@@ -164,7 +164,7 @@ class BlogForgeAI_ManualEngine {
             return new WP_Error('generation_exception', 'Content generation failed: ' . $e->getMessage());
         } catch (Error $e) {
             // Handle PHP fatal errors
-            BlogForgeAI_Logger::error('Manual content generation fatal error', array(
+            CodrvaInkflow_Logger::error('Manual content generation fatal error', array(
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
                 'title' => $contentRequest->title ?? 'Unknown',
@@ -185,7 +185,7 @@ class BlogForgeAI_ManualEngine {
         $originalPrompt = $this->promptBuilder->buildPrompt($request);
         
         // Debug: Log the prompt being sent to AI
-        BlogForgeAI_Logger::info('AI Prompt being sent', array(
+        CodrvaInkflow_Logger::info('AI Prompt being sent', array(
             'prompt_length' => strlen($originalPrompt),
             'prompt_preview' => substr($originalPrompt, -500) // Last 500 chars to see formatting requirements
         ));
@@ -197,7 +197,7 @@ class BlogForgeAI_ManualEngine {
             // This prevents a bug in prompt adjustment from causing massive API bills.
             $promptSafetyCap = 25000; // Approx 5k-6k tokens, a very generous cap.
             if (strlen($currentPrompt) > $promptSafetyCap) {
-                BlogForgeAI_Logger::error('Prompt size exceeded safety cap. Aborting generation.', [
+                CodrvaInkflow_Logger::error('Prompt size exceeded safety cap. Aborting generation.', [
                     'prompt_length' => strlen($currentPrompt),
                     'attempt' => $attempt
                 ]);
@@ -211,7 +211,7 @@ class BlogForgeAI_ManualEngine {
             ]);
 
             if (class_exists('WP_Error') && is_a($aiResponse, 'WP_Error')) {
-                BlogForgeAI_Logger::error('Content generation failed', array(
+                CodrvaInkflow_Logger::error('Content generation failed', array(
                     'attempt' => $attempt + 1,
                     'error' => $aiResponse->get_error_message(),
                     'request' => $request
@@ -224,7 +224,7 @@ class BlogForgeAI_ManualEngine {
 
             // Defensive check for AI Handler response format
             if (!is_array($aiResponse) || !isset($aiResponse['content'])) {
-                BlogForgeAI_Logger::error('AI provider returned an invalid response format.', [
+                CodrvaInkflow_Logger::error('AI provider returned an invalid response format.', [
                     'attempt' => $attempt + 1,
                     'response_type' => gettype($aiResponse),
                     'response_value' => is_object($aiResponse) ? get_class($aiResponse) : $aiResponse
@@ -236,7 +236,7 @@ class BlogForgeAI_ManualEngine {
 
             // NEW: Check for empty content from the provider
             if (empty(trim($aiResponse['content'] ?? ''))) {
-                BlogForgeAI_Logger::warning('AI provider returned empty content. Retrying.', [
+                CodrvaInkflow_Logger::warning('AI provider returned empty content. Retrying.', [
                     'attempt' => $attempt + 1,
                     'request_title' => $request['title'] ?? 'N/A'
                 ]);
@@ -251,7 +251,7 @@ class BlogForgeAI_ManualEngine {
             $validation = $this->wordCountValidator->validateWordCount($aiResponse['content'] ?? '', $targetRange);
             $validationHistory[] = $validation;
 
-            BlogForgeAI_Logger::info('Word count validation completed', array(
+            CodrvaInkflow_Logger::info('Word count validation completed', array(
                 'attempt' => $attempt + 1,
                 'validation_result' => $validation
             ));
@@ -266,7 +266,7 @@ class BlogForgeAI_ManualEngine {
             
             // If last attempt, log a warning but return the content anyway
             if ($attempt >= $maxRetries) {
-                BlogForgeAI_Logger::warning('Word count validation failed after max retries. Using last generated content.', array(
+                CodrvaInkflow_Logger::warning('Word count validation failed after max retries. Using last generated content.', array(
                     'validation_history' => $validationHistory
                 ));
                 return array_merge($aiResponse, [
@@ -287,7 +287,7 @@ class BlogForgeAI_ManualEngine {
     private function generateAndIntegrateFAQs($content, $request) {
         try {
             // Create content request object to use new methods
-            $contentRequest = new BlogForgeAI_ContentRequest($request);
+            $contentRequest = new CodrvaInkflow_ContentRequest($request);
             $faqRequirements = $contentRequest->getFAQRequirements();
             
             if (!$faqRequirements['enabled'] || $faqRequirements['count'] === 0) {
@@ -322,7 +322,7 @@ class BlogForgeAI_ManualEngine {
             return new WP_Error('faq_generation_failed', 'Failed to generate FAQ section.');
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('FAQ integration exception', array(
+            CodrvaInkflow_Logger::error('FAQ integration exception', array(
                 'error' => $e->getMessage(),
                 'topic' => $request['title'] ?? 'Unknown'
             ));
@@ -446,7 +446,7 @@ class BlogForgeAI_ManualEngine {
         // CSV processing completed
         
         // Log CSV processing results
-        BlogForgeAI_Logger::info('CSV processing completed', $results);
+        CodrvaInkflow_Logger::info('CSV processing completed', $results);
         
         return $results;
     }
@@ -458,18 +458,18 @@ class BlogForgeAI_ManualEngine {
         try {
             // Comprehensive validation before creating the post
             if (!is_object($contentResponse)) {
-                BlogForgeAI_Logger::error('Post creation aborted: Invalid content response object.', ['type' => gettype($contentResponse)]);
+                CodrvaInkflow_Logger::error('Post creation aborted: Invalid content response object.', ['type' => gettype($contentResponse)]);
                 return new WP_Error('invalid_content_response', 'Invalid content response object provided.');
             }
             
             if (!property_exists($contentResponse, 'content') || empty(trim($contentResponse->content))) {
                 $title = property_exists($contentResponse, 'title') ? $contentResponse->title : 'Unknown Title';
-                BlogForgeAI_Logger::error('Post creation aborted: Content was empty.', ['title' => $title]);
+                CodrvaInkflow_Logger::error('Post creation aborted: Content was empty.', ['title' => $title]);
                 return new WP_Error('empty_content_for_post', 'Cannot create a post with empty content.');
             }
             
             if (!property_exists($contentResponse, 'title') || empty(trim($contentResponse->title))) {
-                BlogForgeAI_Logger::error('Post creation aborted: Title was empty.');
+                CodrvaInkflow_Logger::error('Post creation aborted: Title was empty.');
                 return new WP_Error('empty_title_for_post', 'Cannot create a post with empty title.');
             }
 
@@ -481,46 +481,54 @@ class BlogForgeAI_ManualEngine {
                 'post_type' => $options['post_type'] ?? 'post',
                 'post_author' => $options['author_id'] ?? get_current_user_id(),
                 'meta_input' => array(
-                    '_blogforge_ai_generated' => '1',
-                    '_blogforge_ai_provider' => $contentResponse->provider ?? 'unknown',
-                    '_blogforge_ai_tokens_used' => $contentResponse->tokensUsed ?? 0,
-                    '_blogforge_ai_generation_cost' => $contentResponse->cost ?? 0,
-                    '_blogforge_ai_word_count' => $contentResponse->wordCount ?? 0,
-                    '_blogforge_ai_reading_time' => $contentResponse->readingTime ?? 0,
-                    '_blogforge_ai_generated_at' => current_time('mysql')
+                    '_codrva_inkflow_generated' => '1',
+                    '_codrva_inkflow_source' => sanitize_key($options['source'] ?? 'manual'),
+                    '_codrva_inkflow_reviewed' => '0',
+                    '_codrva_inkflow_provider' => $contentResponse->provider ?? 'unknown',
+                    '_codrva_inkflow_tokens_used' => $contentResponse->tokensUsed ?? 0,
+                    '_codrva_inkflow_generation_cost' => $contentResponse->cost ?? 0,
+                    '_codrva_inkflow_word_count' => $contentResponse->wordCount ?? 0,
+                    '_codrva_inkflow_reading_time' => $contentResponse->readingTime ?? 0,
+                    '_codrva_inkflow_generated_at' => current_time('mysql')
                 )
             );
             
+            // Scheduled posts need their date, or WordPress publishes a "future" post straight away.
+            if (!empty($options['post_date'])) {
+                $postData['post_date'] = $options['post_date'];
+                $postData['post_date_gmt'] = $options['post_date_gmt'] ?? get_gmt_from_date($options['post_date']);
+            }
+            
             // Add meta description if available
             if (!empty($contentResponse->metaDescription)) {
-                $postData['meta_input']['_blogforge_ai_meta_description'] = sanitize_text_field($contentResponse->metaDescription);
+                $postData['meta_input']['_codrva_inkflow_meta_description'] = sanitize_text_field($contentResponse->metaDescription);
             }
             
             // Add FAQ metadata if available
             if (property_exists($contentResponse, 'faqCount') && $contentResponse->faqCount > 0) {
-                $postData['meta_input']['_blogforge_ai_faq_count'] = intval($contentResponse->faqCount);
+                $postData['meta_input']['_codrva_inkflow_faq_count'] = intval($contentResponse->faqCount);
             }
             
             // Add word count validation metadata if available
             if (property_exists($contentResponse, 'wordCountValidation') && !empty($contentResponse->wordCountValidation)) {
-                $postData['meta_input']['_blogforge_ai_word_count_validation'] = json_encode($contentResponse->wordCountValidation);
+                $postData['meta_input']['_codrva_inkflow_word_count_validation'] = json_encode($contentResponse->wordCountValidation);
             }
             
             // Add generation metadata
             if (property_exists($contentResponse, 'generatedAt')) {
-                $postData['meta_input']['_blogforge_ai_content_generated_at'] = $contentResponse->generatedAt;
+                $postData['meta_input']['_codrva_inkflow_content_generated_at'] = $contentResponse->generatedAt;
             }
             
             // Insert post with error handling
             if (!function_exists('wp_insert_post')) {
-                BlogForgeAI_Logger::error('Post creation failed: wp_insert_post function not available.');
+                CodrvaInkflow_Logger::error('Post creation failed: wp_insert_post function not available.');
                 return new WP_Error('wp_function_missing', 'WordPress post creation function not available.');
             }
             
             $postId = wp_insert_post($postData, true); // true for WP_Error on failure
             
             if (is_wp_error($postId)) {
-                BlogForgeAI_Logger::error('Post creation failed via wp_insert_post.', [
+                CodrvaInkflow_Logger::error('Post creation failed via wp_insert_post.', [
                     'error' => $postId->get_error_message(),
                     'title' => $contentResponse->title
                 ]);
@@ -528,7 +536,7 @@ class BlogForgeAI_ManualEngine {
             }
             
             if (!$postId) {
-                BlogForgeAI_Logger::error('Post creation failed: wp_insert_post returned false.', ['title' => $contentResponse->title]);
+                CodrvaInkflow_Logger::error('Post creation failed: wp_insert_post returned false.', ['title' => $contentResponse->title]);
                 return new WP_Error('post_creation_failed', 'Failed to create WordPress post.');
             }
 
@@ -539,7 +547,7 @@ class BlogForgeAI_ManualEngine {
             }
 
         // **FIX**: Moved logging to after post creation to ensure $postId is defined.
-        BlogForgeAI_Logger::info('Post created. Checking image flags before generation.', [
+        CodrvaInkflow_Logger::info('Post created. Checking image flags before generation.', [
             'post_id' => $postId,
             'generate_featured_image_flag' => $contentResponse->generateFeaturedImage ? 'TRUE' : 'FALSE',
             'generate_inline_images_flag' => $contentResponse->generateInlineImages ? 'TRUE' : 'FALSE',
@@ -552,7 +560,7 @@ class BlogForgeAI_ManualEngine {
             if (!empty($options['categories']) && function_exists('wp_set_post_categories')) {
                 $categoryResult = wp_set_post_categories($postId, $options['categories']);
                 if (!$categoryResult) {
-                    BlogForgeAI_Logger::warning('Failed to set post categories.', ['post_id' => $postId, 'categories' => $options['categories']]);
+                    CodrvaInkflow_Logger::warning('Failed to set post categories.', ['post_id' => $postId, 'categories' => $options['categories']]);
                 }
             }
             
@@ -560,7 +568,7 @@ class BlogForgeAI_ManualEngine {
             if (!empty($contentResponse->tags) && function_exists('wp_set_post_tags')) {
                 $tagResult = wp_set_post_tags($postId, $contentResponse->tags);
                 if (!$tagResult) {
-                    BlogForgeAI_Logger::warning('Failed to set post tags.', ['post_id' => $postId, 'tags' => $contentResponse->tags]);
+                    CodrvaInkflow_Logger::warning('Failed to set post tags.', ['post_id' => $postId, 'tags' => $contentResponse->tags]);
                 }
             }
         
@@ -586,32 +594,32 @@ class BlogForgeAI_ManualEngine {
                     
                     $attachmentResult = $this->imageGenerator->generateAndAttachFeaturedImage($postId, $imagePrompt, $imageOptions);
                     if (is_wp_error($attachmentResult)) {
-                        update_post_meta($postId, '_blogforge_ai_image_error', $attachmentResult->get_error_message());
-                        BlogForgeAI_Logger::warning('Featured image generation failed but was caught.', [
+                        update_post_meta($postId, '_codrva_inkflow_image_error', $attachmentResult->get_error_message());
+                        CodrvaInkflow_Logger::warning('Featured image generation failed but was caught.', [
                             'post_id' => $postId, 
                             'error' => $attachmentResult->get_error_message(),
                             'image_options' => $imageOptions
                         ]);
                     } else {
-                        BlogForgeAI_Logger::info('Featured image generation successful.', [
+                        CodrvaInkflow_Logger::info('Featured image generation successful.', [
                             'post_id' => $postId, 
                             'attachment_id' => $attachmentResult,
                             'image_style' => $contentResponse->imageStyle
                         ]);
                         // Store image generation metadata
-                        update_post_meta($postId, '_blogforge_ai_featured_image_generated', '1');
-                        update_post_meta($postId, '_blogforge_ai_image_style', $contentResponse->imageStyle);
+                        update_post_meta($postId, '_codrva_inkflow_featured_image_generated', '1');
+                        update_post_meta($postId, '_codrva_inkflow_image_style', $contentResponse->imageStyle);
                     }
                 } catch (Exception $e) {
-                    update_post_meta($postId, '_blogforge_ai_image_error', $e->getMessage());
-                    BlogForgeAI_Logger::warning('Featured image generation failed during post creation.', [
+                    update_post_meta($postId, '_codrva_inkflow_image_error', $e->getMessage());
+                    CodrvaInkflow_Logger::warning('Featured image generation failed during post creation.', [
                         'post_id' => $postId, 
                         'error' => $e->getMessage(),
                         'trace' => $e->getTraceAsString()
                     ]);
                 }
             } else {
-                BlogForgeAI_Logger::info('Skipping featured image generation as per content response.', ['post_id' => $postId]);
+                CodrvaInkflow_Logger::info('Skipping featured image generation as per content response.', ['post_id' => $postId]);
             }
 
             // Generate and embed inline images if requested. When the user chose to pick sections
@@ -639,53 +647,53 @@ class BlogForgeAI_ManualEngine {
                         if (!is_wp_error($contentWithImages) && $contentWithImages !== $post->post_content) {
                             $updateResult = wp_update_post(['ID' => $postId, 'post_content' => $contentWithImages], true);
                             if (is_wp_error($updateResult)) {
-                                BlogForgeAI_Logger::error('Failed to update post with inline images.', [
+                                CodrvaInkflow_Logger::error('Failed to update post with inline images.', [
                                     'post_id' => $postId, 
                                     'error' => $updateResult->get_error_message()
                                 ]);
                             } else {
-                                BlogForgeAI_Logger::info('Inline images successfully embedded.', [
+                                CodrvaInkflow_Logger::info('Inline images successfully embedded.', [
                                     'post_id' => $postId, 
                                     'image_count' => $imageCount,
                                     'image_style' => $contentResponse->imageStyle
                                 ]);
                                 // Store inline image generation metadata
-                                update_post_meta($postId, '_blogforge_ai_inline_images_generated', $imageCount);
+                                update_post_meta($postId, '_codrva_inkflow_inline_images_generated', $imageCount);
                             }
                         } elseif (is_wp_error($contentWithImages)) {
-                            update_post_meta($postId, '_blogforge_ai_inline_image_error', $contentWithImages->get_error_message());
-                            BlogForgeAI_Logger::warning('Inline image generation failed.', [
+                            update_post_meta($postId, '_codrva_inkflow_inline_image_error', $contentWithImages->get_error_message());
+                            CodrvaInkflow_Logger::warning('Inline image generation failed.', [
                                 'post_id' => $postId, 
                                 'error' => $contentWithImages->get_error_message()
                             ]);
                         }
                     } else {
-                        BlogForgeAI_Logger::warning('Invalid inline image count specified.', [
+                        CodrvaInkflow_Logger::warning('Invalid inline image count specified.', [
                             'post_id' => $postId, 
                             'image_count' => $imageCount
                         ]);
                     }
                 } catch (Exception $e) {
-                    update_post_meta($postId, '_blogforge_ai_inline_image_error', $e->getMessage());
-                    BlogForgeAI_Logger::warning('Inline image generation failed during post creation.', [
+                    update_post_meta($postId, '_codrva_inkflow_inline_image_error', $e->getMessage());
+                    CodrvaInkflow_Logger::warning('Inline image generation failed during post creation.', [
                         'post_id' => $postId, 
                         'error' => $e->getMessage(),
                         'trace' => $e->getTraceAsString()
                     ]);
                 }
             } else {
-                BlogForgeAI_Logger::info('Skipping inline image generation as per content response.', ['post_id' => $postId]);
+                CodrvaInkflow_Logger::info('Skipping inline image generation as per content response.', ['post_id' => $postId]);
             }
         
             // Update SEO plugin meta if available
             try {
                 $this->updateSEOPluginMeta($postId, $contentResponse);
             } catch (Exception $e) {
-                BlogForgeAI_Logger::warning('SEO plugin meta update failed.', ['post_id' => $postId, 'error' => $e->getMessage()]);
+                CodrvaInkflow_Logger::warning('SEO plugin meta update failed.', ['post_id' => $postId, 'error' => $e->getMessage()]);
             }
             
             // Log successful post creation
-            BlogForgeAI_Logger::info('WordPress post created successfully', array(
+            CodrvaInkflow_Logger::info('WordPress post created successfully', array(
                 'post_id' => $postId,
                 'title' => $contentResponse->title,
                 'status' => $postData['post_status'],
@@ -697,7 +705,7 @@ class BlogForgeAI_ManualEngine {
             return $postId;
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('Post creation exception occurred.', [
+            CodrvaInkflow_Logger::error('Post creation exception occurred.', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
                 'title' => is_object($contentResponse) && property_exists($contentResponse, 'title') ? $contentResponse->title : 'Unknown'
@@ -710,6 +718,10 @@ class BlogForgeAI_ManualEngine {
      * Extract LSI keywords for the request
      */
     private function extractLSIKeywords($request) {
+        $seo = CodrvaInkflow_Helpers::getOption('seo', array());
+        if (isset($seo['enable_lsi']) && !$seo['enable_lsi']) {
+            return array();
+        }
         $content = $request['title'] . ' ' . $request['primary_keyword'];
         if (!empty($request['secondary_keywords'])) {
             $content .= ' ' . implode(' ', $request['secondary_keywords']);
@@ -724,16 +736,16 @@ class BlogForgeAI_ManualEngine {
     private function processGeneratedContent($content, $request) {
         // Add strict type validation at the function boundary to prevent fatal errors.
         if (!is_string($content)) {
-            BlogForgeAI_Logger::error('processGeneratedContent received non-string content.', ['type' => gettype($content)]);
+            CodrvaInkflow_Logger::error('processGeneratedContent received non-string content.', ['type' => gettype($content)]);
             return new WP_Error('invalid_content_type', 'Content processing received invalid content type.');
         }
         if (!is_array($request)) {
-            BlogForgeAI_Logger::error('processGeneratedContent received non-array request.', ['type' => gettype($request)]);
+            CodrvaInkflow_Logger::error('processGeneratedContent received non-array request.', ['type' => gettype($request)]);
             return new WP_Error('invalid_request_type', 'Content processing received invalid request type.');
         }
 
         // Use the centralized Content Formatter to ensure clean HTML
-        $processedContent = BlogForgeAI_ContentFormatter::formatForWordPress($content);
+        $processedContent = CodrvaInkflow_ContentFormatter::formatForWordPress($content);
 
         $processed = array(
             'content' => $processedContent, // Default to original content
@@ -742,43 +754,33 @@ class BlogForgeAI_ManualEngine {
             'meta_description' => ''
         );
         
-        BlogForgeAI_Logger::info('Starting content processing.', ['initial_length' => strlen($processedContent)]);
+        CodrvaInkflow_Logger::info('Starting content processing.', ['initial_length' => strlen($processedContent)]);
         // The formatting is now self-contained above, so we just log the result.
-        BlogForgeAI_Logger::info('Self-contained content formatting applied.', ['new_length' => strlen($processedContent)]);
+        CodrvaInkflow_Logger::info('Self-contained content formatting applied.', ['new_length' => strlen($processedContent)]);
 
         // Extract headings from content
         $processed['headings'] = $this->extractHeadings($processedContent);
         
         // Add internal links
-        $settings = BlogForgeAI_Helpers::getOption('seo_settings', array());
+        $settings = CodrvaInkflow_Helpers::getOption('seo_settings', array());
         if ($settings['enable_internal_linking'] ?? true) {
             $keywordsForLinking = array_merge(array($request['primary_keyword']), $request['secondary_keywords'] ?? [], $request['lsi_keywords'] ?? []);
             $linkedContent = $this->internalLinker->addInternalLinks($processedContent, 0, $keywordsForLinking);
             // Only update content if the linking process didn't fail and return an empty string
             if (!empty($linkedContent) && is_string($linkedContent)) {
                 $processedContent = $linkedContent;
-                BlogForgeAI_Logger::info('Internal linking applied.', ['new_length' => strlen($processedContent)]);
+                CodrvaInkflow_Logger::info('Internal linking applied.', ['new_length' => strlen($processedContent)]);
             } else {
-                BlogForgeAI_Logger::warning('Internal linking returned empty content. Skipping this step.');
+                CodrvaInkflow_Logger::warning('Internal linking returned empty content. Skipping this step.');
             }
         }
 
-        // Inject LSI keywords if enabled. The injector is now HTML-safe (DOM-based), so it no
-        // longer strips formatting.
-        if ($settings['enable_lsi'] ?? true) {
-            $injectedContent = $this->lsiEngine->injectKeywords($processedContent, $request['lsi_keywords'] ?? []);
-            if (!empty($injectedContent) && is_string($injectedContent)) {
-                $processedContent = $injectedContent;
-                BlogForgeAI_Logger::info('LSI keywords injected.', ['new_length' => strlen($processedContent)]);
-            } else {
-                BlogForgeAI_Logger::warning('LSI keyword injection returned empty content. Skipping this step.');
-            }
-        } else {
-            BlogForgeAI_Logger::info('LSI keyword injection skipped (disabled in settings).');
-        }
+        // Related (LSI) terms are given to the AI in the prompt so it can use them where they fit.
+        // They are no longer appended to finished text: templated filler sentences read as keyword
+        // stuffing, which Google's spam policies name directly.
 
         // Generate meta description from the final processed content
-        $processed['meta_description'] = BlogForgeAI_ContentFormatter::generateMetaDescription($processedContent, $request['primary_keyword']);
+        $processed['meta_description'] = CodrvaInkflow_ContentFormatter::generateMetaDescription($processedContent, $request['primary_keyword']);
         
         // Final assignment of the fully processed content
         $processed['content'] = $processedContent;
@@ -814,7 +816,7 @@ class BlogForgeAI_ManualEngine {
         
         // Log issues if found
         if (!empty($issues)) {
-            BlogForgeAI_Logger::warning('Processed content validation issues', array(
+            CodrvaInkflow_Logger::warning('Processed content validation issues', array(
                 'issues' => $issues,
                 'title' => $request['title'] ?? 'Unknown',
                 'word_count' => $wordCount
@@ -908,15 +910,15 @@ class BlogForgeAI_ManualEngine {
         
         // Map to standard request format
         $request = array(
-            'title' => isset($data['title']) ? BlogForgeAI_Helpers::sanitizeText($data['title']) : '',
-            'primary_keyword' => isset($data['primary_keyword']) ? BlogForgeAI_Helpers::sanitizeText($data['primary_keyword']) : '',
+            'title' => isset($data['title']) ? CodrvaInkflow_Helpers::sanitizeText($data['title']) : '',
+            'primary_keyword' => isset($data['primary_keyword']) ? CodrvaInkflow_Helpers::sanitizeText($data['primary_keyword']) : '',
             'secondary_keywords' => !empty($data['secondary_keywords']) ? 
-                array_map('trim', explode(',', BlogForgeAI_Helpers::sanitizeText($data['secondary_keywords']))) : array(),
-            'tone' => isset($data['tone']) ? BlogForgeAI_Helpers::sanitizeText($data['tone']) : 'professional',
+                array_map('trim', explode(',', CodrvaInkflow_Helpers::sanitizeText($data['secondary_keywords']))) : array(),
+            'tone' => isset($data['tone']) ? CodrvaInkflow_Helpers::sanitizeText($data['tone']) : 'professional',
             'word_count' => isset($data['word_count']) ? intval($data['word_count']) : 1500,
-            'format' => isset($data['format']) ? BlogForgeAI_Helpers::sanitizeText($data['format']) : 'article',
-            'language' => isset($data['language']) ? BlogForgeAI_Helpers::sanitizeText($data['language']) : 'en',
-            'custom_prompt' => isset($data['custom_prompt']) ? BlogForgeAI_Helpers::sanitizeTextarea($data['custom_prompt']) : ''
+            'format' => isset($data['format']) ? CodrvaInkflow_Helpers::sanitizeText($data['format']) : 'article',
+            'language' => isset($data['language']) ? CodrvaInkflow_Helpers::sanitizeText($data['language']) : 'en',
+            'custom_prompt' => isset($data['custom_prompt']) ? CodrvaInkflow_Helpers::sanitizeTextarea($data['custom_prompt']) : ''
         );
         
         return $request;

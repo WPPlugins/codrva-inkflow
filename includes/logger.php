@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Logger
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Logger Class
  */
-class BlogForgeAI_Logger {
+class CodrvaInkflow_Logger {
     
     const LEVEL_DEBUG = 0;
     const LEVEL_INFO = 1;
@@ -36,23 +36,13 @@ class BlogForgeAI_Logger {
      */
     public static function init() {
         if (self::$logFile === null) {
-            self::$logFile = BLOGFORGE_AI_LOGS_DIR . 'blogforge-ai.log';
+            self::$logFile = CODRVA_INKFLOW_LOGS_DIR . 'codrva-inkflow.log';
             
-            // Create logs directory if it doesn't exist
-            if (!file_exists(BLOGFORGE_AI_LOGS_DIR)) {
-                if (!function_exists('wp_mkdir_p')) {
-                    if (file_exists(ABSPATH . 'wp-admin/includes/file.php')) {
-                        require_once(ABSPATH . 'wp-admin/includes/file.php');
-                    }
-                }
-                
-                if (function_exists('wp_mkdir_p')) {
-                    wp_mkdir_p(BLOGFORGE_AI_LOGS_DIR);
-                }
-            }
+            // Create the logs directory (with deny rules) if it doesn't exist
+            self::protectDirectory(CODRVA_INKFLOW_LOGS_DIR);
             
             // Set log level from settings
-            $settings = class_exists('BlogForgeAI_Helpers') ? BlogForgeAI_Helpers::getOption('logging_settings', array()) : array();
+            $settings = class_exists('CodrvaInkflow_Helpers') ? CodrvaInkflow_Helpers::getOption('logging_settings', array()) : array();
             if (isset($settings['log_level'])) {
                 self::setLogLevel($settings['log_level']);
             }
@@ -64,6 +54,32 @@ class BlogForgeAI_Logger {
         }
     }
     
+    /**
+     * Create a private directory: deny rules for Apache 2.2 and 2.4, an empty index, and (for nginx, which
+     * ignores .htaccess) the random folder name chosen in the main plugin file.
+     */
+    public static function protectDirectory($dir) {
+        if (!function_exists('wp_mkdir_p')) {
+            return;
+        }
+        if (!file_exists($dir)) {
+            wp_mkdir_p($dir);
+        }
+        if (!is_dir($dir) || !wp_is_writable($dir)) {
+            return;
+        }
+        $files = array(
+            '.htaccess' => "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n",
+            'index.php' => "<?php\n// Silence is golden.\n",
+            'web.config' => "<?xml version=\"1.0\"?>\n<configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n",
+        );
+        foreach ($files as $name => $content) {
+            if (!file_exists($dir . $name)) {
+                file_put_contents($dir . $name, $content); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_put_contents_file_put_contents -- small static file in our own uploads folder
+            }
+        }
+    }
+
     /**
      * Set log level
      */
@@ -337,7 +353,7 @@ class BlogForgeAI_Logger {
         $message = sprintf('Performance - Operation: %s, Duration: %.2fs', $operation, $duration);
         
         if ($memoryUsage !== null) {
-            $message .= sprintf(', Memory: %s', BlogForgeAI_Helpers::formatFileSize($memoryUsage));
+            $message .= sprintf(', Memory: %s', CodrvaInkflow_Helpers::formatFileSize($memoryUsage));
         }
         
         self::debug($message);
@@ -353,8 +369,8 @@ class BlogForgeAI_Logger {
             return false;
         }
         
-        $filename = 'blogforge-ai-logs-' . gmdate('Y-m-d-H-i-s') . '.' . $format;
-        $filepath = BLOGFORGE_AI_LOGS_DIR . $filename;
+        $filename = 'codrva-inkflow-logs-' . gmdate('Y-m-d-H-i-s') . '.' . $format;
+        $filepath = CODRVA_INKFLOW_LOGS_DIR . $filename;
         
         if ($format === 'txt') {
             copy(self::$logFile, $filepath);

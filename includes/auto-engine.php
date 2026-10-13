@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Auto-Posting Engine
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Auto-Posting Engine
  */
-class BlogForgeAI_AutoEngine {
+class CodrvaInkflow_AutoEngine {
     
     private $promptBuilder;
     private $aiHandler;
@@ -23,25 +23,25 @@ class BlogForgeAI_AutoEngine {
     private $settings;
     
     public function __construct() {
-        $this->promptBuilder = new BlogForgeAI_PromptBuilder();
-        $this->aiHandler = new BlogForgeAI_Handler();
-        $this->imageGenerator = new BlogForgeAI_ImageGenerator();
-        $this->lsiEngine = new BlogForgeAI_LSIEngine();
-        $this->internalLinker = new BlogForgeAI_InternalLinker();
-        $this->settings = get_option('blogforge_ai_auto_posting_settings', array());
+        $this->promptBuilder = new CodrvaInkflow_PromptBuilder();
+        $this->aiHandler = new CodrvaInkflow_Handler();
+        $this->imageGenerator = new CodrvaInkflow_ImageGenerator();
+        $this->lsiEngine = new CodrvaInkflow_LSIEngine();
+        $this->internalLinker = new CodrvaInkflow_InternalLinker();
+        $this->settings = get_option('codrva_inkflow_auto_posting_settings', array());
     }
     
     /**
      * Check if AI providers are available before processing
      */
     private function checkProviderAvailability() {
-        $providerRegistry = BlogForgeAI_ProviderRegistry::getInstance();
+        $providerRegistry = CodrvaInkflow_ProviderRegistry::getInstance();
         $providerStatus = $providerRegistry->getProviderStatusSummary();
         
         if (!$providerStatus['has_ai_providers']) {
             return new WP_Error('no_providers', 
                 __('No AI providers are configured. Please configure at least one AI provider in Settings to enable auto-posting.', 'codrva-inkflow'),
-                array('settings_url' => admin_url('admin.php?page=blogforge-ai-settings&tab=ai-providers'))
+                array('settings_url' => admin_url('admin.php?page=codrva-inkflow-settings&tab=ai-providers'))
             );
         }
         
@@ -53,14 +53,14 @@ class BlogForgeAI_AutoEngine {
      */
     public function executeAutoPosting() {
         if (!$this->isAutoPostingEnabled()) {
-            BlogForgeAI_Logger::info('Auto-posting is disabled');
+            CodrvaInkflow_Logger::info('Auto-posting is disabled');
             return array('status' => 'disabled');
         }
         
         // Check provider availability first
         $providerCheck = $this->checkProviderAvailability();
         if (is_wp_error($providerCheck)) {
-            BlogForgeAI_Logger::error('Auto-posting failed: ' . $providerCheck->get_error_message());
+            CodrvaInkflow_Logger::error('Auto-posting failed: ' . $providerCheck->get_error_message());
             return array(
                 'status' => 'error',
                 'message' => $providerCheck->get_error_message(),
@@ -76,15 +76,15 @@ class BlogForgeAI_AutoEngine {
                 'details' => array()
             );
             
-            // Check daily limits
-            if ($this->hasReachedDailyLimit()) {
-                BlogForgeAI_Logger::info('Daily posting limit reached');
+            // Check daily limits: this mode's own setting, and the site-wide cap for Feed and Auto together
+            if ($this->hasReachedDailyLimit() || CodrvaInkflow_Compliance::dailyCapReached()) {
+                CodrvaInkflow_Logger::info('Daily posting limit reached');
                 return array('status' => 'limit_reached');
             }
             
             // Check for recent auto-post lock to prevent rapid-fire posts
-            if (get_transient('blogforge_ai_auto_post_lock')) {
-                BlogForgeAI_Logger::info('Auto-posting is temporarily locked to prevent duplicates.');
+            if (get_transient('codrva_inkflow_auto_post_lock')) {
+                CodrvaInkflow_Logger::info('Auto-posting is temporarily locked to prevent duplicates.');
                 return array('status' => 'locked');
             }
 
@@ -95,7 +95,7 @@ class BlogForgeAI_AutoEngine {
                 $logContext = [
                     'next_scheduled_time' => $nextTime ? gmdate('Y-m-d H:i:s', $nextTime) : 'Not scheduled'
                 ];
-                BlogForgeAI_Logger::info('Not a scheduled posting time.', $logContext);
+                CodrvaInkflow_Logger::info('Not a scheduled posting time.', $logContext);
                 return array('status' => 'not_time');
             }
             
@@ -103,14 +103,14 @@ class BlogForgeAI_AutoEngine {
             $contentRequest = $this->buildAutoContentRequest();
             
             if (is_wp_error($contentRequest)) {
-                BlogForgeAI_Logger::error('Failed to build content request', array(
+                CodrvaInkflow_Logger::error('Failed to build content request', array(
                     'error' => $contentRequest->get_error_message()
                 ));
                 return array('status' => 'error', 'message' => $contentRequest->get_error_message());
             }
             
             // Generate content using manual engine
-            $manualEngine = new BlogForgeAI_ManualEngine();
+            $manualEngine = new CodrvaInkflow_ManualEngine();
             $contentResponse = $manualEngine->generateContent($contentRequest);
             
             if (is_wp_error($contentResponse)) {
@@ -129,15 +129,18 @@ class BlogForgeAI_AutoEngine {
             $postOptions = array(
                 'post_status' => $postStatus,
                 'categories' => $this->settings['categories'] ?? array(),
-                'author_id' => $this->getAutoPostAuthor()
+                'author_id' => $this->getAutoPostAuthor(),
+                'source' => 'auto'
             );
 
-            // If scheduling for the future, set the post date
+            // If scheduling for the future, set the post date (local and GMT from the same timestamp)
             if ($postStatus === 'future') {
-                // Find the next available schedule time to set the post date
                 $nextScheduledTime = $this->getNextScheduledTimeForPost();
-                $postOptions['post_date'] = gmdate('Y-m-d H:i:s', $nextScheduledTime);
-                $postOptions['post_date_gmt'] = get_gmt_from_date(gmdate('Y-m-d H:i:s', $nextScheduledTime));
+                if ($nextScheduledTime <= time()) {
+                    $nextScheduledTime = time() + HOUR_IN_SECONDS;
+                }
+                $postOptions['post_date'] = wp_date('Y-m-d H:i:s', $nextScheduledTime);
+                $postOptions['post_date_gmt'] = gmdate('Y-m-d H:i:s', $nextScheduledTime);
             }
             
             $postId = $manualEngine->createPost($contentResponse, $postOptions);
@@ -154,8 +157,8 @@ class BlogForgeAI_AutoEngine {
             }
             
             // Mark as auto-generated
-            update_post_meta($postId, '_blogforge_ai_auto_generated', '1');
-            update_post_meta($postId, '_blogforge_ai_auto_keyword', $contentRequest['primary_keyword']);
+            update_post_meta($postId, '_codrva_inkflow_auto_generated', '1');
+            update_post_meta($postId, '_codrva_inkflow_auto_keyword', $contentRequest['primary_keyword']);
 
             // Apply the user-configured tags (appended to any AI-generated tags).
             if (!empty($this->settings['tags']) && function_exists('wp_set_post_tags')) {
@@ -185,9 +188,9 @@ class BlogForgeAI_AutoEngine {
             $this->markTimeSlotAsUsed($postingTimeSlot);
 
             // Set a short lock to prevent duplicate posts if cron runs again quickly
-            set_transient('blogforge_ai_auto_post_lock', true, 5 * MINUTE_IN_SECONDS);
+            set_transient('codrva_inkflow_auto_post_lock', true, 5 * MINUTE_IN_SECONDS);
             
-            BlogForgeAI_Logger::info('Auto-post generated successfully', array(
+            CodrvaInkflow_Logger::info('Auto-post generated successfully', array(
                 'post_id' => $postId,
                 'title' => $contentResponse->title,
                 'keyword' => $contentRequest['primary_keyword']
@@ -196,7 +199,7 @@ class BlogForgeAI_AutoEngine {
             return $results;
             
         } catch (Exception $e) {
-            BlogForgeAI_Logger::error('Auto-posting exception', array(
+            CodrvaInkflow_Logger::error('Auto-posting exception', array(
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ));
@@ -234,7 +237,7 @@ class BlogForgeAI_AutoEngine {
         $language = $languagePool[array_rand($languagePool)];
 
         // Let the ContentRequest data model handle word count mapping for consistency.
-        $tempRequest = new BlogForgeAI_ContentRequest(['word_length' => $wordLength]);
+        $tempRequest = new CodrvaInkflow_ContentRequest(['word_length' => $wordLength]);
         $wordCount = $tempRequest->wordCount;
 
         // Random image style from the pool (used when image generation is enabled).
@@ -322,23 +325,24 @@ class BlogForgeAI_AutoEngine {
             'how-to' => array(
                 'How to %s: Step-by-Step Guide',
                 'The Complete Guide to %s',
-                'How to Master %s in 2024',
+                'How to Get Started with %s',
                 'Learn How to %s Like a Pro',
                 'The Ultimate How-to Guide for %s'
             ),
             'listicle' => array(
-                '10 Essential Tips for %s',
-                '7 Proven Strategies for %s',
+                '10 Practical Tips for %s',
+                '7 Strategies for %s',
                 '5 Best Practices for %s',
-                'Top 10 %s Techniques',
-                '15 Expert Tips for %s'
+                '10 Common %s Mistakes to Avoid',
+                '8 Things to Know About %s'
             ),
+            // Buyer's-guide wording: the AI has not used the product, so titles must not promise a hands-on review.
             'review' => array(
-                '%s Review: Is It Worth It?',
-                'Complete %s Review and Analysis',
-                '%s: Pros, Cons, and Verdict',
-                'Honest %s Review: What You Need to Know',
-                '%s Review: Features, Pricing, and More'
+                '%s: What to Know Before You Buy',
+                '%s Buyer\'s Guide: Features and Who It Suits',
+                '%s: Strengths and Limitations',
+                'Is %s Right for You? A Buyer\'s Guide',
+                '%s Explained: Key Features to Compare'
             ),
             'tutorial' => array(
                 '%s Tutorial: Complete Beginner\'s Guide',
@@ -386,10 +390,10 @@ class BlogForgeAI_AutoEngine {
      */
     private function buildAutoCustomPrompt($keyword, $format) {
         $prompts = array(
-            'article' => sprintf('Focus on providing comprehensive, actionable information about %s. Include real-world examples and practical applications.', $keyword),
+            'article' => sprintf('Focus on providing comprehensive, actionable information about %s. Use realistic illustrative examples, clearly presented as examples rather than real case studies.', $keyword),
             'how-to' => sprintf('Create a detailed step-by-step guide for %s. Include prerequisites, tools needed, and troubleshooting tips.', $keyword),
             'listicle' => sprintf('Create an engaging list about %s with detailed explanations for each point. Make it scannable and valuable.', $keyword),
-            'review' => sprintf('Provide an honest, balanced review of %s. Include pros, cons, pricing, and recommendations.', $keyword),
+            'review' => sprintf('Write a balanced buyer\'s guide about %s: what it is for, who it suits, commonly reported strengths and limitations, and what to check before buying. Do not claim to have tested it and do not state prices.', $keyword),
             'tutorial' => sprintf('Create a comprehensive tutorial for %s suitable for beginners. Include examples and best practices.', $keyword)
         );
         
@@ -409,7 +413,7 @@ class BlogForgeAI_AutoEngine {
     private function hasReachedDailyLimit() {
         $dailyLimit = (int) ($this->settings['posts_per_day'] ?? 1);
         $today = current_time('Y-m-d');
-        $countKey = 'blogforge_ai_daily_count_' . $today;
+        $countKey = 'codrva_inkflow_daily_count_' . $today;
         $todayCount = (int) get_transient($countKey);
 
         return $todayCount >= $dailyLimit;
@@ -464,7 +468,7 @@ class BlogForgeAI_AutoEngine {
      */
     private function getUsedTimeSlotsForToday() {
         $today = current_time('Y-m-d');
-        $transientKey = 'blogforge_ai_used_slots_' . $today;
+        $transientKey = 'codrva_inkflow_used_slots_' . $today;
         return get_transient($transientKey) ?: array();
     }
 
@@ -473,7 +477,7 @@ class BlogForgeAI_AutoEngine {
      */
     private function markTimeSlotAsUsed($timeSlot) {
         $today = current_time('Y-m-d');
-        $transientKey = 'blogforge_ai_used_slots_' . $today;
+        $transientKey = 'codrva_inkflow_used_slots_' . $today;
         $usedSlots = $this->getUsedTimeSlotsForToday();
         $usedSlots[] = $timeSlot;
         set_transient($transientKey, array_unique($usedSlots), DAY_IN_SECONDS);
@@ -483,14 +487,14 @@ class BlogForgeAI_AutoEngine {
      * Get recently used keywords
      */
     private function getRecentlyUsedKeywords($days = 7) {
-        $transient_key = 'blogforge_ai_recent_keywords';
+        $transient_key = 'codrva_inkflow_recent_keywords';
         $cached_keywords = get_transient($transient_key);
         if (false !== $cached_keywords) {
             return $cached_keywords;
         }
 
         $posts = get_posts(array(
-            'meta_key' => '_blogforge_ai_auto_generated',
+            'meta_key' => '_codrva_inkflow_auto_generated',
             'meta_value' => '1',
             'date_query' => array(
                 array(
@@ -502,7 +506,7 @@ class BlogForgeAI_AutoEngine {
         
         $keywords = array();
         foreach ($posts as $post) {
-            $keyword = get_post_meta($post->ID, '_blogforge_ai_auto_keyword', true);
+            $keyword = get_post_meta($post->ID, '_codrva_inkflow_auto_keyword', true);
             if ($keyword) {
                 $keywords[] = $keyword;
             }
@@ -518,15 +522,7 @@ class BlogForgeAI_AutoEngine {
      * Get auto-post author
      */
     private function getAutoPostAuthor() {
-        $authorId = $this->settings['author_id'] ?? null;
-        
-        if ($authorId && get_user_by('id', $authorId)) {
-            return $authorId;
-        }
-        
-        // Default to first admin user
-        $admins = get_users(array('role' => 'administrator', 'number' => 1));
-        return !empty($admins) ? $admins[0]->ID : 1;
+        return CodrvaInkflow_Compliance::authorFor($this->settings['author_id'] ?? 0);
     }
     
     /**
@@ -534,7 +530,7 @@ class BlogForgeAI_AutoEngine {
      */
     private function incrementDailyCount() {
         $today = current_time('Y-m-d');
-        $countKey = 'blogforge_ai_daily_count_' . $today;
+        $countKey = 'codrva_inkflow_daily_count_' . $today;
         $currentCount = get_transient($countKey) ?: 0;
         
         set_transient($countKey, $currentCount + 1, DAY_IN_SECONDS);
@@ -558,9 +554,9 @@ class BlogForgeAI_AutoEngine {
         
         // Log to the main logger
         if ($status === 'success') {
-            BlogForgeAI_Logger::info('Auto-post activity: success', $logEntry);
+            CodrvaInkflow_Logger::info('Auto-post activity: success', $logEntry);
         } else {
-            BlogForgeAI_Logger::error('Auto-post activity: failed', $logEntry);
+            CodrvaInkflow_Logger::error('Auto-post activity: failed', $logEntry);
         }
     }
     
@@ -569,7 +565,7 @@ class BlogForgeAI_AutoEngine {
      */
     public function getAutoPostingStats($days = 30) {
         $posts = get_posts(array(
-            'meta_key' => '_blogforge_ai_auto_generated',
+            'meta_key' => '_codrva_inkflow_auto_generated',
             'meta_value' => '1',
             'date_query' => array(
                 array(
@@ -605,7 +601,7 @@ class BlogForgeAI_AutoEngine {
             }
             
             // Track keywords
-            $keyword = get_post_meta($post->ID, '_blogforge_ai_auto_keyword', true);
+            $keyword = get_post_meta($post->ID, '_codrva_inkflow_auto_keyword', true);
             if ($keyword) {
                 $stats['keywords_used'][$keyword] = ($stats['keywords_used'][$keyword] ?? 0) + 1;
             }
@@ -635,7 +631,7 @@ class BlogForgeAI_AutoEngine {
         $postingTimes = $this->settings['posting_times'] ?? array('09:00');
         
         if (empty($postingTimes)) {
-            return wp_next_scheduled('blogforge_auto_post_cron');
+            return wp_next_scheduled('codrva_inkflow_auto_post_cron');
         }
         
         $now = current_time('timestamp');
@@ -672,28 +668,26 @@ class BlogForgeAI_AutoEngine {
      * This finds the soonest time slot that is in the future.
      */
     private function getNextScheduledTimeForPost() {
-        $postingTimes = $this->settings['posting_times'] ?? array('09:00');
+        // Returns a real Unix timestamp for the next posting slot in the site's time zone.
+        $postingTimes = array_filter((array) ($this->settings['posting_times'] ?? array('09:00')));
         sort($postingTimes);
+        $tz = wp_timezone();
+        $now = new DateTimeImmutable('now', $tz);
 
-        $now = current_time('timestamp');
-        $today = current_time('Y-m-d');
-        $tomorrow = gmdate('Y-m-d', strtotime('+1 day', $now));
-
-        // Find the next slot today
-        foreach ($postingTimes as $time) {
-            if (empty($time)) continue;
-            $scheduledTime = strtotime($today . ' ' . $time);
-            if ($scheduledTime > $now) {
-                return $scheduledTime;
+        foreach (array(0, 1) as $dayOffset) {
+            $day = $now->modify('+' . $dayOffset . ' day')->format('Y-m-d');
+            foreach ($postingTimes as $time) {
+                if (!preg_match('/^\d{1,2}:\d{2}$/', $time)) {
+                    continue;
+                }
+                $slot = DateTimeImmutable::createFromFormat('Y-m-d H:i', $day . ' ' . $time, $tz);
+                if ($slot && $slot > $now) {
+                    return $slot->getTimestamp();
+                }
             }
         }
 
-        // If no slots left today, get the first slot for tomorrow
-        if (!empty($postingTimes[0])) {
-            return strtotime($tomorrow . ' ' . $postingTimes[0]);
-        }
-
-        // Fallback to 1 hour from now if no times are set
-        return $now + HOUR_IN_SECONDS;
+        // Fallback to 1 hour from now if no valid times are set
+        return time() + HOUR_IN_SECONDS;
     }
 }

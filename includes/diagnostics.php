@@ -4,7 +4,7 @@
  * 
  * Diagnostic tools for troubleshooting provider and configuration issues
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 /**
  * Diagnostics Class
  */
-class BlogForgeAI_Diagnostics {
+class CodrvaInkflow_Diagnostics {
     
     /**
      * Run comprehensive diagnostics
@@ -25,7 +25,7 @@ class BlogForgeAI_Diagnostics {
         
         // Check settings manager
         try {
-            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+            $settingsManager = CodrvaInkflow_SettingsManager::getInstance();
             $results['settings_manager'] = array(
                 'status' => 'OK',
                 'diagnostics' => $settingsManager->getDiagnostics()
@@ -39,7 +39,7 @@ class BlogForgeAI_Diagnostics {
         
         // Check provider registry
         try {
-            $providerRegistry = BlogForgeAI_ProviderRegistry::getInstance();
+            $providerRegistry = CodrvaInkflow_ProviderRegistry::getInstance();
             $results['provider_registry'] = array(
                 'status' => 'OK',
                 'provider_status' => $providerRegistry->getProviderStatusSummary()
@@ -53,7 +53,7 @@ class BlogForgeAI_Diagnostics {
         
         // Check AI handler
         try {
-            $aiHandler = new BlogForgeAI_Handler();
+            $aiHandler = new CodrvaInkflow_Handler();
             $availableProviders = $aiHandler->getAvailableProviders();
             $results['ai_handler'] = array(
                 'status' => 'OK',
@@ -68,7 +68,7 @@ class BlogForgeAI_Diagnostics {
         }
         
         // Check raw database settings
-        $rawSettings = function_exists('get_option') ? get_option('blogforge_ai_settings', array()) : array();
+        $rawSettings = function_exists('get_option') ? get_option('codrva_inkflow_settings', array()) : array();
         $results['raw_settings'] = array(
             'exists' => !empty($rawSettings),
             'has_ai_providers' => isset($rawSettings['ai_providers']) && !empty($rawSettings['ai_providers']),
@@ -77,13 +77,13 @@ class BlogForgeAI_Diagnostics {
         );
         
         // Check logging system
-        $logDir = defined('BLOGFORGE_AI_LOGS_DIR') ? BLOGFORGE_AI_LOGS_DIR : '';
+        $logDir = defined('CODRVA_INKFLOW_LOGS_DIR') ? CODRVA_INKFLOW_LOGS_DIR : '';
         $logDirStatus = 'OK';
         $logDirMessage = '';
 
         if (empty($logDir)) {
             $logDirStatus = 'ERROR';
-            $logDirMessage = 'BLOGFORGE_AI_LOGS_DIR constant is not defined.';
+            $logDirMessage = 'CODRVA_INKFLOW_LOGS_DIR constant is not defined.';
         } elseif (!is_dir($logDir)) {
             // Attempt to create it
             if (function_exists('wp_mkdir_p') && wp_mkdir_p($logDir)) {
@@ -132,7 +132,7 @@ class BlogForgeAI_Diagnostics {
         $results = array();
         
         try {
-            $aiHandler = new BlogForgeAI_Handler();
+            $aiHandler = new CodrvaInkflow_Handler();
             $availableProviders = $aiHandler->getAvailableProviders();
             
             foreach ($availableProviders as $key => $providerData) {
@@ -217,7 +217,7 @@ class BlogForgeAI_Diagnostics {
     public static function displayDiagnostics() {
         $diagnostics = self::runDiagnostics();
         
-        echo '<div class="blogforge-diagnostics">';
+        echo '<div class="codrva-inkflow-diagnostics">';
         echo '<h3>Codrva Inkflow Diagnostics</h3>';
         
         foreach ($diagnostics as $component => $data) {

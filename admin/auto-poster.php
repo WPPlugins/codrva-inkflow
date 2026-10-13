@@ -15,14 +15,14 @@ if (!defined('ABSPATH')) {
 
 
 // Check user permissions
-if (!function_exists('current_user_can') || !current_user_can('edit_posts')) {
+if (!function_exists('current_user_can') || !current_user_can('manage_options')) {
     $message = 'You do not have sufficient permissions to access this page.';
     wp_die( esc_html( $message ) );
 }
 
 // Get current settings from the centralized settings manager
-$allSettings = get_option('blogforge_ai_settings', array());
-$legacySettings = get_option('blogforge_ai_auto_posting_settings', array()); // For migration
+$allSettings = get_option('codrva_inkflow_settings', array());
+$legacySettings = get_option('codrva_inkflow_auto_posting_settings', array()); // For migration
 
 $defaultAutoSettings = array(
     'enabled' => false,
@@ -77,8 +77,8 @@ if (!isset($autoSettings['image_style_pool']) || !is_array($autoSettings['image_
 $is_pro = true; // All features are fully available
 ?>
 
-<div class="blogforge-ai-admin">
-    <div class="blogforge-ai-header">
+<div class="codrva-inkflow-admin">
+    <div class="codrva-inkflow-header">
         <h1>
             <span class="dashicons dashicons-update"></span>
             <?php esc_html_e('Auto-Posting Engine', 'codrva-inkflow'); ?>
@@ -86,10 +86,10 @@ $is_pro = true; // All features are fully available
         <p><?php esc_html_e('Configure fully automated content generation on a schedule.', 'codrva-inkflow'); ?><br><?php esc_html_e('Set up your keyword pools, content formats, and publishing frequency.', 'codrva-inkflow'); ?></p>
     </div>
 
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/header-banner.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/header-banner.php'; ?>
 
     <!-- Status Overview Card -->
-    <div class="blogforge-ai-card status-overview-card">
+    <div class="codrva-inkflow-card status-overview-card">
         <div class="status-overview-content">
             <div class="status-indicator <?php echo ($autoSettings['enabled'] ?? false) ? 'active' : 'inactive'; ?>">
                 <span class="dashicons <?php echo ($autoSettings['enabled'] ?? false) ? 'dashicons-yes-alt' : 'dashicons-dismiss'; ?>"></span>
@@ -113,13 +113,13 @@ $is_pro = true; // All features are fully available
         </div>
     </div>
 
-    <div class="blogforge-ai-two-column">
-        <div class="blogforge-ai-main-content">
-            <form method="post" class="blogforge-ai-form">
-                <?php wp_nonce_field('blogforge_ai_nonce', 'blogforge_nonce'); ?>
+    <div class="codrva-inkflow-two-column">
+        <div class="codrva-inkflow-main-content">
+            <form method="post" class="codrva-inkflow-form">
+                <?php wp_nonce_field('codrva_inkflow_nonce', 'codrva_inkflow_nonce'); ?>
                 
                 <!-- Master Control Card -->
-                <div class="blogforge-ai-card">
+                <div class="codrva-inkflow-card">
                     <div class="card-header">
                         <h3><span class="dashicons dashicons-admin-settings"></span><?php esc_html_e('Master Control', 'codrva-inkflow'); ?></h3>
                         <div class="header-actions">
@@ -154,7 +154,7 @@ $is_pro = true; // All features are fully available
                 </div>
 
                 <!-- Content Configuration Card -->
-                <div class="blogforge-ai-card">
+                <div class="codrva-inkflow-card">
                     <div class="card-header">
                         <h3><span class="dashicons dashicons-edit"></span><?php esc_html_e('Content Configuration', 'codrva-inkflow'); ?></h3>
                         <div class="header-actions">
@@ -206,7 +206,7 @@ $is_pro = true; // All features are fully available
                 </div>
 
                 <!-- Content Variety & Style Card -->
-                <div class="blogforge-ai-card">
+                <div class="codrva-inkflow-card">
                     <div class="card-header">
                         <h3><span class="dashicons dashicons-art"></span><?php esc_html_e('Content Variety & Style', 'codrva-inkflow'); ?></h3>
                         <button type="button" class="card-toggle-btn" data-target="content-variety-content">
@@ -249,7 +249,7 @@ $is_pro = true; // All features are fully available
                                 <h4><?php esc_html_e('Content Formats', 'codrva-inkflow'); ?></h4>
                                 <div class="format-selection">
                                     <?php
-                                    $promptBuilder = new BlogForgeAI_PromptBuilder();
+                                    $promptBuilder = new CodrvaInkflow_PromptBuilder();
                                     $formats = $promptBuilder->getAvailableTemplates();
                                     
                                     foreach ($formats as $value => $format):
@@ -274,7 +274,7 @@ $is_pro = true; // All features are fully available
                 </div>
 
                 <!-- Content Settings Card -->
-                <div class="blogforge-ai-card">
+                <div class="codrva-inkflow-card">
                     <div class="card-header">
                         <h3><span class="dashicons dashicons-admin-generic"></span><?php esc_html_e('Content Settings', 'codrva-inkflow'); ?></h3>
                         <button type="button" class="card-toggle-btn" data-target="content-settings-content">
@@ -283,7 +283,7 @@ $is_pro = true; // All features are fully available
                     </div>
                     
                     <div class="card-content" id="content-settings-content">
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="word_length_pool"><?php esc_html_e('Target Word Lengths', 'codrva-inkflow'); ?></label>
                             <select id="word_length_pool" name="word_length_pool[]" multiple size="4">
                                 <option value="short" <?php selected(in_array('short', $autoSettings['word_length_pool'] ?? ['medium'])); ?>><?php esc_html_e('Short (800-1000 words)', 'codrva-inkflow'); ?></option>
@@ -294,7 +294,7 @@ $is_pro = true; // All features are fully available
                             <p class="description"><?php esc_html_e('Choose one or more target lengths. The system will randomly select one for each post.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="language_pool"><?php esc_html_e('Content Languages', 'codrva-inkflow'); ?></label>
                             <select id="language_pool" name="language_pool[]" multiple size="6">
                                 <option value="en" <?php selected(in_array('en', $autoSettings['language_pool'] ?? ['en'])); ?>><?php esc_html_e('English', 'codrva-inkflow'); ?></option>
@@ -307,7 +307,7 @@ $is_pro = true; // All features are fully available
                             <p class="description"><?php esc_html_e('Select one or more languages for auto-generated content.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="image_style_pool"><?php esc_html_e('Image Styles', 'codrva-inkflow'); ?></label>
                             <select id="image_style_pool" name="image_style_pool[]" multiple size="5">
                                 <option value="photorealistic" <?php selected(in_array('photorealistic', $autoSettings['image_style_pool'] ?? ['photorealistic'])); ?>>Photorealistic</option>
@@ -325,7 +325,7 @@ $is_pro = true; // All features are fully available
                 </div>
 
                 <!-- Publishing Schedule Card -->
-                <div class="blogforge-ai-card">
+                <div class="codrva-inkflow-card">
                     <div class="card-header">
                         <h3><span class="dashicons dashicons-calendar-alt"></span><?php esc_html_e('Publishing & Schedule', 'codrva-inkflow'); ?></h3>
                         <button type="button" class="card-toggle-btn" data-target="publishing-schedule-content">
@@ -334,14 +334,14 @@ $is_pro = true; // All features are fully available
                     </div>
                     
                     <div class="card-content" id="publishing-schedule-content">
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="posts_per_day"><?php esc_html_e('Posts per Day', 'codrva-inkflow'); ?></label>
                             <input type="number" id="posts_per_day" name="posts_per_day" 
-                                   value="<?php echo esc_attr($autoSettings['posts_per_day'] ?? 1); ?>" min="1" max="100">
-                            <p class="description"><?php esc_html_e('Maximum number of posts to generate per day.', 'codrva-inkflow'); ?></p>
+                                   value="<?php echo esc_attr($autoSettings['posts_per_day'] ?? 1); ?>" min="1" max="<?php echo esc_attr(CodrvaInkflow_Compliance::DAILY_CAP_MAX); ?>">
+                            <p class="description"><?php esc_html_e('Maximum number of posts to generate per day. The site-wide limit in Settings > AI Disclosure also applies.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label><?php esc_html_e('Posting Times', 'codrva-inkflow'); ?></label>
                             <div class="time-slots">
                                 <?php
@@ -358,20 +358,25 @@ $is_pro = true; // All features are fully available
                             <p class="description"><?php esc_html_e('Specify up to 5 times when posts should be published. Leave empty slots for fewer posting times.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="post_status"><?php esc_html_e('Post Status', 'codrva-inkflow'); ?></label>
                             <select id="post_status" name="post_status">
-                                <option value="draft" <?php selected($autoSettings['post_status'] ?? 'draft', 'draft'); ?>><?php esc_html_e('Save as Draft', 'codrva-inkflow'); ?></option>
-                                <option value="publish" <?php selected($autoSettings['post_status'] ?? 'draft', 'publish'); ?>><?php esc_html_e('Publish Immediately', 'codrva-inkflow'); ?></option>
+                                <option value="draft" <?php selected($autoSettings['post_status'] ?? 'draft', 'draft'); ?>><?php esc_html_e('Save as Draft (recommended)', 'codrva-inkflow'); ?></option>
+                                <option value="publish" <?php selected($autoSettings['post_status'] ?? 'draft', 'publish'); ?>><?php esc_html_e('Publish Immediately (no review, AI label shown)', 'codrva-inkflow'); ?></option>
                                 <option value="future" <?php selected($autoSettings['post_status'] ?? 'draft', 'future'); ?>><?php esc_html_e('Schedule for Future', 'codrva-inkflow'); ?></option>
                             </select>
-                            <p class="description"><?php esc_html_e('Choose whether to publish immediately or save as drafts for review.', 'codrva-inkflow'); ?></p>
+                            <p class="description"><?php esc_html_e('Drafts are recommended: Google asks for AI content to be reviewed by a person before publishing. Posts published without review always show an AI label to readers (Settings > AI Disclosure).', 'codrva-inkflow'); ?></p>
+                        </div>
+                        <div class="codrva-inkflow-form-row">
+                            <label for="author_id"><?php esc_html_e('Byline (author)', 'codrva-inkflow'); ?></label>
+                            <?php wp_dropdown_users(array('name' => 'author_id', 'id' => 'author_id', 'capability' => array('publish_posts'), 'selected' => CodrvaInkflow_Compliance::authorFor($autoSettings['author_id'] ?? 0))); ?>
+                            <p class="description"><?php esc_html_e('The person shown as author. Pick the editor who is responsible for these posts; Google asks for accurate bylines and treats made-up authors as deceptive.', 'codrva-inkflow'); ?></p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Post Organization Card -->
-                <div class="blogforge-ai-card">
+                <div class="codrva-inkflow-card">
                     <div class="card-header">
                         <h3><span class="dashicons dashicons-category"></span><?php esc_html_e('Post Organization & Images', 'codrva-inkflow'); ?></h3>
                         <button type="button" class="card-toggle-btn" data-target="post-organization-content">
@@ -380,7 +385,7 @@ $is_pro = true; // All features are fully available
                     </div>
                     
                     <div class="card-content" id="post-organization-content">
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="categories"><?php esc_html_e('Default Categories', 'codrva-inkflow'); ?></label>
                             <select id="categories" name="categories[]" multiple size="5">
                                 <?php
@@ -396,14 +401,14 @@ $is_pro = true; // All features are fully available
                             <p class="description"><?php esc_html_e('Select categories for auto-generated posts.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="tags"><?php esc_html_e('Default Tags', 'codrva-inkflow'); ?></label>
                             <input type="text" id="tags" name="tags" value="<?php echo esc_attr($autoSettings['tags'] ?? ''); ?>" 
                                    placeholder="<?php esc_html_e('tag1, tag2, tag3', 'codrva-inkflow'); ?>">
                             <p class="description"><?php esc_html_e('Comma-separated tags to add to all auto-generated posts.', 'codrva-inkflow'); ?></p>
                         </div>
 
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="generate_featured_images"><?php esc_html_e('Generate Featured Image', 'codrva-inkflow'); ?></label>
                             <label class="toggle-switch">
                                 <input type="checkbox" name="generate_featured_images" id="generate_featured_images" 
@@ -412,7 +417,7 @@ $is_pro = true; // All features are fully available
                             </label>
                             <p class="description"><?php esc_html_e('Automatically generate a featured image for each post.', 'codrva-inkflow'); ?></p>
                         </div>
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="generate_inline_images"><?php esc_html_e('Generate Inline Images', 'codrva-inkflow'); ?></label>
                             <label class="toggle-switch">
                                 <input type="checkbox" name="generate_inline_images" id="generate_inline_images" 
@@ -421,7 +426,7 @@ $is_pro = true; // All features are fully available
                             </label>
                             <p class="description"><?php esc_html_e('Automatically generate and embed images within the content.', 'codrva-inkflow'); ?></p>
                         </div>
-                        <div class="blogforge-ai-form-row">
+                        <div class="codrva-inkflow-form-row">
                             <label for="auto_inline_image_count"><?php esc_html_e('Inline Image Count', 'codrva-inkflow'); ?></label>
                             <input type="number" id="auto_inline_image_count" name="auto_inline_image_count" 
                                    value="<?php echo esc_attr($autoSettings['auto_inline_image_count'] ?? 2); ?>" min="1" max="20">
@@ -430,16 +435,16 @@ $is_pro = true; // All features are fully available
                     </div>
                 </div>
 
-                <div class="blogforge-ai-form-actions">
-                    <button type="submit" name="save_auto_settings" class="blogforge-ai-btn primary">
+                <div class="codrva-inkflow-form-actions">
+                    <button type="submit" name="save_auto_settings" class="codrva-inkflow-btn primary">
                         <span class="dashicons dashicons-saved"></span>
                         <?php esc_html_e('Save Auto-Posting Settings', 'codrva-inkflow'); ?>
                     </button>
-                    <button type="button" id="test-auto-posting" class="blogforge-ai-btn secondary">
+                    <button type="button" id="test-auto-posting" class="codrva-inkflow-btn secondary">
                         <span class="dashicons dashicons-admin-tools"></span>
                         <?php esc_html_e('Test Configuration', 'codrva-inkflow'); ?>
                     </button>
-                    <button type="button" id="preview-content" class="blogforge-ai-btn secondary">
+                    <button type="button" id="preview-content" class="codrva-inkflow-btn secondary">
                         <span class="dashicons dashicons-visibility"></span>
                         <?php esc_html_e('Preview Sample Content', 'codrva-inkflow'); ?>
                     </button>
@@ -447,7 +452,7 @@ $is_pro = true; // All features are fully available
             </form>
         </div>
 
-        <div class="blogforge-ai-sidebar">
+        <div class="codrva-inkflow-sidebar">
             <!-- Auto-Posting Status Card -->
             <div class="sidebar-card">
                 <div class="card-header">
@@ -460,7 +465,7 @@ $is_pro = true; // All features are fully available
                 <div class="status-list" id="auto-posting-status-content">
                     <div class="status-item">
                         <span class="status-label"><?php esc_html_e('Status:', 'codrva-inkflow'); ?></span>
-                        <span class="blogforge-ai-status <?php echo esc_attr($autoSettings['enabled'] ? 'active' : 'inactive'); ?>">
+                        <span class="codrva-inkflow-status <?php echo esc_attr($autoSettings['enabled'] ? 'active' : 'inactive'); ?>">
                             <?php echo esc_html($autoSettings['enabled'] ? esc_html__('Enabled', 'codrva-inkflow') : esc_html__('Disabled', 'codrva-inkflow')); ?>
                         </span>
                     </div>
@@ -479,7 +484,7 @@ $is_pro = true; // All features are fully available
                         <span class="status-label"><?php esc_html_e('Next Scheduled:', 'codrva-inkflow'); ?></span>
                         <span class="status-value">
                             <?php
-                            $nextScheduled = wp_next_scheduled('blogforge_auto_post_cron');
+                            $nextScheduled = wp_next_scheduled('codrva_inkflow_auto_post_cron');
                             echo $nextScheduled ? esc_html(date_i18n('Y-m-d H:i:s', $nextScheduled)) : esc_html__('Not scheduled', 'codrva-inkflow');
                             ?>
                         </span>
@@ -500,7 +505,7 @@ $is_pro = true; // All features are fully available
                     <?php
                     $recentPosts = get_posts(array(
                         'numberposts' => 5,
-                        'meta_key' => '_blogforge_ai_auto_generated',
+                        'meta_key' => '_codrva_inkflow_auto_generated',
                         'meta_value' => '1',
                         'post_status' => array('publish', 'draft')
                     ));
@@ -510,7 +515,7 @@ $is_pro = true; // All features are fully available
                     ?>
                         <div class="post-item">
                             <strong><?php echo esc_html($post->post_title); ?></strong>
-                            <span class="blogforge-ai-status <?php echo esc_attr($post->post_status === 'publish' ? 'active' : 'processing'); ?>">
+                            <span class="codrva-inkflow-status <?php echo esc_attr($post->post_status === 'publish' ? 'active' : 'processing'); ?>">
                                 <?php echo esc_html(ucfirst($post->post_status)); ?>
                             </span>
                             <small><?php echo esc_html(get_the_date('Y-m-d H:i', $post)); ?></small>
@@ -565,5 +570,5 @@ $is_pro = true; // All features are fully available
         </div>
     </div>
     
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/footer-card.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/footer-card.php'; ?>
 </div>

@@ -9,27 +9,27 @@ jQuery(document).ready(function ($) {
         // Debug: Log AJAX configuration on page load
 
         // Add a simple AJAX test function for debugging
-        window.testBlogForgeAjax = function () {
+        window.testCodrvaInkflowAjax = function () {
 
-            if (typeof blogforgeAjax === 'undefined') {
-                console.error('BlogForge AI: blogforgeAjax object is undefined!');
-                alert('AJAX Configuration Error: blogforgeAjax object is undefined. Please refresh the page.');
+            if (typeof codrvaInkflowAjax === 'undefined') {
+                console.error('Codrva Inkflow: codrvaInkflowAjax object is undefined!');
+                alert('AJAX Configuration Error: codrvaInkflowAjax object is undefined. Please refresh the page.');
                 return;
             }
 
-            if (!blogforgeAjax.ajaxUrl) {
-                console.error('BlogForge AI: ajaxUrl is undefined!');
+            if (!codrvaInkflowAjax.ajaxUrl) {
+                console.error('Codrva Inkflow: ajaxUrl is undefined!');
                 alert('AJAX Configuration Error: ajaxUrl is undefined. Please refresh the page.');
                 return;
             }
 
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_ajax_test',
-                    nonce: blogforgeAjax.nonce
+                    action: 'codrva_inkflow_ajax_test',
+                    nonce: codrvaInkflowAjax.nonce
                 },
                 success: function (response) {
                     if (response.success) {
@@ -38,7 +38,7 @@ jQuery(document).ready(function ($) {
                     }
                 },
                 error: function (xhr, status, error) {
-                    console.error('❌ BlogForge AI: AJAX test failed!');
+                    console.error('❌ Codrva Inkflow: AJAX test failed!');
                     console.error('- Status:', status);
                     console.error('- Error:', error);
                     console.error('- Response:', xhr.responseText);
@@ -107,11 +107,11 @@ jQuery(document).ready(function ($) {
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Adding...');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_add_feed',
-                    nonce: blogforgeAjax.nonce,
+                    action: 'codrva_inkflow_add_feed',
+                    nonce: codrvaInkflowAjax.nonce,
                     feed_url: feedUrl
                 },
                 success: function (response) {
@@ -153,11 +153,11 @@ jQuery(document).ready(function ($) {
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Testing...');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_test_feed',
-                    nonce: blogforgeAjax.nonce,
+                    action: 'codrva_inkflow_test_feed',
+                    nonce: codrvaInkflowAjax.nonce,
                     feed_url: feedUrl
                 },
                 success: function (response) {
@@ -202,24 +202,24 @@ jQuery(document).ready(function ($) {
 
 
             // Check if required values are available
-            if (!blogforgeAjax || !blogforgeAjax.ajaxUrl) {
+            if (!codrvaInkflowAjax || !codrvaInkflowAjax.ajaxUrl) {
                 showFeedNotice('AJAX configuration error: ajaxUrl not found', 'error');
                 $btn.prop('disabled', false).html(originalHtml);
                 return;
             }
 
-            if (!blogforgeAjax.nonce) {
+            if (!codrvaInkflowAjax.nonce) {
                 showFeedNotice('AJAX configuration error: nonce not found', 'error');
                 $btn.prop('disabled', false).html(originalHtml);
                 return;
             }
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_process_feed',
-                    nonce: blogforgeAjax.nonce,
+                    action: 'codrva_inkflow_process_feed',
+                    nonce: codrvaInkflowAjax.nonce,
                     feed_id: feedId
                 },
                 timeout: 60000, // 60 second timeout for processing
@@ -241,16 +241,16 @@ jQuery(document).ready(function ($) {
                     }
                 },
                 error: function (xhr, status, error) {
-                    console.error('BlogForge AI: AJAX Error Details:');
+                    console.error('Codrva Inkflow: AJAX Error Details:');
                     console.error('- Status:', status);
                     console.error('- Error:', error);
                     console.error('- HTTP Status Code:', xhr.status);
                     console.error('- Response Text:', xhr.responseText);
                     console.error('- Ready State:', xhr.readyState);
-                    console.error('- Request URL:', blogforgeAjax.ajaxUrl);
+                    console.error('- Request URL:', codrvaInkflowAjax.ajaxUrl);
                     console.error('- Request Data:', {
-                        action: 'blogforge_process_feed',
-                        nonce: blogforgeAjax.nonce,
+                        action: 'codrva_inkflow_process_feed',
+                        nonce: codrvaInkflowAjax.nonce,
                         feed_id: feedId
                     });
 
@@ -305,11 +305,11 @@ jQuery(document).ready(function ($) {
             $('.feed-actions-dropdown').removeClass('show');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_delete_feed',
-                    nonce: blogforgeAjax.nonce,
+                    action: 'codrva_inkflow_delete_feed',
+                    nonce: codrvaInkflowAjax.nonce,
                     feed_id: feedId
                 },
                 success: function (response) {
@@ -346,11 +346,11 @@ jQuery(document).ready(function ($) {
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Refreshing...');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_refresh_all_feeds',
-                    nonce: blogforgeAjax.nonce
+                    action: 'codrva_inkflow_refresh_all_feeds',
+                    nonce: codrvaInkflowAjax.nonce
                 },
                 success: function (response) {
                     if (response.success) {
@@ -381,11 +381,11 @@ jQuery(document).ready(function ($) {
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Testing...');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_test_feed_processing',
-                    nonce: blogforgeAjax.nonce
+                    action: 'codrva_inkflow_test_feed_processing',
+                    nonce: codrvaInkflowAjax.nonce
                 },
                 success: function (response) {
                     if (response.success) {
@@ -418,8 +418,8 @@ jQuery(document).ready(function ($) {
 
                 // Create form data with only settings fields (exclude feed_url)
                 var formData = new FormData();
-                formData.append('action', 'blogforge_save_feed_settings');
-                formData.append('nonce', blogforgeAjax.nonce);
+                formData.append('action', 'codrva_inkflow_save_feed_settings');
+                formData.append('nonce', codrvaInkflowAjax.nonce);
 
                 // Add only the settings fields, not the feed URL
                 var settingsFields = [
@@ -449,7 +449,7 @@ jQuery(document).ready(function ($) {
                 });
 
                 $.ajax({
-                    url: blogforgeAjax.ajaxUrl,
+                    url: codrvaInkflowAjax.ajaxUrl,
                     type: 'POST',
                     data: formData,
                     processData: false,
@@ -484,7 +484,7 @@ jQuery(document).ready(function ($) {
 
         // Helper function to show feed-specific notices
         function showFeedNotice(message, type) {
-            var noticeClass = 'blogforge-ai-notice ' + (type || 'info');
+            var noticeClass = 'codrva-inkflow-notice ' + (type || 'info');
             var iconClass = type === 'success' ? 'dashicons-yes-alt' :
                 type === 'error' ? 'dashicons-warning' :
                     type === 'warning' ? 'dashicons-info' : 'dashicons-info';
@@ -492,15 +492,15 @@ jQuery(document).ready(function ($) {
             var notice = '<div class="' + noticeClass + '" style="margin: 16px 0;"><span class="dashicons ' + iconClass + '"></span>' + message + '</div>';
 
             // Remove existing notices
-            $('.blogforge-ai-notice').remove();
+            $('.codrva-inkflow-notice').remove();
 
             // Add new notice at the top of the main content
-            $('.blogforge-ai-main-content').prepend(notice);
+            $('.codrva-inkflow-main-content').prepend(notice);
 
             // Auto-hide after 5 seconds for success messages
             if (type === 'success') {
                 setTimeout(function () {
-                    $('.blogforge-ai-notice').fadeOut(function () {
+                    $('.codrva-inkflow-notice').fadeOut(function () {
                         $(this).remove();
                     });
                 }, 5000);
@@ -508,7 +508,7 @@ jQuery(document).ready(function ($) {
 
             // Scroll to top to show notice
             $('html, body').animate({
-                scrollTop: $('.blogforge-ai-header').offset().top - 20
+                scrollTop: $('.codrva-inkflow-header').offset().top - 20
             }, 500);
         }
     }
@@ -581,7 +581,7 @@ jQuery(document).ready(function ($) {
         $('#faq_count').on('input change', function () {
             var value = parseInt($(this).val()) || 0;
             var $field = $(this);
-            var $row = $field.closest('.blogforge-ai-form-row');
+            var $row = $field.closest('.codrva-inkflow-form-row');
 
             $row.find('.validation-error').remove();
 
@@ -597,7 +597,7 @@ jQuery(document).ready(function ($) {
         $('#image_count').on('input change', function () {
             var value = parseInt($(this).val()) || 0;
             var $field = $(this);
-            var $row = $field.closest('.blogforge-ai-form-row');
+            var $row = $field.closest('.codrva-inkflow-form-row');
 
             $row.find('.validation-error').remove();
 
@@ -611,7 +611,7 @@ jQuery(document).ready(function ($) {
 
         // Form field dependencies
         $('#generate_inline_images').on('change', function () {
-            var $imageCountRow = $('#image_count').closest('.blogforge-ai-form-row');
+            var $imageCountRow = $('#image_count').closest('.codrva-inkflow-form-row');
             if ($(this).is(':checked')) {
                 $imageCountRow.show();
             } else {
@@ -643,11 +643,11 @@ jQuery(document).ready(function ($) {
             showManualNotice('Content generation is in progress. Please do not navigate away from this page.', 'info', false);
 
             var formData = new FormData(this);
-            formData.append('action', 'blogforge_generate_content');
-            formData.append('nonce', blogforgeAjax.nonce);
+            formData.append('action', 'codrva_inkflow_generate_content');
+            formData.append('nonce', codrvaInkflowAjax.nonce);
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: formData,
                 processData: false,
@@ -715,11 +715,11 @@ jQuery(document).ready(function ($) {
             showManualNotice('Processing CSV file. This may take a moment.', 'info', false);
 
             var formData = new FormData(this);
-            formData.append('action', 'blogforge_upload_csv');
+            formData.append('action', 'codrva_inkflow_upload_csv');
             // The nonce is already part of the form data due to wp_nonce_field()
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: formData,
                 processData: false,
@@ -744,7 +744,7 @@ jQuery(document).ready(function ($) {
 
         // Helper function to show notices on the manual generator page
         function showManualNotice(message, type, autoDismiss = true) {
-            var noticeClass = 'blogforge-ai-notice ' + type;
+            var noticeClass = 'codrva-inkflow-notice ' + type;
             var iconClass = type === 'success' ? 'dashicons-yes-alt' : (type === 'info' ? 'dashicons-info' : 'dashicons-warning');
             var notice = '<div class="' + noticeClass + '" style="margin-top: 16px;"><span class="dashicons ' + iconClass + '"></span>' + message + '</div>';
 
@@ -794,15 +794,15 @@ jQuery(document).ready(function ($) {
             showManualNotice('Generating images for the selected sections. Please wait...', 'info', false);
 
             var formData = new FormData();
-            formData.append('action', 'blogforge_generate_section_images');
-            formData.append('nonce', blogforgeAjax.nonce);
+            formData.append('action', 'codrva_inkflow_generate_section_images');
+            formData.append('nonce', codrvaInkflowAjax.nonce);
             formData.append('post_id', $picker.data('postId'));
             formData.append('image_style', $picker.data('imageStyle'));
             formData.append('image_provider', $picker.data('imageProvider'));
             indices.forEach(function (idx) { formData.append('heading_indices[]', idx); });
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: formData,
                 processData: false,
@@ -829,15 +829,15 @@ jQuery(document).ready(function ($) {
         // Debug buttons
         $('#debug-providers, #test-ai-handler').on('click', function () {
             var $button = $(this);
-            var action = $button.attr('id') === 'debug-providers' ? 'blogforge_debug_settings' : 'blogforge_test_ai_handler';
+            var action = $button.attr('id') === 'debug-providers' ? 'codrva_inkflow_debug_settings' : 'codrva_inkflow_test_ai_handler';
             var originalText = $button.text();
 
             $button.prop('disabled', true).text('Processing...');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
-                data: { action: action, nonce: blogforgeAjax.nonce },
+                data: { action: action, nonce: codrvaInkflowAjax.nonce },
                 success: function (response) {
                     if (response.success) {
                         alert('Action successful. Check the browser console (F12) for detailed output.');
@@ -860,7 +860,7 @@ jQuery(document).ready(function ($) {
         $('#test-auto-posting').on('click', function (e) {
             e.preventDefault();
             var $btn = $(this).prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Testing...');
-            $.post(ajaxurl, { action: 'blogforge_test_auto_posting', nonce: blogforgeAjax.nonce })
+            $.post(ajaxurl, { action: 'codrva_inkflow_test_auto_posting', nonce: codrvaInkflowAjax.nonce })
                 .done(function (response) { alert(response.success ? response.data.message : 'Test failed: ' + response.data.message); })
                 .fail(function () { alert('Test failed due to network error.'); })
                 .always(function () { $btn.prop('disabled', false).html('<span class="dashicons dashicons-admin-tools"></span> Test Configuration'); });
@@ -871,8 +871,8 @@ jQuery(document).ready(function ($) {
             e.preventDefault();
             var $btn = $(this).prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Generating Preview...');
             var formData = {
-                action: 'blogforge_preview_auto_content',
-                nonce: blogforgeAjax.nonce,
+                action: 'codrva_inkflow_preview_auto_content',
+                nonce: codrvaInkflowAjax.nonce,
                 keyword_pool: $('#keyword_pool').val(),
                 tone_pool: $('input[name="tone_pool[]"]:checked').map(function () { return this.value; }).get(),
                 formats: $('input[name="formats[]"]:checked').map(function () { return this.value; }).get(),
@@ -902,7 +902,7 @@ jQuery(document).ready(function ($) {
         });
 
         // AJAX form submission for auto-poster settings
-        $('form.blogforge-ai-form').on('submit', function (e) {
+        $('form.codrva-inkflow-form').on('submit', function (e) {
             e.preventDefault();
 
             // Validation
@@ -925,14 +925,14 @@ jQuery(document).ready(function ($) {
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Saving...');
 
             var formData = $form.serializeArray();
-            formData.push({ name: 'action', value: 'blogforge_save_auto_settings' });
-            formData.push({ name: 'nonce', value: blogforgeAjax.nonce });
+            formData.push({ name: 'action', value: 'codrva_inkflow_save_auto_settings' });
+            formData.push({ name: 'nonce', value: codrvaInkflowAjax.nonce });
             // Handle the toggle switch correctly
             if ($('#toggle-auto-posting').is(':checked')) {
                 formData.push({ name: 'auto_posting_enabled', value: 'on' });
             }
 
-            $.post(blogforgeAjax.ajaxUrl, formData)
+            $.post(codrvaInkflowAjax.ajaxUrl, formData)
                 .done(function (response) {
                     if (response.success) {
                         showAutoNotice('Auto-Posting settings saved successfully!', 'success');
@@ -945,9 +945,9 @@ jQuery(document).ready(function ($) {
         });
 
         function showAutoNotice(message, type) {
-            $('.blogforge-ai-notice').remove();
-            var notice = $('<div class="blogforge-ai-notice ' + type + '"><p>' + message + '</p></div>').hide();
-            $('.blogforge-ai-form-actions').after(notice);
+            $('.codrva-inkflow-notice').remove();
+            var notice = $('<div class="codrva-inkflow-notice ' + type + '"><p>' + message + '</p></div>').hide();
+            $('.codrva-inkflow-form-actions').after(notice);
             notice.fadeIn();
             if (type === 'success') {
                 setTimeout(function () { notice.fadeOut(function () { $(this).remove(); }); }, 5000);
@@ -1027,14 +1027,14 @@ jQuery(document).ready(function ($) {
                 $content.slideDown(200);
 
                 // Store state
-                localStorage.setItem('blogforge_card_' + targetId, 'expanded');
+                localStorage.setItem('codrva_inkflow_card_' + targetId, 'expanded');
             } else {
                 // Collapse
                 $btn.addClass('collapsed');
                 $content.slideUp(200);
 
                 // Store state
-                localStorage.setItem('blogforge_card_' + targetId, 'collapsed');
+                localStorage.setItem('codrva_inkflow_card_' + targetId, 'collapsed');
             }
         });
 
@@ -1042,7 +1042,7 @@ jQuery(document).ready(function ($) {
         $('.card-toggle-btn').each(function () {
             var $btn = $(this);
             var targetId = $btn.data('target');
-            var savedState = localStorage.getItem('blogforge_card_' + targetId);
+            var savedState = localStorage.getItem('codrva_inkflow_card_' + targetId);
 
             // Default to expanded, only collapse if explicitly saved as collapsed
             if (savedState === 'collapsed') {
@@ -1061,13 +1061,13 @@ jQuery(document).ready(function ($) {
         var urlParams = new URLSearchParams(window.location.search);
         if (!urlParams.get('tab')) {
             // Clear any stored tab preference when accessing settings without tab parameter
-            localStorage.removeItem('blogforge-active-tab');
+            localStorage.removeItem('codrva-inkflow-active-tab');
 
             // Ensure AI Providers tab is active
-            $('.blogforge-ai-tab-nav button').removeClass('active');
-            $('.blogforge-ai-tab-content').removeClass('active').css('display', 'none');
+            $('.codrva-inkflow-tab-nav button').removeClass('active');
+            $('.codrva-inkflow-tab-content').removeClass('active').css('display', 'none');
 
-            $('.blogforge-ai-tab-nav button[data-tab="ai-providers"]').addClass('active');
+            $('.codrva-inkflow-tab-nav button[data-tab="ai-providers"]').addClass('active');
             $('#ai-providers').addClass('active').css('display', 'block');
         }
 
@@ -1078,15 +1078,15 @@ jQuery(document).ready(function ($) {
 
             if (tabParam) {
                 // Remove active class from all tabs
-                $('.blogforge-ai-tab-nav button').removeClass('active');
-                $('.blogforge-ai-tab-content').removeClass('active').css('display', 'none');
+                $('.codrva-inkflow-tab-nav button').removeClass('active');
+                $('.codrva-inkflow-tab-content').removeClass('active').css('display', 'none');
 
                 // Activate the specified tab
-                $('.blogforge-ai-tab-nav button[data-tab="' + tabParam + '"]').addClass('active');
+                $('.codrva-inkflow-tab-nav button[data-tab="' + tabParam + '"]').addClass('active');
                 $('#' + tabParam).addClass('active').css('display', 'block');
 
                 // Store in localStorage
-                localStorage.setItem('blogforge-active-tab', tabParam);
+                localStorage.setItem('codrva-inkflow-active-tab', tabParam);
 
                 return true; // Indicate that a URL tab was processed
             }
@@ -1098,24 +1098,24 @@ jQuery(document).ready(function ($) {
         function initTabs() {
 
             // Clear any existing handlers
-            $('.blogforge-ai-tab-nav button').off('click.tabs');
+            $('.codrva-inkflow-tab-nav button').off('click.tabs');
 
             // Ensure all tabs are hidden initially
-            $('.blogforge-ai-tab-content').removeClass('active').css('display', 'none');
+            $('.codrva-inkflow-tab-content').removeClass('active').css('display', 'none');
 
             // Add click handlers
-            $('.blogforge-ai-tab-nav button').on('click.tabs', function (e) {
+            $('.codrva-inkflow-tab-nav button').on('click.tabs', function (e) {
                 e.preventDefault();
 
                 var tabId = $(this).data('tab');
 
                 // Remove active class from all buttons
-                $('.blogforge-ai-tab-nav button').removeClass('active');
+                $('.codrva-inkflow-tab-nav button').removeClass('active');
                 // Add active class to clicked button
                 $(this).addClass('active');
 
                 // Hide all tab content
-                $('.blogforge-ai-tab-content').removeClass('active').css('display', 'none');
+                $('.codrva-inkflow-tab-content').removeClass('active').css('display', 'none');
 
                 // Show target tab content
                 var $targetTab = $('#' + tabId);
@@ -1124,7 +1124,7 @@ jQuery(document).ready(function ($) {
                 }
 
                 // Store in localStorage
-                localStorage.setItem('blogforge-active-tab', tabId);
+                localStorage.setItem('codrva-inkflow-active-tab', tabId);
             });
 
             // Activate first tab by default (only if no URL tab was processed)
@@ -1132,23 +1132,23 @@ jQuery(document).ready(function ($) {
                 // Clear localStorage if coming from main settings page without tab parameter
                 var urlParams = new URLSearchParams(window.location.search);
                 if (!urlParams.get('tab')) {
-                    localStorage.removeItem('blogforge-active-tab');
+                    localStorage.removeItem('codrva-inkflow-active-tab');
                 }
 
-                var activeTab = localStorage.getItem('blogforge-active-tab') || 'ai-providers';
-                var $targetButton = $('.blogforge-ai-tab-nav button[data-tab="' + activeTab + '"]');
+                var activeTab = localStorage.getItem('codrva-inkflow-active-tab') || 'ai-providers';
+                var $targetButton = $('.codrva-inkflow-tab-nav button[data-tab="' + activeTab + '"]');
 
                 if ($targetButton.length > 0) {
                     $targetButton.trigger('click');
                 } else {
-                    $('.blogforge-ai-tab-nav button:first').trigger('click');
+                    $('.codrva-inkflow-tab-nav button:first').trigger('click');
                 }
             }
         }
 
         // Verify tab elements exist
-        var tabButtons = $('.blogforge-ai-tab-nav button');
-        var tabContents = $('.blogforge-ai-tab-content');
+        var tabButtons = $('.codrva-inkflow-tab-nav button');
+        var tabContents = $('.codrva-inkflow-tab-content');
 
 
 
@@ -1193,11 +1193,11 @@ jQuery(document).ready(function ($) {
             $('#form-messages').empty();
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_test_api_connections',
-                    nonce: blogforgeAjax.nonce
+                    action: 'codrva_inkflow_test_api_connections',
+                    nonce: codrvaInkflowAjax.nonce
                 },
                 success: function (response) {
                     if (response.success) {
@@ -1244,11 +1244,11 @@ jQuery(document).ready(function ($) {
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Resetting...');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_reset_settings',
-                    nonce: blogforgeAjax.nonce
+                    action: 'codrva_inkflow_reset_settings',
+                    nonce: codrvaInkflowAjax.nonce
                 },
                 success: function (response) {
                     if (response.success) {
@@ -1271,7 +1271,7 @@ jQuery(document).ready(function ($) {
         $('#clear-database').on('click', function (e) {
             e.preventDefault();
 
-            if (!confirm('Are you sure you want to clear all BlogForge AI data from the database? This will remove all settings, logs, and feed sources. This action cannot be undone.')) {
+            if (!confirm('Are you sure you want to clear all Codrva Inkflow data from the database? This will remove all settings, logs, and feed sources. This action cannot be undone.')) {
                 return;
             }
 
@@ -1280,11 +1280,11 @@ jQuery(document).ready(function ($) {
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update rotating"></span> Clearing...');
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'blogforge_clear_database',
-                    nonce: blogforgeAjax.nonce
+                    action: 'codrva_inkflow_clear_database',
+                    nonce: codrvaInkflowAjax.nonce
                 },
                 success: function (response) {
                     if (response.success) {
@@ -1304,7 +1304,7 @@ jQuery(document).ready(function ($) {
         });
 
         // Form submission handling
-        $('#blogforge-settings-form').on('submit', function (e) {
+        $('#codrva-inkflow-settings-form').on('submit', function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
 
@@ -1335,11 +1335,11 @@ jQuery(document).ready(function ($) {
             $('#form-messages').empty();
 
             var formData = $form.serializeArray();
-            formData.push({ name: 'action', value: 'blogforge_save_settings' });
-            formData.push({ name: 'nonce', value: blogforgeAjax.nonce });
+            formData.push({ name: 'action', value: 'codrva_inkflow_save_settings' });
+            formData.push({ name: 'nonce', value: codrvaInkflowAjax.nonce });
 
             $.ajax({
-                url: blogforgeAjax.ajaxUrl,
+                url: codrvaInkflowAjax.ajaxUrl,
                 type: 'POST',
                 data: formData,
                 success: function (response) {
@@ -1360,7 +1360,7 @@ jQuery(document).ready(function ($) {
 
         // Helper function to show notices on the settings page
         function showNotice(message, type) {
-            var noticeClass = 'blogforge-ai-notice ' + type;
+            var noticeClass = 'codrva-inkflow-notice ' + type;
             var iconClass = type === 'success' ? 'dashicons-yes-alt' : (type === 'info' ? 'dashicons-info' : 'dashicons-warning');
             var notice = '<div class="' + noticeClass + '" style="margin-top: 16px;"><span class="dashicons ' + iconClass + '"></span>' + message + '</div>';
 
@@ -1375,17 +1375,17 @@ jQuery(document).ready(function ($) {
     // Initialize page-specific functions based on the body class.
     // NOTE: the admin body class is "{menu-slug}_page_{submenu-slug}". The top-level menu slug
     // was renamed (to "codrva-inkflow"), which changes the prefix, so match on the unique
-    // submenu-slug substring ("page_blogforge-ai-...") to stay rename-proof.
+    // submenu-slug substring ("page_codrva-inkflow-...") to stay rename-proof.
     var pageBodyClass = (document.body && document.body.className) || '';
-    if (pageBodyClass.indexOf('page_blogforge-ai-settings') !== -1) {
+    if (pageBodyClass.indexOf('page_codrva-inkflow-settings') !== -1) {
         initSettingsPage();
-    } else if (pageBodyClass.indexOf('page_blogforge-ai-feeds') !== -1) {
+    } else if (pageBodyClass.indexOf('page_codrva-inkflow-feeds') !== -1) {
         initFeedsPage();
-    } else if (pageBodyClass.indexOf('page_blogforge-ai-manual') !== -1) {
+    } else if (pageBodyClass.indexOf('page_codrva-inkflow-manual') !== -1) {
         initManualGeneratorPage();
-    } else if (pageBodyClass.indexOf('page_blogforge-ai-auto') !== -1) {
+    } else if (pageBodyClass.indexOf('page_codrva-inkflow-auto') !== -1) {
         initAutoPosterPage();
-    } else if (pageBodyClass.indexOf('page_blogforge-ai-logs') !== -1) {
+    } else if (pageBodyClass.indexOf('page_codrva-inkflow-logs') !== -1) {
         initLogsPage();
     }
 

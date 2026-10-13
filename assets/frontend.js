@@ -1,5 +1,5 @@
 /**
- * BlogForge AI Frontend JavaScript
+ * Codrva Inkflow Frontend JavaScript
  * 
  * SECURITY FEATURES:
  * - XSS (Cross-Site Scripting) prevention with DOM-based sanitization
@@ -17,11 +17,11 @@
 
     // Initialize when document is ready
     $(document).ready(function () {
-        BlogForgeAI_Frontend.init();
+        CodrvaInkflow_Frontend.init();
     });
 
     // Main frontend object
-    window.BlogForgeAI_Frontend = {
+    window.CodrvaInkflow_Frontend = {
 
         // Initialize all functionality
         init: function () {
@@ -33,11 +33,11 @@
         initFrontendForm: function () {
             var self = this;
 
-            $('.blogforge-ai-frontend-form form').on('submit', function (e) {
+            $('.codrva-inkflow-frontend-form form').on('submit', function (e) {
                 e.preventDefault();
 
                 var $form = $(this);
-                var $submitBtn = $form.find('.blogforge-ai-submit-btn');
+                var $submitBtn = $form.find('.codrva-inkflow-submit-btn');
                 var originalText = $submitBtn.text();
 
                 // Validate form
@@ -46,11 +46,11 @@
                 }
 
                 // Show loading state
-                $submitBtn.prop('disabled', true).html('<span class="blogforge-ai-loading"></span>Generating...');
+                $submitBtn.prop('disabled', true).html('<span class="codrva-inkflow-loading"></span>Generating...');
 
                 // Prepare form data
                 var formData = {
-                    action: 'blogforge_frontend_generate',
+                    action: 'codrva_inkflow_frontend_generate',
                     nonce: $form.find('[name="nonce"]').val(),
                     title: $form.find('[name="title"]').val(),
                     keywords: $form.find('[name="keywords"]').val(),
@@ -62,7 +62,7 @@
 
                 // Submit request
                 $.ajax({
-                    url: blogforgeAjax.ajaxUrl,
+                    url: codrvaInkflowAjax.ajaxUrl,
                     type: 'POST',
                     data: formData,
                     success: function (response) {
@@ -88,10 +88,10 @@
             var self = this;
 
             // Handle block generation
-            $(document).on('click', '.wp-block-blogforge-ai-content-generator .generate-btn', function (e) {
+            $(document).on('click', '.wp-block-codrva-inkflow-content-generator .generate-btn', function (e) {
                 e.preventDefault();
 
-                var $block = $(this).closest('.wp-block-blogforge-ai-content-generator');
+                var $block = $(this).closest('.wp-block-codrva-inkflow-content-generator');
                 var $btn = $(this);
                 var originalText = $btn.text();
 
@@ -109,15 +109,15 @@
                 }
 
                 // Show loading
-                $btn.prop('disabled', true).html('<span class="blogforge-ai-loading"></span>Generating...');
+                $btn.prop('disabled', true).html('<span class="codrva-inkflow-loading"></span>Generating...');
 
                 // Generate content
                 $.ajax({
-                    url: blogforgeAjax.ajaxUrl,
+                    url: codrvaInkflowAjax.ajaxUrl,
                     type: 'POST',
                     data: {
-                        action: 'blogforge_block_generate',
-                        nonce: blogforgeAjax.nonce,
+                        action: 'codrva_inkflow_block_generate',
+                        nonce: codrvaInkflowAjax.nonce,
                         ...params
                     },
                     success: function (response) {
@@ -301,11 +301,11 @@
         // Show notice with safe DOM manipulation
         showNotice: function (type, message) {
             // SECURITY: Create notice using safe DOM methods instead of .html()
-            var $notice = $('<div>').addClass('blogforge-ai-notice').addClass(type);
+            var $notice = $('<div>').addClass('codrva-inkflow-notice').addClass(type);
             $notice.text(message); // Use .text() to prevent XSS
 
             // Find the best place to show the notice
-            var $target = $('.blogforge-ai-frontend-form, .wp-block-blogforge-ai-content-generator').first();
+            var $target = $('.codrva-inkflow-frontend-form, .wp-block-codrva-inkflow-content-generator').first();
 
             if ($target.length) {
                 $target.prepend($notice);
@@ -328,13 +328,13 @@
 
         // Show loading overlay
         showLoading: function ($container) {
-            var $overlay = $('<div class="blogforge-loading-overlay"><div class="blogforge-ai-loading"></div></div>');
+            var $overlay = $('<div class="codrva-inkflow-loading-overlay"><div class="codrva-inkflow-loading"></div></div>');
             $container.css('position', 'relative').append($overlay);
         },
 
         // Hide loading overlay
         hideLoading: function ($container) {
-            $container.find('.blogforge-loading-overlay').remove();
+            $container.find('.codrva-inkflow-loading-overlay').remove();
         }
     };
 
@@ -342,12 +342,12 @@
     $('<style>')
         .prop('type', 'text/css')
         .html(`
-            .blogforge-ai-frontend-form .error {
+            .codrva-inkflow-frontend-form .error {
                 border-color: #dc3545 !important;
                 box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
             }
             
-            .blogforge-loading-overlay {
+            .codrva-inkflow-loading-overlay {
                 position: absolute;
                 top: 0;
                 left: 0;

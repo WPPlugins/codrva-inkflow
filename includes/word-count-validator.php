@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator Word Count Validator
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  * Word Count Validator Class
  * Ensures generated content meets specified word count requirements with retry logic
  */
-class BlogForgeAI_WordCountValidator {
+class CodrvaInkflow_WordCountValidator {
     
     private $wordCountRanges = array();
     private $tolerancePercentage = 15; // 15% tolerance for word count deviation
@@ -285,7 +285,7 @@ class BlogForgeAI_WordCountValidator {
                 $basePrompt .= "- Add multiple detailed examples for each point\n";
                 $basePrompt .= "- Include comprehensive background information\n";
                 $basePrompt .= "- Add step-by-step breakdowns where applicable\n";
-                $basePrompt .= "- Include relevant statistics and data\n";
+                $basePrompt .= "- Add practical detail, worked examples or step-by-step explanation (do not invent statistics or data)\n";
                 break;
                 
             case 'aggressive_reduction':

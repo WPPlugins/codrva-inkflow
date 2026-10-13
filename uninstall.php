@@ -5,7 +5,7 @@
  * This file is executed when the plugin is uninstalled (deleted).
  * It cleans up all plugin data including database tables, options, and files.
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -21,12 +21,21 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 /**
  * Clean up plugin data on uninstall
  */
-class BlogForgeAI_Uninstaller {
+class CodrvaInkflow_Uninstaller {
     
     /**
      * Run uninstall process
      */
     public static function uninstall() {
+        // A site that never loaded 2.2.0 still has data under the old "blogforge" names:
+        // move it to the current names first so the steps below remove all of it.
+        $upgrade = __DIR__ . '/includes/upgrade.php';
+        if (file_exists($upgrade)) {
+            require_once $upgrade;
+            delete_option('codrva_inkflow_prefix_migrated');
+            CodrvaInkflow_Upgrade::maybeRun();
+        }
+
         // Remove database tables
         self::removeDatabaseTables();
         
@@ -58,9 +67,12 @@ class BlogForgeAI_Uninstaller {
         global $wpdb;
         
         $tables = array(
-            $wpdb->prefix . 'blogforge_content_queue',
-            $wpdb->prefix . 'blogforge_api_usage',
-            $wpdb->prefix . 'blogforge_feed_sources'
+            $wpdb->prefix . 'codrva_inkflow_content_queue',
+            $wpdb->prefix . 'codrva_inkflow_api_usage',
+            $wpdb->prefix . 'codrva_inkflow_feed_sources',
+            $wpdb->prefix . 'codrva_inkflow_sanitization_log',
+            $wpdb->prefix . 'codrva_inkflow_error_logs',
+            $wpdb->prefix . 'codrva_inkflow_errors'
         );
         
         foreach ($tables as $table) {
@@ -73,25 +85,15 @@ class BlogForgeAI_Uninstaller {
      * Remove plugin options
      */
     private static function removePluginOptions() {
-        $options = array(
-            'blogforge_ai_settings',
-            'blogforge_ai_version',
-            'blogforge_ai_activation_time',
-            'blogforge_ai_api_keys',
-            'blogforge_ai_feed_settings',
-            'blogforge_ai_auto_posting_settings',
-            'blogforge_ai_seo_settings',
-            'blogforge_ai_security_settings',
-            'blogforge_ai_performance_settings',
-            'blogforge_ai_logging_settings'
-        );
-        
-        foreach ($options as $option) {
-            delete_option($option);
-            if (function_exists('delete_site_option')) {
-                delete_site_option($option); // For multisite
-            }
+        global $wpdb;
+        // Every option the plugin stores starts with codrva_inkflow_ (settings, encryption key, feed state, flags).
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like('codrva_inkflow_') . '%'));
+        if (function_exists('is_multisite') && is_multisite()) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+            $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s", $wpdb->esc_like('codrva_inkflow_') . '%'));
         }
+        wp_cache_delete('alloptions', 'options');
     }
     
     /**
@@ -99,10 +101,10 @@ class BlogForgeAI_Uninstaller {
      */
     private static function clearCronJobs() {
         if (function_exists('wp_clear_scheduled_hook')) {
-            wp_clear_scheduled_hook('blogforge_auto_post_cron');
-            wp_clear_scheduled_hook('blogforge_feed_check_cron');
-            wp_clear_scheduled_hook('blogforge_cleanup_cron');
-            wp_clear_scheduled_hook('blogforge_maintenance_cron');
+            wp_clear_scheduled_hook('codrva_inkflow_auto_post_cron');
+            wp_clear_scheduled_hook('codrva_inkflow_feed_check_cron');
+            wp_clear_scheduled_hook('codrva_inkflow_cleanup_cron');
+            wp_clear_scheduled_hook('codrva_inkflow_maintenance_cron');
         }
     }
     
@@ -112,10 +114,8 @@ class BlogForgeAI_Uninstaller {
     private static function removeLogFiles() {
         if (function_exists('wp_upload_dir')) {
             $upload_dir = wp_upload_dir();
-            $logs_dir = (isset($upload_dir['basedir']) ? $upload_dir['basedir'] : '') . '/blogforge-ai-logs/';
-            
-            if (is_dir($logs_dir)) {
-                self::removeDirectory($logs_dir);
+            foreach (glob((isset($upload_dir['basedir']) ? $upload_dir['basedir'] : '') . '/codrva-inkflow-logs*', GLOB_ONLYDIR) ?: array() as $logs_dir) {
+                self::removeDirectory(trailingslashit($logs_dir));
             }
         }
         
@@ -140,8 +140,8 @@ class BlogForgeAI_Uninstaller {
                 "DELETE FROM {$wpdb->options} 
                  WHERE option_name LIKE %s 
                  OR option_name LIKE %s",
-                '\_transient\_blogforge\_%',
-                '\_transient\_timeout\_blogforge\_%'
+                '\_transient\_codrva\_inkflow\_%',
+                '\_transient\_timeout\_codrva\_inkflow\_%'
             )
         );
         
@@ -152,8 +152,8 @@ class BlogForgeAI_Uninstaller {
                     "DELETE FROM {$wpdb->sitemeta} 
                      WHERE meta_key LIKE %s 
                      OR meta_key LIKE %s",
-                    '\_site\_transient\_blogforge\_%',
-                    '\_site\_transient\_timeout\_blogforge\_%'
+                    '\_site\_transient\_codrva\_inkflow\_%',
+                    '\_site\_transient\_timeout\_codrva\_inkflow\_%'
                 )
             );
         }
@@ -166,9 +166,9 @@ class BlogForgeAI_Uninstaller {
         global $wpdb;
         
         $meta_keys = array(
-            'blogforge_ai_preferences',
-            'blogforge_ai_last_activity',
-            'blogforge_ai_usage_stats'
+            'codrva_inkflow_preferences',
+            'codrva_inkflow_last_activity',
+            'codrva_inkflow_usage_stats'
         );
         
         foreach ($meta_keys as $meta_key) {
@@ -205,4 +205,4 @@ class BlogForgeAI_Uninstaller {
 }
 
 // Execute uninstall
-BlogForgeAI_Uninstaller::uninstall();
+CodrvaInkflow_Uninstaller::uninstall();

@@ -2,7 +2,7 @@
 /**
  * Codrva AI Blog Generator LSI Keyword Engine
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * LSI Keyword Engine Class
  */
-class BlogForgeAI_LSIEngine {
+class CodrvaInkflow_LSIEngine {
     
     private $localKeywordDb = array();
     
@@ -86,12 +86,12 @@ class BlogForgeAI_LSIEngine {
      * Get LSI settings from the settings manager
      */
     private function getLSISettings() {
-        if (class_exists('BlogForgeAI_SettingsManager')) {
-            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+        if (class_exists('CodrvaInkflow_SettingsManager')) {
+            $settingsManager = CodrvaInkflow_SettingsManager::getInstance();
             $allSettings = $settingsManager->getAllSettings();
             return $allSettings['seo'] ?? array();
         }
-        return BlogForgeAI_Helpers::getOption('seo_settings', array());
+        return CodrvaInkflow_Helpers::getOption('seo_settings', array());
     }
     
     /**
@@ -101,8 +101,8 @@ class BlogForgeAI_LSIEngine {
         if (empty($encryptedKey)) {
             return '';
         }
-        if (class_exists('BlogForgeAI_SettingsManager')) {
-            $settingsManager = BlogForgeAI_SettingsManager::getInstance();
+        if (class_exists('CodrvaInkflow_SettingsManager')) {
+            $settingsManager = CodrvaInkflow_SettingsManager::getInstance();
             return $settingsManager->decryptApiKey($encryptedKey);
         }
         return $encryptedKey;
@@ -133,7 +133,7 @@ class BlogForgeAI_LSIEngine {
         ));
         
         if (is_wp_error($response)) {
-            BlogForgeAI_Logger::warning('TextRazor API error: ' . $response->get_error_message());
+            CodrvaInkflow_Logger::warning('TextRazor API error: ' . $response->get_error_message());
             return array();
         }
         
@@ -307,10 +307,8 @@ class BlogForgeAI_LSIEngine {
         $related = array();
         
         // Simple related keyword generation
+        // Real phrases only: blind suffixes ("{keyword}ing") produced words that do not exist.
         $variations = array(
-            $keyword . 's', // Plural
-            $keyword . 'ing', // Gerund
-            $keyword . 'ed', // Past tense
             'best ' . $keyword,
             $keyword . ' guide',
             $keyword . ' tips',

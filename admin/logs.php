@@ -24,8 +24,8 @@ if (!function_exists('current_user_can') || !current_user_can('manage_options'))
 $cleared = isset( $_GET['cleared'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only flag, no state change
 
 if (isset($_POST['clear_logs'])) {
-    if (isset($_POST['blogforge_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['blogforge_nonce'])), 'blogforge_ai_nonce')) {
-        BlogForgeAI_Logger::clearLogs();
+    if (isset($_POST['codrva_inkflow_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['codrva_inkflow_nonce'])), 'codrva_inkflow_nonce')) {
+        CodrvaInkflow_Logger::clearLogs();
         $cleared = true;
     }
 }
@@ -38,12 +38,12 @@ if ($cleared) {
 // Get recent logs — absint ensures safe integer, no nonce needed for read-only display param
 $logLines   = isset( $_GET['lines'] ) ? absint( $_GET['lines'] ) : 100; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display parameter
 $logLines   = max( 10, min( 1000, $logLines ) ); // Clamp to a safe range
-$recentLogs = BlogForgeAI_Logger::getRecentLogs($logLines);
-$logFileSize = BlogForgeAI_Logger::getLogFileSize();
+$recentLogs = CodrvaInkflow_Logger::getRecentLogs($logLines);
+$logFileSize = CodrvaInkflow_Logger::getLogFileSize();
 ?>
 
-<div class="blogforge-ai-admin">
-    <div class="blogforge-ai-header">
+<div class="codrva-inkflow-admin">
+    <div class="codrva-inkflow-header">
         <h1>
             <span class="dashicons dashicons-admin-tools"></span>
             <?php esc_html_e('System Logs', 'codrva-inkflow'); ?>
@@ -51,10 +51,10 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
         <p><?php esc_html_e('Monitor plugin activity, debug issues, and track system performance.', 'codrva-inkflow'); ?></p>
     </div>
 
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/header-banner.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/header-banner.php'; ?>
 
     <!-- Log Controls Card -->
-    <div class="blogforge-ai-card log-controls-card">
+    <div class="codrva-inkflow-card log-controls-card">
         <div class="card-header">
             <h3><span class="dashicons dashicons-admin-settings"></span><?php esc_html_e('Log Controls', 'codrva-inkflow'); ?></h3>
             <div class="header-actions">
@@ -76,7 +76,7 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
                         <?php esc_html_e('Show:', 'codrva-inkflow'); ?>
                     </label>
                     <form method="get" class="inline-form">
-                        <input type="hidden" name="page" value="blogforge-ai-logs">
+                        <input type="hidden" name="page" value="codrva-inkflow-logs">
                         <select name="lines" id="lines" class="modern-select" onchange="this.form.submit()">
                             <option value="50" <?php selected($logLines, 50); ?>>50 lines</option>
                             <option value="100" <?php selected($logLines, 100); ?>>100 lines</option>
@@ -121,7 +121,7 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
                 </button>
                 
                 <form method="post" class="inline-form">
-                    <?php wp_nonce_field('blogforge_ai_nonce', 'blogforge_nonce'); ?>
+                    <?php wp_nonce_field('codrva_inkflow_nonce', 'codrva_inkflow_nonce'); ?>
                     <button type="submit" name="clear_logs" class="modern-button danger-btn" 
                             onclick="return confirm('<?php esc_html_e('Are you sure you want to clear all logs?', 'codrva-inkflow'); ?>')">
                         <span class="dashicons dashicons-trash"></span>
@@ -132,10 +132,10 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
         </div>
     </div>
 
-    <div class="blogforge-ai-two-column">
-        <div class="blogforge-ai-main-content">
+    <div class="codrva-inkflow-two-column">
+        <div class="codrva-inkflow-main-content">
 
-            <div class="blogforge-ai-card log-viewer-card">
+            <div class="codrva-inkflow-card log-viewer-card">
                 <div class="card-header">
                     <h3><span class="dashicons dashicons-media-text"></span><?php esc_html_e('Log Entries', 'codrva-inkflow'); ?></h3>
                     <div class="header-actions">
@@ -149,7 +149,7 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
                     </div>
                 </div>
                 
-                <div class="blogforge-ai-log-viewer" id="log-entries-content">
+                <div class="codrva-inkflow-log-viewer" id="log-entries-content">
                     <?php if (!empty($recentLogs)): ?>
                         <?php foreach ($recentLogs as $index => $log): ?>
                             <?php if (is_array($log)): ?>
@@ -219,7 +219,7 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
             </div>
         </div>
 
-        <div class="blogforge-ai-sidebar">
+        <div class="codrva-inkflow-sidebar">
             <!-- Log Statistics Card -->
             <div class="sidebar-card">
                 <div class="card-header">
@@ -235,7 +235,7 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
                             <span class="dashicons dashicons-media-default"></span>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-value"><?php echo esc_html(BlogForgeAI_Helpers::formatFileSize($logFileSize)); ?></div>
+                            <div class="stat-value"><?php echo esc_html(CodrvaInkflow_Helpers::formatFileSize($logFileSize)); ?></div>
                             <div class="stat-label"><?php esc_html_e('File Size', 'codrva-inkflow'); ?></div>
                         </div>
                     </div>
@@ -393,5 +393,5 @@ $logFileSize = BlogForgeAI_Logger::getLogFileSize();
         </div>
     </div>
     
-    <?php require_once BLOGFORGE_AI_ADMIN_DIR . 'partials/footer-card.php'; ?>
+    <?php require_once CODRVA_INKFLOW_ADMIN_DIR . 'partials/footer-card.php'; ?>
 </div>

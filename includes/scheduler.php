@@ -2,7 +2,7 @@
 /**
  * Codrva Inkflow Scheduler
  * 
- * @package BlogForgeAI
+ * @package CodrvaInkflow
  */
 
 // Prevent direct access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Scheduler Class
  */
-class BlogForgeAI_Scheduler {
+class CodrvaInkflow_Scheduler {
     
     private $tasks = array();
     private $maxConcurrentTasks = 3;
@@ -32,11 +32,11 @@ class BlogForgeAI_Scheduler {
         
         // Hook cron events
         if (function_exists('add_action')) {
-            add_action('blogforge_auto_post_cron', array($this, 'executeAutoPosting'));
-            add_action('blogforge_feed_check_cron', array($this, 'executeFeedCheck'));
-            add_action('blogforge_cleanup_cron', array($this, 'executeCleanup'));
-            add_action('blogforge_maintenance_cron', array($this, 'executeMaintenance'));
-            add_action('blogforge_process_queue_cron', array($this, 'processTaskQueue'));
+            add_action('codrva_inkflow_auto_post_cron', array($this, 'executeAutoPosting'));
+            add_action('codrva_inkflow_feed_check_cron', array($this, 'executeFeedCheck'));
+            add_action('codrva_inkflow_cleanup_cron', array($this, 'executeCleanup'));
+            add_action('codrva_inkflow_maintenance_cron', array($this, 'executeMaintenance'));
+            add_action('codrva_inkflow_process_queue_cron', array($this, 'processTaskQueue'));
             add_action('wp', array($this, 'scheduleMaintenanceTasks'));
         }
     }
@@ -45,17 +45,17 @@ class BlogForgeAI_Scheduler {
      * Add custom cron schedules
      */
     public function addCustomCronSchedules($schedules) {
-        $schedules['blogforge_5min'] = array(
+        $schedules['codrva_inkflow_5min'] = array(
             'interval' => 300,
             'display' => __('Every 5 Minutes', 'codrva-inkflow')
         );
         
-        $schedules['blogforge_15min'] = array(
+        $schedules['codrva_inkflow_15min'] = array(
             'interval' => 900,
             'display' => __('Every 15 Minutes', 'codrva-inkflow')
         );
         
-        $schedules['blogforge_30min'] = array(
+        $schedules['codrva_inkflow_30min'] = array(
             'interval' => 1800,
             'display' => __('Every 30 Minutes', 'codrva-inkflow')
         );
@@ -82,12 +82,12 @@ class BlogForgeAI_Scheduler {
         );
         
         // Add to queue
-        $queueId = BlogForgeAI_Database::addToQueue($task);
+        $queueId = CodrvaInkflow_Database::addToQueue($task);
         
         if ($queueId) {
             $this->tasks[$taskId] = $task;
             
-            BlogForgeAI_Logger::info('Task scheduled', array(
+            CodrvaInkflow_Logger::info('Task scheduled', array(
                 'task_id' => $taskId,
                 'type' => $taskType,
                 'execute_at' => $executeAt
@@ -107,9 +107,9 @@ class BlogForgeAI_Scheduler {
             $this->tasks[$taskId]['status'] = 'cancelled';
             
             // Update in database
-            BlogForgeAI_Database::updateQueueItemStatus($taskId, 'cancelled');
+            CodrvaInkflow_Database::updateQueueItemStatus($taskId, 'cancelled');
             
-            BlogForgeAI_Logger::info('Task cancelled', array('task_id' => $taskId));
+            CodrvaInkflow_Logger::info('Task cancelled', array('task_id' => $taskId));
             
             return true;
         }
@@ -126,7 +126,7 @@ class BlogForgeAI_Scheduler {
         }
         
         // Check database
-        $task = BlogForgeAI_Database::getQueueItem($taskId);
+        $task = CodrvaInkflow_Database::getQueueItem($taskId);
         return $task ? $task['status'] : 'not_found';
     }
     
@@ -134,7 +134,7 @@ class BlogForgeAI_Scheduler {
      * Process task queue
      */
     public function processTaskQueue() {
-        $pendingTasks = BlogForgeAI_Database::getPendingQueueItems($this->maxConcurrentTasks);
+        $pendingTasks = CodrvaInkflow_Database::getPendingQueueItems($this->maxConcurrentTasks);
         
         if (empty($pendingTasks)) {
             return;
@@ -151,7 +151,7 @@ class BlogForgeAI_Scheduler {
             $processed++;
         }
         
-        BlogForgeAI_Logger::debug('Task queue processed', array(
+        CodrvaInkflow_Logger::debug('Task queue processed', array(
             'processed' => $processed,
             'pending' => count($pendingTasks)
         ));
@@ -166,7 +166,7 @@ class BlogForgeAI_Scheduler {
         
         try {
             // Mark as processing
-            BlogForgeAI_Database::updateQueueItemStatus($taskId, 'processing');
+            CodrvaInkflow_Database::updateQueueItemStatus($taskId, 'processing');
             
             $startTime = microtime(true);
             $result = null;
@@ -197,9 +197,9 @@ class BlogForgeAI_Scheduler {
             $executionTime = $endTime - $startTime;
             
             // Mark as completed
-            BlogForgeAI_Database::updateQueueItemStatus($taskId, 'completed');
+            CodrvaInkflow_Database::updateQueueItemStatus($taskId, 'completed');
             
-            BlogForgeAI_Logger::info('Task executed successfully', array(
+            CodrvaInkflow_Logger::info('Task executed successfully', array(
                 'task_id' => $taskId,
                 'type' => $taskType,
                 'execution_time' => $executionTime
@@ -214,7 +214,7 @@ class BlogForgeAI_Scheduler {
      * Execute manual content task
      */
     private function executeManualContentTask($parameters) {
-        $manualEngine = new BlogForgeAI_ManualEngine();
+        $manualEngine = new CodrvaInkflow_ManualEngine();
         return $manualEngine->generateContent($parameters);
     }
     
@@ -222,7 +222,7 @@ class BlogForgeAI_Scheduler {
      * Execute feed processing task
      */
     private function executeFeedProcessingTask($parameters) {
-        $feedEngine = new BlogForgeAI_FeedEngine();
+        $feedEngine = new CodrvaInkflow_FeedEngine();
         return $feedEngine->processFeed($parameters['feed_id']);
     }
     
@@ -230,7 +230,7 @@ class BlogForgeAI_Scheduler {
      * Execute auto-posting task
      */
     private function executeAutoPostingTask($parameters) {
-        $autoEngine = new BlogForgeAI_AutoEngine();
+        $autoEngine = new CodrvaInkflow_AutoEngine();
         return $autoEngine->executeAutoPosting();
     }
     
@@ -238,7 +238,7 @@ class BlogForgeAI_Scheduler {
      * Execute image generation task
      */
     private function executeImageGenerationTask($parameters) {
-        $imageGenerator = new BlogForgeAI_ImageGenerator();
+        $imageGenerator = new CodrvaInkflow_ImageGenerator();
         return $imageGenerator->generateFeaturedImage(
             $parameters['post_id'],
             $parameters['prompt'],
@@ -263,9 +263,9 @@ class BlogForgeAI_Scheduler {
             $task['execute_at'] = $retryTime;
             $task['status'] = 'pending';
             
-            BlogForgeAI_Database::updateQueueItemStatus($taskId, 'pending');
+            CodrvaInkflow_Database::updateQueueItemStatus($taskId, 'pending');
             
-            BlogForgeAI_Logger::warning('Task failed, scheduling retry', array(
+            CodrvaInkflow_Logger::warning('Task failed, scheduling retry', array(
                 'task_id' => $taskId,
                 'attempt' => $attempts,
                 'retry_at' => $retryTime,
@@ -273,9 +273,9 @@ class BlogForgeAI_Scheduler {
             ));
         } else {
             // Mark as failed
-            BlogForgeAI_Database::updateQueueItemStatus($taskId, 'failed', $errorMessage);
+            CodrvaInkflow_Database::updateQueueItemStatus($taskId, 'failed', $errorMessage);
             
-            BlogForgeAI_Logger::error('Task failed permanently', array(
+            CodrvaInkflow_Logger::error('Task failed permanently', array(
                 'task_id' => $taskId,
                 'attempts' => $attempts,
                 'error' => $errorMessage
@@ -287,20 +287,20 @@ class BlogForgeAI_Scheduler {
      * Execute auto-posting cron
      */
     public function executeAutoPosting() {
-        $autoEngine = new BlogForgeAI_AutoEngine();
+        $autoEngine = new CodrvaInkflow_AutoEngine();
         $result = $autoEngine->executeAutoPosting();
         
-        BlogForgeAI_Logger::info('Auto-posting cron executed', $result);
+        CodrvaInkflow_Logger::info('Auto-posting cron executed', $result);
     }
     
     /**
      * Execute feed check cron
      */
     public function executeFeedCheck() {
-        $feedEngine = new BlogForgeAI_FeedEngine();
+        $feedEngine = new CodrvaInkflow_FeedEngine();
         $result = $feedEngine->processAllFeeds();
         
-        BlogForgeAI_Logger::info('Feed check cron executed', $result);
+        CodrvaInkflow_Logger::info('Feed check cron executed', $result);
     }
     
     /**
@@ -310,7 +310,7 @@ class BlogForgeAI_Scheduler {
         $cleaned = 0;
         
         // Clean old queue items
-        $cleaned += BlogForgeAI_Database::cleanupQueue(30);
+        $cleaned += CodrvaInkflow_Database::cleanupQueue(30);
         
         // Clean old logs
         $this->cleanupLogs();
@@ -319,9 +319,9 @@ class BlogForgeAI_Scheduler {
         $this->cleanupTransients();
         
         // Optimize database tables
-        BlogForgeAI_Database::optimizeTables();
+        CodrvaInkflow_Database::optimizeTables();
         
-        BlogForgeAI_Logger::info('Cleanup cron executed', array(
+        CodrvaInkflow_Logger::info('Cleanup cron executed', array(
             'cleaned_items' => $cleaned
         ));
     }
@@ -339,7 +339,7 @@ class BlogForgeAI_Scheduler {
         // Check for plugin updates
         $this->checkForUpdates();
         
-        BlogForgeAI_Logger::info('Maintenance cron executed', $healthCheck);
+        CodrvaInkflow_Logger::info('Maintenance cron executed', $healthCheck);
     }
     
     /**
@@ -347,18 +347,18 @@ class BlogForgeAI_Scheduler {
      */
     public function scheduleMaintenanceTasks() {
         // Schedule cleanup task (daily)
-        if (function_exists('wp_next_scheduled') && function_exists('wp_schedule_event') && !wp_next_scheduled('blogforge_cleanup_cron')) {
-            wp_schedule_event(time(), 'daily', 'blogforge_cleanup_cron');
+        if (function_exists('wp_next_scheduled') && function_exists('wp_schedule_event') && !wp_next_scheduled('codrva_inkflow_cleanup_cron')) {
+            wp_schedule_event(time(), 'daily', 'codrva_inkflow_cleanup_cron');
         }
         
         // Schedule maintenance task (weekly)
-        if (function_exists('wp_next_scheduled') && function_exists('wp_schedule_event') && !wp_next_scheduled('blogforge_maintenance_cron')) {
-            wp_schedule_event(time(), 'weekly', 'blogforge_maintenance_cron');
+        if (function_exists('wp_next_scheduled') && function_exists('wp_schedule_event') && !wp_next_scheduled('codrva_inkflow_maintenance_cron')) {
+            wp_schedule_event(time(), 'weekly', 'codrva_inkflow_maintenance_cron');
         }
         
         // Schedule queue processor (every 5 minutes)
-        if (function_exists('wp_next_scheduled') && function_exists('wp_schedule_event') && !wp_next_scheduled('blogforge_process_queue_cron')) {
-            wp_schedule_event(time(), 'blogforge_5min', 'blogforge_process_queue_cron');
+        if (function_exists('wp_next_scheduled') && function_exists('wp_schedule_event') && !wp_next_scheduled('codrva_inkflow_process_queue_cron')) {
+            wp_schedule_event(time(), 'codrva_inkflow_5min', 'codrva_inkflow_process_queue_cron');
         }
     }
     
@@ -382,7 +382,7 @@ class BlogForgeAI_Scheduler {
      */
     private function checkDatabaseHealth() {
         try {
-            $stats = BlogForgeAI_Database::getStats();
+            $stats = CodrvaInkflow_Database::getStats();
             return array(
                 'status' => 'healthy',
                 'stats' => $stats
@@ -399,7 +399,7 @@ class BlogForgeAI_Scheduler {
      * Check API providers
      */
     private function checkAPIProviders() {
-        $aiHandler = new BlogForgeAI_Handler();
+        $aiHandler = new CodrvaInkflow_Handler();
         $providers = $aiHandler->getAvailableProviders();
         
         $status = array(
@@ -430,8 +430,8 @@ class BlogForgeAI_Scheduler {
         $totalBytes = disk_total_space($uploadDir['basedir']);
         
         return array(
-            'free_space' => BlogForgeAI_Helpers::formatFileSize($freeBytes),
-            'total_space' => BlogForgeAI_Helpers::formatFileSize($totalBytes),
+            'free_space' => CodrvaInkflow_Helpers::formatFileSize($freeBytes),
+            'total_space' => CodrvaInkflow_Helpers::formatFileSize($totalBytes),
             'usage_percent' => round((($totalBytes - $freeBytes) / $totalBytes) * 100, 2)
         );
     }
@@ -441,8 +441,8 @@ class BlogForgeAI_Scheduler {
      */
     private function checkMemoryUsage() {
         return array(
-            'current_usage' => BlogForgeAI_Helpers::formatFileSize(memory_get_usage(true)),
-            'peak_usage' => BlogForgeAI_Helpers::formatFileSize(memory_get_peak_usage(true)),
+            'current_usage' => CodrvaInkflow_Helpers::formatFileSize(memory_get_usage(true)),
+            'peak_usage' => CodrvaInkflow_Helpers::formatFileSize(memory_get_peak_usage(true)),
             'memory_limit' => ini_get('memory_limit')
         );
     }
@@ -452,11 +452,11 @@ class BlogForgeAI_Scheduler {
      */
     private function checkCronStatus() {
         $crons = array(
-            'blogforge_auto_post_cron',
-            'blogforge_feed_check_cron',
-            'blogforge_cleanup_cron',
-            'blogforge_maintenance_cron',
-            'blogforge_process_queue_cron'
+            'codrva_inkflow_auto_post_cron',
+            'codrva_inkflow_feed_check_cron',
+            'codrva_inkflow_cleanup_cron',
+            'codrva_inkflow_maintenance_cron',
+            'codrva_inkflow_process_queue_cron'
         );
         
         $status = array();
@@ -479,12 +479,12 @@ class BlogForgeAI_Scheduler {
         $stats = array(
             'total_posts_generated' => $this->getTotalGeneratedPosts(),
             'api_usage_this_month' => $this->getMonthlyAPIUsage(),
-            'active_feeds' => count(BlogForgeAI_Database::getFeedSources('active')),
+            'active_feeds' => count(CodrvaInkflow_Database::getFeedSources('active')),
             'last_updated' => function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s')
         );
         
         if (function_exists('update_option')) {
-            update_option('blogforge_ai_statistics', $stats);
+            update_option('codrva_inkflow_statistics', $stats);
         }
     }
     
@@ -493,7 +493,7 @@ class BlogForgeAI_Scheduler {
      */
     private function getTotalGeneratedPosts() {
         $posts = get_posts(array(
-            'meta_key' => '_blogforge_ai_generated',
+            'meta_key' => '_codrva_inkflow_generated',
             'meta_value' => '1',
             'posts_per_page' => -1,
             'post_status' => array('publish', 'draft')
@@ -506,7 +506,7 @@ class BlogForgeAI_Scheduler {
      * Get monthly API usage
      */
     private function getMonthlyAPIUsage() {
-        return BlogForgeAI_Database::getApiUsageStats(null, 30);
+        return CodrvaInkflow_Database::getApiUsageStats(null, 30);
     }
     
     /**
@@ -515,8 +515,8 @@ class BlogForgeAI_Scheduler {
     private function checkForUpdates() {
         // This would typically check for plugin updates
         // For now, just log the current version
-        BlogForgeAI_Logger::debug('Plugin version check', array(
-            'current_version' => BLOGFORGE_AI_VERSION
+        CodrvaInkflow_Logger::debug('Plugin version check', array(
+            'current_version' => CODRVA_INKFLOW_VERSION
         ));
     }
     
@@ -524,10 +524,10 @@ class BlogForgeAI_Scheduler {
      * Clean up old logs
      */
     private function cleanupLogs() {
-        $settings = BlogForgeAI_Helpers::getOption('logging_settings', array());
+        $settings = CodrvaInkflow_Helpers::getOption('logging_settings', array());
         $retentionDays = $settings['log_retention_days'] ?? 30;
         
-        $logFiles = glob(BLOGFORGE_AI_LOGS_DIR . '*.log');
+        $logFiles = glob(CODRVA_INKFLOW_LOGS_DIR . '*.log');
         $cutoffTime = time() - ($retentionDays * 24 * 60 * 60);
         
         foreach ($logFiles as $logFile) {
@@ -549,7 +549,7 @@ class BlogForgeAI_Scheduler {
                 "DELETE FROM {$wpdb->options} 
                  WHERE option_name LIKE %s 
                  AND option_value < UNIX_TIMESTAMP()",
-                '\_transient\_timeout\_blogforge\_%'
+                '\_transient\_timeout\_codrva\_inkflow\_%'
             )
         );
         
@@ -562,10 +562,10 @@ class BlogForgeAI_Scheduler {
                      FROM {$wpdb->options} 
                      WHERE option_name LIKE %s
                  )",
-                '\_transient\_blogforge\_%',
+                '\_transient\_codrva\_inkflow\_%',
                 '\_timeout',
                 '',
-                '\_transient\_timeout\_blogforge\_%'
+                '\_transient\_timeout\_codrva\_inkflow\_%'
             )
         );
     }
@@ -581,7 +581,7 @@ class BlogForgeAI_Scheduler {
      * Load tasks from database
      */
     private function loadTasks() {
-        $pendingTasks = BlogForgeAI_Database::getPendingQueueItems(100);
+        $pendingTasks = CodrvaInkflow_Database::getPendingQueueItems(100);
         
         foreach ($pendingTasks as $task) {
             $this->tasks[$task['id']] = $task;
@@ -592,7 +592,7 @@ class BlogForgeAI_Scheduler {
      * Get scheduler statistics
      */
     public function getSchedulerStats() {
-        $stats = BlogForgeAI_Database::getStats();
+        $stats = CodrvaInkflow_Database::getStats();
         
         return array(
             'queue_stats' => $stats['queue'],
@@ -607,12 +607,12 @@ class BlogForgeAI_Scheduler {
      */
     private function getActiveCrons() {
         $crons = _get_cron_array();
-        $blogforgeCrons = array();
+        $inkflowCrons = array();
         
         foreach ($crons as $timestamp => $cronJobs) {
             foreach ($cronJobs as $hook => $jobs) {
-                if (strpos($hook, 'blogforge_') === 0) {
-                    $blogforgeCrons[$hook] = array(
+                if (strpos($hook, 'codrva_inkflow_') === 0) {
+                    $inkflowCrons[$hook] = array(
                         'next_run' => $timestamp,
                         'next_run_formatted' => gmdate('Y-m-d H:i:s', $timestamp),
                         'jobs_count' => count($jobs)
@@ -621,7 +621,7 @@ class BlogForgeAI_Scheduler {
             }
         }
         
-        return $blogforgeCrons;
+        return $inkflowCrons;
     }
     
     /**
@@ -631,10 +631,10 @@ class BlogForgeAI_Scheduler {
         $executions = array();
         
         $hooks = array(
-            'blogforge_auto_post_cron' => 'Auto Posting',
-            'blogforge_feed_check_cron' => 'Feed Check',
-            'blogforge_cleanup_cron' => 'Cleanup',
-            'blogforge_maintenance_cron' => 'Maintenance'
+            'codrva_inkflow_auto_post_cron' => 'Auto Posting',
+            'codrva_inkflow_feed_check_cron' => 'Feed Check',
+            'codrva_inkflow_cleanup_cron' => 'Cleanup',
+            'codrva_inkflow_maintenance_cron' => 'Maintenance'
         );
         
         foreach ($hooks as $hook => $name) {
