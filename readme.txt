@@ -2,9 +2,9 @@
 Contributors: codrva
 Tags: ai, seo, content, blog, automation
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.2.1
+Stable tag: 2.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -216,6 +216,10 @@ On WordPress 6.9+ Inkflow registers two abilities: "Generate a blog post draft" 
 
 == Changelog ==
 
+= 2.2.2 =
+* Checked against the WordPress 7.2 changes (Abilities API, editor components, media, jQuery Migrate 3.6) and the PHP 8.6 notes.
+* Fixed: Two admin scripts used jQuery patterns that jQuery Migrate 3.6 flags and jQuery 4 removes (focus shorthand and the :first selector).
+
 = 2.2.1 =
 * Fixed: On sites set to discourage search engines, posts made from feeds got a contradictory robots tag ("noindex, nofollow, follow"). Feed posts now add "follow" only when the site has not already set "nofollow".
 
@@ -326,6 +330,9 @@ On WordPress 6.9+ Inkflow registers two abilities: "Generate a blog post draft" 
 * Comprehensive logging and diagnostics
 
 == Upgrade Notice ==
+
+= 2.2.2 =
+Ready for WordPress 7.2. Small admin script update for the newer jQuery Migrate.
 
 = 2.2.1 =
 Small fix to the robots tag on feed-based posts.

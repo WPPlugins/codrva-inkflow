@@ -93,13 +93,13 @@ jQuery(document).ready(function ($) {
 
             if (!feedUrl) {
                 showFeedNotice('Please enter a feed URL', 'error');
-                $input.focus();
+                $input.trigger('focus');
                 return;
             }
 
             if (!isValidUrl(feedUrl)) {
                 showFeedNotice('Please enter a valid URL', 'error');
-                $input.focus();
+                $input.trigger('focus');
                 return;
             }
 
@@ -1141,7 +1141,7 @@ jQuery(document).ready(function ($) {
                 if ($targetButton.length > 0) {
                     $targetButton.trigger('click');
                 } else {
-                    $('.codrva-inkflow-tab-nav button:first').trigger('click');
+                    $('.codrva-inkflow-tab-nav button').first().trigger('click');
                 }
             }
         }

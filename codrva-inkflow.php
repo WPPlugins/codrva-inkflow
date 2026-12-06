@@ -4,7 +4,7 @@
  * Plugin Name: Codrva Inkflow - AI Content Generator
  * Plugin URI: https://codrva.com/
  * Description: Drafts SEO-friendly blog posts with AI for you to review and publish: Manual, Feed and Auto modes, internal linking, a Gutenberg block, a frontend request form, and built-in AI disclosure safeguards.
- * Version: 2.2.1
+ * Version: 2.2.2
  * Author: CodRva Digital
  * Author URI: https://codrva.com
  * License: GPL v2 or later
@@ -12,7 +12,7 @@
  * Text Domain: codrva-inkflow
  * Domain Path: /languages
  * Requires at least: 6.3
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires PHP: 8.0
  */
 
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants for global use
 if (!defined('CODRVA_INKFLOW_VERSION')) {
-    define('CODRVA_INKFLOW_VERSION', '2.2.1');
+    define('CODRVA_INKFLOW_VERSION', '2.2.2');
     define('CODRVA_INKFLOW_PLUGIN_FILE', __FILE__);
     define('CODRVA_INKFLOW_PLUGIN_DIR', plugin_dir_path(__FILE__));
     define('CODRVA_INKFLOW_PLUGIN_URL', plugin_dir_url(__FILE__));
